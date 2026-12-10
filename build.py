@@ -756,7 +756,7 @@ def page_diagnose(products):
     </div>
   </section>
 </main>
-<script src="assets/js/diagnose.js" defer></script>
+<script src="assets/js/diagnose.js?v=20261211-5" defer></script>
 """.format(weather=weather_block(prefix))
     return head(
         "تشخيص النبات",
