@@ -46,6 +46,7 @@ BADGES = {
 NAV = [
     ("index.html", "الرئيسية"),
     ("products.html", "المنتجات"),
+    ("diagnose.html", "تشخيص النبات"),
     ("about.html", "عن الشركة"),
     ("contact.html", "اتصل بنا"),
 ]
@@ -141,6 +142,7 @@ def footer(prefix):
         <ul class="footer-links">
           <li><a href="{p}index.html">الرئيسية</a></li>
           <li><a href="{p}products.html">المنتجات</a></li>
+          <li><a href="{p}diagnose.html">تشخيص النبات</a></li>
           <li><a href="{p}about.html">عن الشركة</a></li>
           <li><a href="{p}contact.html">اتصل بنا</a></li>
         </ul>
@@ -671,6 +673,84 @@ def page_product(p, products, index):
     return head(title, desc_meta, prefix, "products.html") + body + footer(prefix)
 
 
+def page_diagnose(products):
+    prefix = ""
+    body = """
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>تشخيص النبات</h1>
+      <p>صوّر النبات المصاب، واختار المحصول والعضو والعرض الأساسي، وهتلاقي السبب المرجح وخطوات العلاج والوقاية والمنتج المناسب من الكتالوج.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-bottom:8px">
+    <div class="wrap">
+      {weather}
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:14px">
+    <div class="wrap">
+      <div class="dx-layout" id="dx">
+        <div class="card dx-card">
+          <div class="dx-step"><span>1</span><b>صورة النبات</b></div>
+          <div class="field">
+            <label for="dx-photo">صورة النبات المصاب (اختياري)</label>
+            <input type="file" id="dx-photo" accept="image/*" capture="environment">
+            <p class="form-note">الصورة بتفضل على جهازك ومش بتترفع لأي سيرفر. بتظهر هنا للمعاينة بس، والتشخيص مش بيقرأ الصورة.</p>
+          </div>
+          <div class="dx-preview" id="dx-preview-wrap" hidden>
+            <img id="dx-preview" alt="معاينة صورة النبات المختارة">
+            <div class="dx-preview-foot">
+              <span id="dx-preview-name"></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="dx-photo-clear">امسح الصورة</button>
+            </div>
+          </div>
+
+          <div class="dx-step" style="margin-top:18px"><span>2</span><b>بيانات الإصابة</b></div>
+          <div class="form-grid dx-form">
+            <div class="field">
+              <label for="dx-crop">المحصول</label>
+              <select id="dx-crop"></select>
+            </div>
+            <div class="field">
+              <label for="dx-organ">العضو المصاب</label>
+              <select id="dx-organ"></select>
+            </div>
+            <div class="field">
+              <label for="dx-symptom">العرض الأساسي</label>
+              <select id="dx-symptom"></select>
+            </div>
+          </div>
+          <p class="dx-status" id="dx-status" aria-live="polite"></p>
+        </div>
+
+        <aside class="dx-side">
+          <h3>إزاي تستخدم الصفحة</h3>
+          <ol class="dx-list dx-list-num">
+            <li>صوّر الورقة أو الجزء المصاب في إضاءة طبيعية.</li>
+            <li>اختار المحصول اللي بتزرعه فعلًا، لأن نفس العرض بيتفسر بشكل مختلف بين المحاصيل.</li>
+            <li>اختار العرض الأقرب للي شايفه، ولو فيه أكتر من عرض ابدأ بالأوضح.</li>
+          </ol>
+          <p class="note-line">النتيجة إرشادية ومبنية على الاختيارات. لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.</p>
+        </aside>
+      </div>
+
+      <div class="dx-result" id="dx-result" hidden></div>
+    </div>
+  </section>
+</main>
+<script src="assets/js/diagnose.js" defer></script>
+""".format(weather=weather_block(prefix))
+    return head(
+        "تشخيص النبات",
+        "تشخيص إرشادي لأعراض النبات: اختار المحصول والعضو والعرض الأساسي واعرف السبب المرجح وخطوات العلاج والمنتج المناسب من كتالوج أجرو مون.",
+        prefix,
+        "diagnose.html",
+    ) + body + footer(prefix)
+
+
 def fix_percent(html):
     """يضبط اتجاه النسب المئوية داخل النص العربي (33.5% بدل %33.5)."""
     parts = re.split(r"(<[^>]*>)", html)
@@ -690,6 +770,7 @@ def main():
     pages = {
         "index.html": page_home(products),
         "products.html": page_products(products),
+        "diagnose.html": page_diagnose(products),
         "about.html": page_about(products),
         "contact.html": page_contact(products),
     }

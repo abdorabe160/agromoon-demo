@@ -568,3 +568,43 @@ td small{display:block;color:var(--ink-soft);font-weight:400;font-size:.74rem}
 .card-foot .card-link{font-size:.74rem}
 
 .card-foot{justify-content:flex-start;column-gap:10px}
+
+/* ---------- صفحة تشخيص النبات ---------- */
+.dx-layout{display:grid;gap:16px}
+@media(min-width:900px){.dx-layout{grid-template-columns:1.45fr .9fr;align-items:start}}
+.dx-card{padding:18px}
+.dx-step{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.dx-step span{width:22px;height:22px;border-radius:50%;background:var(--green-800);color:#fff;display:grid;place-items:center;font-size:.75rem;font-weight:700}
+.dx-step b{font-size:.95rem}
+.dx-form{grid-template-columns:1fr}
+@media(min-width:620px){.dx-form{grid-template-columns:1fr 1fr}}
+.dx-preview{margin:12px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sand)}
+.dx-preview img{display:block;width:100%;max-height:320px;object-fit:contain;background:#fff}
+.dx-preview-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;font-size:.75rem;color:var(--ink-soft)}
+.dx-status{display:none;margin:12px 0 0;font-size:.8rem;color:var(--ink-soft)}
+.dx-status.show{display:block}
+.dx-status.error{color:#a5402f}
+.dx-side{background:var(--green-100);border-radius:var(--radius);padding:16px 18px}
+.dx-side h3{margin:0 0 10px;font-size:.95rem}
+.dx-list{margin:0;padding-inline-start:18px;font-size:.85rem;color:var(--ink-soft);display:grid;gap:6px}
+.dx-result{margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px}
+.dx-result-head h2{margin:4px 0 0;font-size:1.15rem}
+.dx-disclaimer{background:#fdf6e6;border:1px solid var(--earth-soft);border-radius:12px;padding:10px 12px;font-size:.8rem;color:#6b5a35;margin:12px 0 0;line-height:1.7}
+.dx-block{margin-top:18px}
+.dx-block h3{margin:0 0 8px;font-size:.95rem}
+.dx-causes{display:grid;gap:10px}
+.dx-cause{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.dx-cause.primary{border-color:var(--green-600);background:#f3f8f4}
+.dx-cause b{display:block;font-size:.88rem;margin-bottom:4px}
+.dx-cause p{margin:0;font-size:.82rem;color:var(--ink-soft);line-height:1.75}
+.dx-steps{margin:0;padding-inline-start:20px;font-size:.85rem;display:grid;gap:7px;line-height:1.75}
+.dx-products{display:grid;gap:10px}
+@media(min-width:620px){.dx-products{grid-template-columns:1fr 1fr}}
+.dx-product{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit}
+.dx-product:hover{border-color:var(--green-600);background:#f7faf8}
+.dx-product b{display:block;font-size:.9rem;margin-bottom:3px}
+.dx-product span{display:block;font-size:.8rem;color:var(--ink-soft);margin-bottom:6px;line-height:1.7}
+.dx-product em{font-style:normal;font-size:.78rem;color:var(--green-700);font-weight:700}
+.dx-none{font-size:.8rem;color:#8a4b2f;background:#fdf1ec;border-radius:10px;padding:9px 11px;margin:10px 0 0;line-height:1.7}
+.dx-notes p{font-size:.82rem;color:var(--ink-soft);margin:0 0 7px;line-height:1.8}
+.dx-foot{font-size:.75rem;color:var(--ink-soft);margin:16px 0 0;border-top:1px solid var(--line);padding-top:10px}
