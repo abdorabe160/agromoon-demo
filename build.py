@@ -696,9 +696,9 @@ def page_diagnose(products):
         <div class="card dx-card">
           <div class="dx-step"><span>1</span><b>صورة النبات</b></div>
           <div class="field">
-            <label for="dx-photo">صورة النبات المصاب (اختياري)</label>
-            <input type="file" id="dx-photo" accept="image/*" capture="environment">
-            <p class="form-note">الصورة بتفضل على جهازك ومش بتترفع لأي سيرفر. بتظهر هنا للمعاينة بس، والتشخيص مش بيقرأ الصورة.</p>
+            <label for="dx-photo">صورة النبات المصاب — من الكاميرا أو من صور جهازك (اختياري)</label>
+            <input type="file" id="dx-photo" accept="image/*">
+            <p class="form-note">تقدر تصوّر النبات دلوقتي بالكاميرا، أو تختار صورة موجودة أصلًا على الموبايل أو الكمبيوتر. الصورة بتفضل على جهازك ومش بتترفع لأي سيرفر، وبتظهر هنا للمعاينة بس، والتشخيص مش بيقرأ الصورة.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
             <img id="dx-preview" alt="معاينة صورة النبات المختارة">
