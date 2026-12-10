@@ -1,0 +1,710 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+مولّد موقع أجرو مون — نموذج توضيحي.
+يقرأ data/products.json وينتج كل صفحات الموقع الثابتة.
+التشغيل:  python3 build.py
+"""
+
+import json
+import os
+import re
+import shutil
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(ROOT, "data", "products.json")
+
+BRAND = "أجرو مون"
+BRAND_EN = "Agro Moon"
+TAGLINE = "مدخلات زراعية موثوقة لمزارع مصري يعرف أرضه"
+PHONE_DISPLAY = "0100 000 0000"
+PHONE_NOTE = "رقم توضيحي للنموذج"
+WA_NUMBER = "201000000000"
+
+CITIES = [
+    ("القاهرة", 30.0444, 31.2357),
+    ("الإسكندرية", 31.2001, 29.9187),
+    ("طنطا", 30.7865, 31.0004),
+    ("المنصورة", 31.0409, 31.3785),
+    ("أسيوط", 27.1809, 31.1837),
+    ("الأقصر", 25.6872, 32.6396),
+]
+
+BADGES = {
+    "ammonium-nitrate-33-5": "33.5% N",
+    "urea-46": "46% N",
+    "npk-19-19-19": "19·19·19",
+    "potassium-sulfate-50": "K₂O 50%",
+    "magnesium-sulfate": "MgO 16%",
+    "humic-acid": "هيوميك 60%",
+    "calcium-boron": "Ca + B",
+    "iron-eddha-6": "Fe 6%",
+    "root-stimulant": "AA 10%",
+    "npk-12-12-36": "12·12·36",
+}
+
+NAV = [
+    ("index.html", "الرئيسية"),
+    ("products.html", "المنتجات"),
+    ("about.html", "عن الشركة"),
+    ("contact.html", "اتصل بنا"),
+]
+
+ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>'
+ICON_CLOUD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 18h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.5-1.2A3.9 3.9 0 0 0 7 18z"/></svg>'
+ICON_RAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 15h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.5-1.2A3.9 3.9 0 0 0 7 15z"/><path d="M8 18.5l-.8 2M12 18.5l-.8 2M16 18.5l-.8 2"/></svg>'
+ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.6h3l1.4 3.8-2 1.3a11.5 11.5 0 0 0 5.3 5.3l1.3-2 3.8 1.4v3a2.4 2.4 0 0 1-2.6 2.4A17.4 17.4 0 0 1 4.2 6.2 2.4 2.4 0 0 1 6.6 3.6z"/></svg>'
+ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 1.9"/></svg>'
+ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 21s6.2-5.4 6.2-10.2a6.2 6.2 0 1 0-12.4 0C5.8 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.2"/></svg>'
+ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2.2a9.75 9.75 0 0 0-8.3 14.9L2.2 21.8l4.8-1.5a9.75 9.75 0 1 0 5.04-18.1zm0 1.72a8.03 8.03 0 1 1-4.1 14.9l-.4-.23-2.5.78.76-2.43-.24-.4a8.03 8.03 0 0 1 6.48-12.62zm-3.1 3.9c-.2 0-.5.07-.73.34-.24.28-.9.9-.9 1.9 0 1 .7 1.96.8 2.1.1.13 1.4 2.24 3.45 3.06 1.7.68 2.05.55 2.42.51.37-.03 1.2-.48 1.37-.95.17-.47.17-.87.12-.95-.05-.08-.2-.13-.4-.23l-1.37-.67c-.18-.09-.31-.13-.44.06-.13.18-.5.68-.62.82-.11.13-.23.15-.41.06a6.1 6.1 0 0 1-1.8-1.11 6.8 6.8 0 0 1-1.24-1.54c-.13-.22-.01-.34.1-.45.1-.1.23-.27.34-.4.11-.14.15-.24.23-.4.08-.17.04-.31-.02-.44l-.62-1.5c-.16-.38-.32-.33-.44-.34z"/></svg>'
+ICON_WIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>'
+
+WHY = [
+    ("تحليل واضح على كل عبوة",
+     "كل منتج في الكتالوج مذكور بتحليله ونسب عناصره، دون أرقام تسويقية أو وعود غير قابلة للقياس."),
+    ("جرعات مكتوبة كما في الملصق",
+     "الجداول تعتمد على المعدلات المنشورة للمحاصيل، وإذا كانت الجرعة تعتمد على تحليل التربة نكتب ذلك بدلًا من رقم تقديري."),
+    ("توصيل داخل محافظات الدلتا والصعيد",
+     "شحن للطلبات حسب المحافظة والكمية، ويُتفق على الموعد عند تأكيد الطلب."),
+    ("دعم فني قبل الزراعة وبعدها",
+     "مراجعة برنامج التسميد مع المهندس المسؤول، وقراءة نتائج تحليل التربة إن كانت متاحة."),
+]
+
+PRICE_NOTE = "الأسعار المعروضة توضيحية للنموذج، وتُحدد الأسعار الفعلية عند الطلب حسب السوق وحجم الكمية."
+
+
+def load_products():
+    with open(DATA, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def egp(n):
+    return "{:,}".format(int(n))
+
+
+def rel(prefix, path):
+    return prefix + path
+
+
+def head(title, desc, prefix, page_key):
+    nav = "\n".join(
+        '        <a href="{p}{h}"{cls}>{t}</a>'.format(
+            p=prefix, h=h, t=t, cls=' class="active"' if h == page_key else ""
+        )
+        for h, t in NAV
+    )
+    return """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title} | {brand}</title>
+  <meta name="description" content="{desc}">
+  <meta name="theme-color" content="#14432b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2314432b'/%3E%3Ccircle cx='41' cy='24' r='11' fill='%23f6e7bf'/%3E%3Cpath d='M9 48c9-11 37-11 46 0z' fill='%23c9a464'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{p}assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{p}index.html" aria-label="{brand} — الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><b>{brand}</b><span>{tagline}</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="site-nav">
+      <span></span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="التنقل الرئيسي">
+{nav}
+    </nav>
+  </div>
+</header>
+""".format(title=title, desc=desc, p=prefix, brand=BRAND, tagline=TAGLINE, nav=nav)
+
+
+def footer(prefix):
+    return """
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true"></span><b>{brand}</b></div>
+        <p style="margin:0;max-width:26em;color:#b7c4b4;font-size:.82rem">
+          أسمدة ومحسّنات تربة للمحاصيل المصرية، بتحليل مكتوب وجرعات واضحة ودعم فني قبل الزراعة.
+        </p>
+      </div>
+      <div>
+        <h4>الصفحات</h4>
+        <ul class="footer-links">
+          <li><a href="{p}index.html">الرئيسية</a></li>
+          <li><a href="{p}products.html">المنتجات</a></li>
+          <li><a href="{p}about.html">عن الشركة</a></li>
+          <li><a href="{p}contact.html">اتصل بنا</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul class="footer-links">
+          <li><a href="tel:+{wa}">{phone}</a> <span style="font-size:.7rem;color:#8fa08c">({note})</span></li>
+          <li><a href="https://wa.me/{wa}" target="_blank" rel="noopener">واتساب</a></li>
+          <li><span style="font-size:.8rem">من السبت إلى الخميس، 9 ص – 5 م</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-legal">© 2026 {brand} — جميع الحقوق محفوظة</span>
+      <span class="demo-badge">نموذج توضيحي</span>
+    </div>
+  </div>
+</footer>
+<script src="{p}assets/js/site.js"></script>
+<script src="{p}assets/js/weather.js"></script>
+</body>
+</html>
+""".format(brand=BRAND, p=prefix, phone=PHONE_DISPLAY, note=PHONE_NOTE, wa=WA_NUMBER)
+
+
+def weather_block(prefix, compact=False):
+    opts = "\n".join(
+        '          <option value="{i}">{n}</option>'.format(i=i, n=name)
+        for i, (name, _la, _lo) in enumerate(CITIES)
+    )
+    return """<section class="weather" id="weather" aria-live="polite">
+        <div class="weather-top">
+          <div class="weather-title">{icon}حالة الجو الآن</div>
+          <select class="city-select" id="city-select" aria-label="اختر المدينة">
+{opts}
+          </select>
+        </div>
+        <div class="weather-body">
+          <div class="weather-main">
+            <div class="weather-temp" id="w-temp">—<span>°</span></div>
+            <div>
+              <div class="weather-cond" id="w-cond">جارٍ تحميل بيانات الطقس…</div>
+              <div class="weather-cond" id="w-place" style="font-size:.78rem;opacity:.8">{city}</div>
+            </div>
+            <div class="weather-icon" id="w-icon" aria-hidden="true">{icon}</div>
+          </div>
+          <div class="weather-grid">
+            <div><b id="w-hum">—</b>الرطوبة</div>
+            <div><b id="w-wind">—</b>سرعة الرياح</div>
+            <div><b id="w-rain">—</b>فرصة الأمطار</div>
+          </div>
+          <div class="weather-advice" id="w-advice">{icon}<span>جارٍ تقييم ظروف الرش…</span></div>
+        </div>
+        <p class="weather-note">بيانات مباشرة من Open-Meteo · إرشادات الرش تقديرية وليست ضمانًا</p>
+      </section>""".format(opts=opts, icon=ICON_SUN, city=CITIES[0][0])
+
+
+def pack_html(p, cls=""):
+    shape = p["pack"]["shape"]
+    c1, c2, c3 = p["pack"]["c1"], p["pack"]["c2"], p["pack"]["c3"]
+    badge = BADGES.get(p["slug"], "")
+    style = ' style="--pk1:{c1};--pk2:{c2};--pk3:{c3}"'.format(c1=c1, c2=c2, c3=c3)
+    inner = """<span class="pack-brand">{brand}</span>
+      <span class="pack-name">{name}</span>
+      <span class="pack-badge">{badge}</span>
+      <span class="pack-weight">{w}</span>""".format(
+        brand=BRAND, name=p["short_name"], badge=badge, w=p["pack"]["weight"]
+    )
+    if shape == "sack":
+        return '<div class="pack %s"><div class="pack-sack"%s>%s</div></div>' % (cls, style, inner)
+    if shape == "bottle":
+        return ('<div class="pack %s"><div class="pack-bottle"%s><div class="cap"></div>'
+                '<div class="neck"></div><div class="body">%s</div></div></div>') % (cls, style, inner)
+    return ('<div class="pack %s"><div class="pack-jar"%s><div class="lid"></div>'
+            '<div class="body">%s</div></div></div>') % (cls, style, inner)
+
+
+def product_card(p, prefix):
+    return """<a class="card" href="{p}products/{slug}.html">
+        <div class="card-media">{pack}</div>
+        <div class="card-body">
+          <span class="card-kind">{tag}</span>
+          <h3>{name}</h3>
+          <div class="card-analysis">{analysis}</div>
+          <div class="card-foot">
+            <span class="price"><span dir="ltr">{amount}</span> ج.م<small>سعر توضيحي</small></span>
+            <span class="card-link">التفاصيل ←</span>
+          </div>
+        </div>
+      </a>""".format(
+        p=prefix, slug=p["slug"], tag=p["tags"][0], pack=pack_html(p),
+        name=p["name"], analysis=p["analysis"], amount=egp(p["price"]),
+    )
+
+
+def page_home(products):
+    prefix = ""
+    featured = "\n".join(product_card(p, prefix) for p in products[:4])
+    why = "\n".join(
+        """<div class="why-item">
+          <div class="why-ico">{ico}</div>
+          <div><h3>{t}</h3><p>{d}</p></div>
+        </div>""".format(ico=ICON_SUN, t=t, d=d)
+        for t, d in WHY
+    )
+    body = """
+<main>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <span class="eyebrow"><i></i>أسمدة ومحسّنات تربة · مصر</span>
+      <h1>كل ما تحتاجه الأرض،<br><em>بتحليل مكتوب وجرعة واضحة.</em></h1>
+      <p>أجرو مون تورّد الأسمدة والمحسّنات الأساسية لمزارعي الخضر والمحاصيل الحقلية والفاكهة، مع جدول جرعات لكل محصول وتوصية استخدام مبنية على الملصق والتوصيات الإرشادية.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="products.html">تصفح المنتجات</a>
+        <a class="btn btn-ghost" href="https://wa.me/{wa}" target="_blank" rel="noopener">اسأل على واتساب</a>
+      </div>
+      <div class="hero-facts">
+        <div><b>10 منتجات</b>في الكتالوج الأساسي</div>
+        <div><b>تحليل كامل</b>على كل عبوة</div>
+        <div><b>دعم فني</b>قبل الزراعة وبعدها</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      {weather}
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:6px">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="kicker">الكتالوج</span>
+          <h2>منتجات مختارة</h2>
+          <p>أربعة منتجات من الكتالوج، وكل منتج له صفحة كاملة بالتركيب والجرعات.</p>
+        </div>
+        <a class="link-more" href="products.html">كل المنتجات ←</a>
+      </div>
+      <div class="products-strip">
+{featured}
+      </div>
+    </div>
+  </section>
+
+  <section class="section why">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="kicker">لماذا أجرو مون</span>
+          <h2>أشياء صغيرة تفرق في الأرض</h2>
+        </div>
+      </div>
+      <div class="why-grid">
+{why}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>عندك تحليل تربة أو برنامج تسميد؟</h2>
+          <p>ابعتهولنا ونراجعه معاك قبل ما تحدد الكميات.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="contact.html">اتصل بنا</a>
+          <a class="btn btn-wa" href="https://wa.me/{wa}" target="_blank" rel="noopener">واتساب</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+""".format(weather=weather_block(prefix), featured=featured, why=why, wa=WA_NUMBER)
+    return head("الرئيسية", "أجرو مون: أسمدة ومحسّنات تربة للمحاصيل المصرية بتحليل وجرعات واضحة.", prefix, "index.html") + body + footer(prefix)
+
+
+def page_products(products):
+    prefix = ""
+    cards = "\n".join(product_card(p, prefix) for p in products)
+    body = """
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>المنتجات</h1>
+      <p>الكتالوج الأساسي: أسمدة نيتروجينية وبوتاسية ومركبات ذائبة ومحسّنات تربة وأسمدة ورقية. كل بطاقة توضح التحليل، وصفحة المنتج توضح الجرعات وطريقة الاستخدام.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-bottom:8px">
+    <div class="wrap">
+      {weather}
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:14px">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="kicker">{count} منتجات</span>
+          <h2>الكتالوج الكامل</h2>
+          <p>{note}</p>
+        </div>
+      </div>
+      <div class="catalog-grid">
+{cards}
+      </div>
+      <p class="note-line" style="margin-top:22px">
+        الجرعات المذكورة في صفحات المنتجات هي المعدلات المنشورة للمحاصيل، والجرعة النهائية تتبع ملصق العبوة وتوصية الإرشاد الزراعي في منطقتك.
+      </p>
+    </div>
+  </section>
+</main>
+""".format(weather=weather_block(prefix), cards=cards, count=len(products), note=PRICE_NOTE)
+    return head("المنتجات", "كتالوج أجرو مون الكامل: أسمدة ومحسّنات تربة بتحليل وجرعات لكل محصول.", prefix, "products.html") + body + footer(prefix)
+
+
+def page_about(products):
+    prefix = ""
+    values = "\n".join(
+        "<li>{}</li>".format(v) for v in [
+            "التحليل قبل الوعد: كل رقم في صفحة المنتج مأخوذ من التحليل أو من توصية إرشادية منشورة.",
+            "الجرعة النهائية تتبع الملصق، وليس جدول الموقع.",
+            "لا نبيع منتجًا لا نعرف تركيبه وطريقة استخدامه.",
+            "الشكوى أو الملاحظة تُراجع مع المهندس المسؤول عن المنطقة.",
+        ]
+    )
+    body = """
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>عن الشركة</h1>
+      <p>أجرو مون شركة مدخلات زراعية تورّد أسمدة ومحسّنات تربة للمزارع المصري، وتركّز على وضوح التحليل والجرعة أكثر من أي شيء آخر.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="panel prose">
+        <h2>ما نفعله</h2>
+        <p>نوفّر مجموعة أساسية من الأسمدة النيتروجينية والبوتاسية والمركبات الذائبة ومحسّنات التربة والأسمدة الورقية، ونشرح لكل منتج تركيبه والمحاصيل التي يُستخدم فيها وطريقة إضافته وتوقيته خلال الموسم.</p>
+        <p>الفكرة بسيطة: المزارع يحتاج أن يعرف ماذا يشتري، وبأي كمية، ومتى يضيفه. لذلك كل صفحة منتج في هذا الموقع تحتوي على جدول جرعات، وطريقة استخدام خطوة بخطوة، وتحذيرات، وقابلية الخلط مع المبيدات والأسمدة الأخرى.</p>
+
+        <h2>كيف نعمل</h2>
+        <p>نبدأ بمعرفة المحصول والمساحة ونوع التربة، ثم نراجع برنامج التسميد الحالي. إذا كان هناك تحليل تربة أو مياه، نقرأه قبل تحديد الكميات. بعد ذلك نتفق على الكمية وموعد التوريد، ونبقى متاحين لأي تعديل خلال الموسم.</p>
+
+        <h2>ما لا نفعله</h2>
+        <p>لا نبيع منتجًا بوصفه علاجًا سحريًا، ولا ننشر أرقامًا غير مأخوذة من التحليل، ولا نوصي بخلطات غير مجرّبة. وإذا كانت الجرعة تعتمد على تحليل التربة أو مرحلة النمو، نكتب ذلك صريحًا بدلًا من وضع رقم تقديري.</p>
+
+        <h2>قيم نعمل بها</h2>
+        <ul class="value-list">
+{values}
+        </ul>
+      </div>
+
+      <div>
+        {weather}
+        <div class="panel" style="margin-top:14px">
+          <h3 style="margin-bottom:8px">تغطية التوريد</h3>
+          <p style="font-size:.86rem;color:var(--ink-soft);margin:0">
+            التوصيل متاح داخل محافظات الدلتا والقاهرة الكبرى والصعيد حسب الكمية، ويُتفق على الموعد والتكلفة عند تأكيد الطلب.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>تحب نراجع برنامج التسميد معاك؟</h2>
+          <p>ابعت المحصول والمساحة ونوع التربة، ونرجع لك بالكميات المقترحة.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="contact.html">اتصل بنا</a>
+          <a class="btn btn-wa" href="https://wa.me/{wa}" target="_blank" rel="noopener">واتساب</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+""".format(weather=weather_block(prefix), values=values, wa=WA_NUMBER)
+    return head("عن الشركة", "أجرو مون: شركة مدخلات زراعية تعمل على وضوح التحليل والجرعة في كل منتج.", prefix, "about.html") + body + footer(prefix)
+
+
+def page_contact(products):
+    prefix = ""
+    govs = ["البحيرة", "الدقهلية", "الغربية", "الشرقية", "القليوبية", "المنوفية", "كفر الشيخ", "دمياط", "الإسكندرية",
+            "الجيزة", "القاهرة", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "محافظة أخرى"]
+    gov_opts = "\n".join('            <option value="{g}">{g}</option>'.format(g=g) for g in govs)
+    body = """
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>اتصل بنا</h1>
+      <p>اسأل عن الأسعار أو التوصيل أو برنامج تسميد لمحصولك. أسرع طريقة للرد على واتساب في مواعيد العمل.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="panel">
+        <h2 style="font-size:1.1rem">أرسل استفسارك</h2>
+        <form class="form-grid" id="contact-form" novalidate>
+          <div class="field">
+            <label for="f-name">الاسم</label>
+            <input id="f-name" name="name" type="text" placeholder="اكتب اسمك" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="f-phone">رقم الموبايل</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">
+          </div>
+          <div class="field">
+            <label for="f-gov">المحافظة</label>
+            <select id="f-gov" name="gov">
+              <option value="">اختر المحافظة</option>
+{govs}
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-topic">نوع الاستفسار</label>
+            <select id="f-topic" name="topic">
+              <option value="price">أسعار وكميات</option>
+              <option value="delivery">توصيل</option>
+              <option value="advice">استشارة فنية وبرنامج تسميد</option>
+              <option value="other">استفسار آخر</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-msg">الرسالة</label>
+            <textarea id="f-msg" name="msg" placeholder="المحصول، المساحة، ونوع التربة إن كان معروفًا"></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">إرسال الاستفسار</button>
+          <p class="form-status" id="form-status" role="status"></p>
+          <p class="form-note">هذا نموذج توضيحي: لا يُرسل البيانات إلى أي جهة ولا يتم حفظها.</p>
+        </form>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2 style="font-size:1.05rem">بيانات التواصل</h2>
+          <ul class="contact-lines">
+            <li>{icon_wa}<div><b>واتساب</b><a href="https://wa.me/{wa}" target="_blank" rel="noopener">مراسلة على واتساب</a></div></li>
+            <li>{icon_phone}<div><b>الهاتف</b><span dir="ltr">{phone}</span> <span style="font-size:.72rem;color:var(--ink-soft)">({note})</span></div></li>
+            <li>{icon_clock}<div><b>مواعيد العمل</b>من السبت إلى الخميس، 9 ص – 5 م</div></li>
+            <li>{icon_pin}<div><b>التغطية</b>الدلتا والقاهرة الكبرى والصعيد حسب الكمية</div></li>
+          </ul>
+          <a class="btn btn-wa" style="width:100%;margin-top:14px" href="https://wa.me/{wa}" target="_blank" rel="noopener">تواصل على واتساب</a>
+        </div>
+        <div style="margin-top:14px">
+          {weather}
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+""".format(
+        govs=gov_opts, weather=weather_block(prefix), wa=WA_NUMBER, phone=PHONE_DISPLAY, note=PHONE_NOTE,
+        icon_wa=ICON_WA, icon_phone=ICON_PHONE, icon_clock=ICON_CLOCK, icon_pin=ICON_PIN,
+    )
+    return head("اتصل بنا", "تواصل مع أجرو مون: واتساب، هاتف، ونموذج استفسار توضيحي.", prefix, "contact.html") + body + footer(prefix)
+
+
+def page_product(p, products, index):
+    prefix = "../"
+    comp_rows = "\n".join(
+        "<tr><td>{k}</td><td>{v}</td></tr>".format(k=k, v=v) for k, v in p["composition"]
+    )
+    crop_rows = "\n".join(
+        "<tr><td>{c}</td><td class=\"rate\" data-label=\"الجرعة\">{r}</td><td data-label=\"ملاحظات\"><small>{n}</small></td></tr>".format(c=c, r=r, n=n)
+        for c, r, n in p["crops"]
+    )
+    timing_rows = "\n".join(
+        "<tr><td>{s}</td><td data-label=\"التوقيت\">{t}</td><td data-label=\"الفاصل\"><small>{i}</small></td></tr>".format(s=s, t=t, i=i)
+        for s, t, i in p["timing"]["rows"]
+    )
+    desc = "\n".join("<p>{}</p>".format(d) for d in p["desc"])
+    usage = "\n".join("<li>{}</li>".format(u) for u in p["usage"])
+    warns = "\n".join("<li>{}</li>".format(w) for w in p["warnings"])
+    good = "\n".join("<li>{}</li>".format(g) for g in p["compat"]["good"])
+    care = "\n".join("<li>{}</li>".format(c) for c in p["compat"]["care"])
+    avoid = "\n".join("<li>{}</li>".format(a) for a in p["compat"]["avoid"])
+    tags = "\n".join("<li>{}</li>".format(t) for t in p["tags"])
+
+    others = [q for q in products if q["slug"] != p["slug"]][:3]
+    related = "\n".join(product_card(q, prefix) for q in others)
+
+    body = """
+<main>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <a href="{p}index.html">الرئيسية</a><span>/</span><a href="{p}products.html">المنتجات</a><span>/</span>{name}
+    </nav>
+
+    <section class="product-hero">
+      <div class="product-media">{pack_big}</div>
+      <div>
+        <ul class="chips">{tags}</ul>
+        <h1 class="product-title">{name}</h1>
+        <p class="product-lead">{lead}</p>
+        <div class="price-block">
+          <span class="price" style="font-size:1.3rem"><span dir="ltr">{amount}</span> ج.م<small>{weight} · سعر توضيحي للنموذج</small></span>
+        </div>
+        <div class="hero-actions" style="margin-top:16px">
+          <a class="btn btn-wa" href="https://wa.me/{wa}" target="_blank" rel="noopener">اطلب على واتساب</a>
+          <a class="btn btn-ghost" href="{p}contact.html">اتصل بنا</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding:6px 0 18px">
+      <div style="max-width:470px">{weather}</div>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">1</span>وصف قصير</h2>
+      {desc}
+    </section>
+
+    <section class="block">
+      <h2><span class="num">2</span>التركيب والتحليل</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+{comp_rows}
+          </tbody>
+        </table>
+      </div>
+      <p class="note-line">{comp_note}</p>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">3</span>المحاصيل والجرعات</h2>
+      <div class="table-wrap">
+        <table class="stack">
+          <thead><tr><th>المحصول</th><th>الجرعة</th><th>ملاحظات</th></tr></thead>
+          <tbody>
+{crop_rows}
+          </tbody>
+        </table>
+      </div>
+      <p class="note-line">الجرعات بالكيلوجرام أو اللتر للفدان المصري (4200 م²) ما لم يُذكر غير ذلك، وهي المعدلات المنشورة للمحصول.</p>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">4</span>طريقة الاستخدام</h2>
+      <ol class="steps">
+{usage}
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">5</span>معاد الرش والتوقيت</h2>
+      <p>{timing_intro}</p>
+      <div class="table-wrap">
+        <table class="stack">
+          <thead><tr><th>المرحلة</th><th>التوقيت</th><th>الفاصل</th></tr></thead>
+          <tbody>
+{timing_rows}
+          </tbody>
+        </table>
+      </div>
+      <p class="note-line">{interval}</p>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">6</span>التحذيرات</h2>
+      <ul class="warn-list">
+{warns}
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2><span class="num">7</span>التوافق مع المبيدات والأسمدة الأخرى</h2>
+      <div class="compat-grid">
+        <div class="compat-box">
+          <h4>يمكن خلطه أو تجاوره</h4>
+          <ul>{good}</ul>
+        </div>
+        <div class="compat-box">
+          <h4>بحذر (تجربة خلط أولًا)</h4>
+          <ul>{care}</ul>
+        </div>
+        <div class="compat-box bad">
+          <h4>لا يُخلط</h4>
+          <ul>{avoid}</ul>
+        </div>
+        <div class="compat-box">
+          <h4>قاعدة عامة</h4>
+          <p style="margin:0">أي خلط غير مذكور في الملصق يحتاج تجربة صغيرة في وعاء قبل استخدامه في الخزان.</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="label-disclaimer">
+      <b>الجرعة النهائية</b>
+      الجرعة النهائية تتبع ملصق العبوة وتوصية الإرشاد الزراعي في منطقتك، والجداول هنا للاسترشاد فقط.
+    </p>
+
+    <section class="section" style="padding-top:20px">
+      <div class="section-head">
+        <div>
+          <span class="kicker">منتجات أخرى</span>
+          <h2>قد تحتاجها معه</h2>
+        </div>
+        <a class="link-more" href="{p}products.html">كل المنتجات ←</a>
+      </div>
+      <div class="products-strip">
+{related}
+      </div>
+    </section>
+  </div>
+</main>
+""".format(
+        weather=weather_block(prefix), amount=egp(p["price"]),
+        p=prefix, name=p["name"], lead=p["lead"], tags=tags, pack_big=pack_html(p),
+        weight=p["pack"]["weight"], wa=WA_NUMBER, desc=desc, comp_rows=comp_rows,
+        comp_note=p["composition_note"], crop_rows=crop_rows, usage=usage,
+        timing_intro=p["timing"]["intro"], timing_rows=timing_rows, interval=p["timing"]["interval"],
+        warns=warns, good=good, care=care, avoid=avoid, related=related,
+    )
+    title = p["name"]
+    desc_meta = p["lead"][:150]
+    return head(title, desc_meta, prefix, "products.html") + body + footer(prefix)
+
+
+def fix_percent(html):
+    """يضبط اتجاه النسب المئوية داخل النص العربي (33.5% بدل %33.5)."""
+    parts = re.split(r"(<[^>]*>)", html)
+    for i, seg in enumerate(parts):
+        if seg.startswith("<"):
+            continue
+        parts[i] = re.sub(r"(\d+(?:[.,]\d+)?)\s?%", r'<span dir="ltr">\1%</span>', seg)
+    return "".join(parts)
+
+
+def main():
+    products = load_products()
+    out_dir = ROOT
+    prod_dir = os.path.join(ROOT, "products")
+    os.makedirs(prod_dir, exist_ok=True)
+
+    pages = {
+        "index.html": page_home(products),
+        "products.html": page_products(products),
+        "about.html": page_about(products),
+        "contact.html": page_contact(products),
+    }
+    for i, p in enumerate(products):
+        pages[os.path.join("products", p["slug"] + ".html")] = page_product(p, products, i)
+
+    for path, html in pages.items():
+        cut = html.find("</head>")
+        if cut != -1:
+            html = html[:cut + 7] + fix_percent(html[cut + 7:])
+        full = os.path.join(out_dir, path)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(html)
+        print("wrote", os.path.relpath(full, ROOT))
+
+
+if __name__ == "__main__":
+    main()
