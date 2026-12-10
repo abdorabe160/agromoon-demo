@@ -441,7 +441,7 @@
   });
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261211-6", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
