@@ -66,6 +66,5 @@ for(const M of MODELS){ log('model '+M.name+' ...');
     results[M.name]={err:null, loadMs:loadMs, bytes:bytes, rows:rows};
   }catch(e){ results[M.name]={err:String(e).slice(0,220), loadMs:loadMs, bytes:null, rows:rows}; }
 }
-window.__RESULTS__=results; st.textContent='DONE'; log(JSON.stringify(results));
-return results;}catch(e){ window.__ERR__=String(e&&e.stack||e); st.textContent='ERROR'; log('ERROR '+window.__ERR__); }
+window.__RESULTS__=results; st.textContent='DONE'; log(JSON.stringify(results));}catch(e){ window.__ERR__=String(e&&e.stack||e); st.textContent='ERROR'; log('ERROR '+window.__ERR__); }
 </script></html>
