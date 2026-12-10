@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>تشخيص النبات | أجرو مون</title>
-  <meta name="description" content="تشخيص إرشادي لأعراض النبات: اختار المحصول والعضو والعرض الأساسي واعرف السبب المرجح وخطوات العلاج والمنتج المناسب من كتالوج أجرو مون.">
+  <meta name="description" content="ارفع صورة النبات المصاب واعرف السبب المرجح وخطوات العلاج والوقاية والمنتج المناسب من كتالوج أجرو مون. القراءة بتحصل على جهازك بموديل متدرب على 38 مرض شائع.">
   <meta name="theme-color" content="#14432b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2314432b'/%3E%3Ccircle cx='41' cy='24' r='11' fill='%23f6e7bf'/%3E%3Cpath d='M9 48c9-11 37-11 46 0z' fill='%23c9a464'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211-4">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261211-5">
 </head>
 <body>
 <header class="site-header">
@@ -36,7 +36,7 @@
   <section class="page-head">
     <div class="wrap">
       <h1>تشخيص النبات</h1>
-      <p>صوّر النبات المصاب، واختار المحصول والعضو والعرض الأساسي، وهتلاقي السبب المرجح وخطوات العلاج والوقاية والمنتج المناسب من الكتالوج.</p>
+      <p>ارفع صورة النبات المصاب، والقراءة تظهر على طول: السبب المرجح وخطوات العلاج والوقاية والمنتج المناسب من الكتالوج. التحليل بيحصل على جهازك، والصورة مش بتترفع لأي سيرفر.</p>
     </div>
   </section>
 
@@ -81,13 +81,13 @@
         <div class="card dx-card">
           <div class="dx-step"><span>1</span><b>صورة النبات</b></div>
           <div class="field">
-            <label for="dx-photo">صورة النبات المصاب — من الكاميرا أو من صور جهازك (اختياري)</label>
+            <label for="dx-photo">صورة النبات المصاب — من الكاميرا أو من صور جهازك</label>
             <input type="file" id="dx-photo" accept="image/*" class="dx-file-input">
             <div class="dx-file">
               <label class="btn btn-primary btn-sm dx-file-btn" for="dx-photo" id="dx-photo-btn" role="button" tabindex="0">اختار صورة أو صوّر النبات</label>
               <span class="dx-file-meta" id="dx-file-meta">مفيش صورة مختارة</span>
             </div>
-            <p class="form-note">تقدر تصوّر النبات دلوقتي بالكاميرا، أو تختار صورة موجودة أصلًا على الموبايل أو الكمبيوتر. الصورة بتفضل على جهازك ومش بتترفع لأي سيرفر، وبتظهر هنا للمعاينة بس، والتشخيص مش بيقرأ الصورة.</p>
+            <p class="form-note">صوّر الورقة أو الجزء المصاب دلوقتي بالكاميرا، أو اختار صورة موجودة أصلًا على الموبايل أو الكمبيوتر. أول ما تختار الصورة، موديل بيشتغل جوه المتصفح ويقراها على جهازك — أول مرة بيحمّل حوالي 9 ميجا، وبعدها بيفتح من الكاش على طول. الصورة مش بتترفع لأي سيرفر.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
             <img id="dx-preview" alt="معاينة صورة النبات المختارة">
@@ -97,7 +97,18 @@
             </div>
           </div>
 
-          <div class="dx-step" style="margin-top:18px"><span>2</span><b>بيانات الإصابة</b></div>
+          <div class="dx-ai" id="dx-ai" hidden>
+            <div class="dx-ai-head">
+              <b>قراءة الصورة</b>
+              <span class="dx-ai-badge" id="dx-ai-badge" hidden></span>
+            </div>
+            <div class="dx-bar" id="dx-ai-bar-wrap" hidden><span id="dx-ai-bar"></span></div>
+            <p class="dx-ai-msg" id="dx-ai-msg" aria-live="polite"></p>
+            <ol class="dx-top" id="dx-ai-top" hidden></ol>
+          </div>
+
+          <div class="dx-step" style="margin-top:18px"><span>2</span><b>تصحيح يدوي (لو القراءة غلط أو الموديل مش اتحمّل)</b></div>
+          <p class="form-note" style="margin:0 0 10px">الاختيارات دي مسار تصحيح، مش خطوة إجبارية. استخدمها لو قراءة الصورة مش مظبوطة، أو لو جهازك مش قادر يحمّل الموديل.</p>
           <div class="form-grid dx-form">
             <div class="field">
               <label for="dx-crop">المحصول</label>
@@ -118,11 +129,11 @@
         <aside class="dx-side">
           <h3>إزاي تستخدم الصفحة</h3>
           <ol class="dx-list dx-list-num">
-            <li>صوّر الورقة أو الجزء المصاب في إضاءة طبيعية.</li>
-            <li>اختار المحصول اللي بتزرعه فعلًا، لأن نفس العرض بيتفسر بشكل مختلف بين المحاصيل.</li>
-            <li>اختار العرض الأقرب للي شايفه، ولو فيه أكتر من عرض ابدأ بالأوضح.</li>
+            <li>صوّر الورقة المصابة قريبة وبإضاءة طبيعية، وخلي الورقة هي أغلب الصورة.</li>
+            <li>القراءة بتظهر لوحدها من الصورة: أقرب 3 احتمالات، والاحتمال الأول بالعربي مع نسبة الثقة.</li>
+            <li>لو النسبة قليلة أو الشكل مختلف عن اللي شايفه، صحّح يدويًا من الاختيارات تحت.</li>
           </ol>
-          <p class="note-line">النتيجة إرشادية ومبنية على الاختيارات. لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.</p>
+          <p class="note-line">الموديل متدرب على 38 مرض شائع، والقراءة مش بديل عن مهندس زراعة. لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.</p>
         </aside>
       </div>
 
