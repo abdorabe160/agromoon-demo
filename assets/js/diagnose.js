@@ -13,6 +13,8 @@
   var preview = document.getElementById("dx-preview");
   var previewWrap = document.getElementById("dx-preview-wrap");
   var previewName = document.getElementById("dx-preview-name");
+  var fileMeta = document.getElementById("dx-file-meta");
+  var fileBtn = document.getElementById("dx-photo-btn");
   var clearBtn = document.getElementById("dx-photo-clear");
   var result = document.getElementById("dx-result");
   var status = document.getElementById("dx-status");
@@ -39,7 +41,7 @@
     }
     if (preview) preview.removeAttribute("src");
     if (previewWrap) previewWrap.hidden = true;
-    if (previewName) previewName.textContent = "";
+    if (fileMeta) fileMeta.textContent = "مفيش صورة مختارة";
     if (fileInput) fileInput.value = "";
   }
 
@@ -180,10 +182,19 @@
       previewUrl = URL.createObjectURL(f);
       if (preview) preview.src = previewUrl;
       if (previewWrap) previewWrap.hidden = false;
-      if (previewName) {
-        previewName.textContent = f.name + " · " + Math.round(f.size / 1024) + " كيلوبايت · الصورة على جهازك فقط";
+      if (fileMeta) {
+        fileMeta.textContent = f.name + " · " + Math.round(f.size / 1024) + " كيلوبايت";
       }
       setStatus("", false);
+    });
+  }
+
+  if (fileBtn && fileInput) {
+    fileBtn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        fileInput.click();
+      }
     });
   }
 

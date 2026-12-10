@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2314432b'/%3E%3Ccircle cx='41' cy='24' r='11' fill='%23f6e7bf'/%3E%3Cpath d='M9 48c9-11 37-11 46 0z' fill='%23c9a464'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261211-2">
 </head>
 <body>
 <header class="site-header">
@@ -82,13 +82,17 @@
           <div class="dx-step"><span>1</span><b>صورة النبات</b></div>
           <div class="field">
             <label for="dx-photo">صورة النبات المصاب — من الكاميرا أو من صور جهازك (اختياري)</label>
-            <input type="file" id="dx-photo" accept="image/*">
+            <input type="file" id="dx-photo" accept="image/*" class="dx-file-input">
+            <div class="dx-file">
+              <label class="btn btn-primary btn-sm dx-file-btn" for="dx-photo" id="dx-photo-btn" role="button" tabindex="0">اختار صورة أو صوّر النبات</label>
+              <span class="dx-file-meta" id="dx-file-meta">مفيش صورة مختارة</span>
+            </div>
             <p class="form-note">تقدر تصوّر النبات دلوقتي بالكاميرا، أو تختار صورة موجودة أصلًا على الموبايل أو الكمبيوتر. الصورة بتفضل على جهازك ومش بتترفع لأي سيرفر، وبتظهر هنا للمعاينة بس، والتشخيص مش بيقرأ الصورة.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
             <img id="dx-preview" alt="معاينة صورة النبات المختارة">
             <div class="dx-preview-foot">
-              <span id="dx-preview-name"></span>
+              <span id="dx-preview-name">الصورة على جهازك فقط — مش بتترفع لأي سيرفر</span>
               <button type="button" class="btn btn-ghost btn-sm" id="dx-photo-clear">امسح الصورة</button>
             </div>
           </div>
