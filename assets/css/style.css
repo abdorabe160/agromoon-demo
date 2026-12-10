@@ -613,6 +613,6 @@ td small{display:block;color:var(--ink-soft);font-weight:400;font-size:.74rem}
 
 /* صف اختيار الصورة: زر عربي بدل عنصر الملف الافتراضي */
 .dx-file{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
-.dx-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.dx-file input.dx-file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;opacity:0}
 .dx-file .btn{display:inline-flex;align-items:center;cursor:pointer}
 .dx-file-meta{font-size:.78rem;color:var(--ink-soft);overflow-wrap:anywhere}
