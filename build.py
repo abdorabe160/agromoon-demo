@@ -17,7 +17,7 @@ DATA = os.path.join(ROOT, "data", "products.json")
 BRAND = "أجرو مون"
 BRAND_EN = "Agro Moon"
 TAGLINE = "مدخلات زراعية موثوقة لمزارع مصري يعرف أرضه"
-LOGO_LINE = "لتنمية الزراعيات"  # السطر المكتوب في اللوجو نفسه
+LOGO_LINE = "للتنمية الزراعية"  # السطر الصحيح كما أكده العميل
 PHONE_DISPLAY = "0100 000 0000"
 PHONE_NOTE = "رقم توضيحي للنموذج"
 WA_NUMBER = "201000000000"
@@ -108,7 +108,7 @@ def head(title, desc, prefix, page_key):
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="{p}assets/img/logo-mark.png">
   <link rel="apple-touch-icon" href="{p}assets/img/logo-mark.png">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-16">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-17">
 </head>
 <body>
 <header class="site-header">
@@ -134,7 +134,7 @@ def footer(prefix):
   <div class="wrap">
     <div class="footer-top">
       <div>
-        <div class="footer-brand"><img class="brand-mark" src="{p}assets/img/logo-mark.png" width="44" height="44" alt="" aria-hidden="true"><b>{brand}</b></div>
+        <div class="footer-brand"><img class="brand-mark" src="{p}assets/img/logo-mark.png" width="44" height="44" alt="" aria-hidden="true"><b>{brand}</b><span class="footer-tagline">{logoline}</span></div>
         <p style="margin:0;max-width:26em;color:#b7c4b4;font-size:.82rem">
           أسمدة ومحسّنات تربة للمحاصيل المصرية، بتحليل مكتوب وجرعات واضحة ودعم فني قبل الزراعة.
         </p>
@@ -179,7 +179,7 @@ def footer(prefix):
 <script src="{p}assets/js/weather.js?v=20261211-12" defer></script>
 </body>
 </html>
-""".format(brand=BRAND, p=prefix, phone=PHONE_DISPLAY, note=PHONE_NOTE, wa=WA_NUMBER)
+""".format(brand=BRAND, logoline=LOGO_LINE, p=prefix, phone=PHONE_DISPLAY, note=PHONE_NOTE, wa=WA_NUMBER)
 
 
 def weather_block(prefix, compact=False):
