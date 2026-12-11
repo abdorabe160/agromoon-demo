@@ -986,3 +986,6 @@ td.rate{color:var(--g)}
 
 /* خلي زرار التنبيه فوق شريط التثبيت الثابت */
 body.has-install-bar .notify-card{margin-bottom:96px}
+
+/* عناصر hidden تفضل مخفية حتى لو ليها كلاس بيديها display */
+[hidden]{display:none!important}
