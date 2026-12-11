@@ -214,12 +214,6 @@ def footer(prefix):
         </div>
       </div>
     </div>
-    <div class="footer-bottom">
-      <span class="footer-legal">© 2026 {brand} — جميع الحقوق محفوظة</span>
-      <span class="demo-badge">نموذج توضيحي</span>
-    </div>
-  </div>
-</footer>
 <div class="notify-card" id="notify-card" hidden>
   <div class="notify-text">
     <b>تنبيهات أجرو مون</b>
@@ -230,6 +224,12 @@ def footer(prefix):
     <button class="btn btn-ghost btn-sm" type="button" id="notify-off" hidden>إيقاف</button>
   </div>
 </div>
+    <div class="footer-bottom">
+      <span class="footer-legal">© 2026 {brand} — جميع الحقوق محفوظة</span>
+      <span class="demo-badge">نموذج توضيحي</span>
+    </div>
+  </div>
+</footer>
 <div class="install-bar" id="install-bar" hidden>
   <img src="{p}assets/img/icon-192.png" width="40" height="40" alt="" aria-hidden="true">
   <div class="install-text">
