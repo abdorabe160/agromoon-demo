@@ -108,7 +108,7 @@ def head(title, desc, prefix, page_key):
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="{p}assets/img/logo-mark.png">
   <link rel="apple-touch-icon" href="{p}assets/img/logo-mark.png">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-15">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-16">
 </head>
 <body>
 <header class="site-header">
@@ -373,7 +373,7 @@ def page_products(products):
 {cards}
       </div>
       <p class="note-line" style="margin-top:22px">
-        الجرعات المذكورة في صفحات المنتجات هي المعدلات المنشورة للمحاصيل، والجرعة النهائية تتبع ملصق العبوة وتوصية الإرشاد الزراعي في منطقتك.
+        صور العبوات هنا تصميم استوديو توضيحي، مش صور فوتوغرافية للعبوة المطبوعة. الجرعات المذكورة في صفحات المنتجات هي المعدلات المنشورة للمحاصيل، والجرعة النهائية تتبع ملصق العبوة وتوصية الإرشاد الزراعي في منطقتك.
       </p>
     </div>
   </section>
@@ -561,7 +561,7 @@ def page_product(p, products, index):
     </nav>
 
     <section class="product-hero">
-      <div class="product-media">{pack_big}</div>
+      <div class="product-media">{pack_big}<span class="photo-note">صورة توضيحية — تصميم استوديو للعبوة</span></div>
       <div>
         <ul class="chips">{tags}</ul>
         <h1 class="product-title">{name}</h1>

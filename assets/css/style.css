@@ -931,3 +931,10 @@ td.rate{color:var(--g)}
   table.stack td::before{color:var(--ink-soft)}
   table.stack td:first-child{color:#fff}
 }
+
+/* ---------- تعليق صورة العبوة ---------- */
+.photo-note{
+  position:absolute;left:0;right:0;bottom:6px;text-align:center;
+  font-size:.68rem;line-height:1.6;color:#4B5449;
+  background:rgba(255,255,255,.82);padding:3px 8px;
+}
