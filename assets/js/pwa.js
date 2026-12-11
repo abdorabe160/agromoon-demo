@@ -82,3 +82,60 @@
     window.setTimeout(show, 6000);
   }
 })();
+
+/* ---- تنبيهات OneSignal: زرار في الصفحة، مفيش طلب إذن على التحميل ---- */
+(function () {
+  var card = document.getElementById("notify-card");
+  if (!card) return;
+  var go = document.getElementById("notify-go");
+  var off = document.getElementById("notify-off");
+  var state = document.getElementById("notify-state");
+
+  function paint(OS) {
+    card.hidden = false;
+    var perm = (window.Notification && window.Notification.permission) || "default";
+    var optedIn = !!(OS && OS.User && OS.User.PushSubscription && OS.User.PushSubscription.optedIn);
+    if (perm === "denied") {
+      if (state) state.textContent = "التنبيهات مرفوضة من إعدادات المتصفح للموقع ده. لو حابب تفعّلها، اسمح بالإشعارات من إعدادات الموقع.";
+      if (go) go.hidden = true;
+      if (off) off.hidden = true;
+      return;
+    }
+    if (perm === "granted" && optedIn) {
+      if (state) state.textContent = "التنبيهات شغّالة على الجهاز ده. تقدر توقفها في أي وقت.";
+      if (go) go.hidden = true;
+      if (off) off.hidden = false;
+      return;
+    }
+    if (go) { go.hidden = false; go.disabled = false; }
+    if (off) off.hidden = true;
+  }
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(function (OneSignal) {
+    paint(OneSignal);
+    try {
+      OneSignal.Notifications.addEventListener("permissionChange", function () { paint(OneSignal); });
+      OneSignal.User.PushSubscription.addEventListener("change", function () { paint(OneSignal); });
+    } catch (e) {}
+  });
+
+  if (go) {
+    go.addEventListener("click", function () {
+      go.disabled = true;
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try { await OneSignal.Notifications.requestPermission(); } catch (e) {}
+        go.disabled = false;
+        paint(OneSignal);
+      });
+    });
+  }
+  if (off) {
+    off.addEventListener("click", function () {
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try { await OneSignal.User.PushSubscription.optOut(); } catch (e) {}
+        paint(OneSignal);
+      });
+    });
+  }
+})();

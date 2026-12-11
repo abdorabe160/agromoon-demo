@@ -1,6 +1,13 @@
 // أجرو مون — نموذج توضيحي | service worker
 // مهمته دلوقتي: يخلي الموقع قابل للتثبيت كتطبيق، ويخدم الصفحات من الكاش لو الشبكة وقعت.
 // مفيش push هنا: مفيش سيرفر دفع لحد ما نتفق على الخدمة اللي هنستخدمها.
+// OneSignal web push SDK — لازم يتحمّل في أول الـ worker عشان يستقبل الـ push
+try {
+  importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+} catch (e) {
+  /* لو الـ CDN مش متاح، الكاش والتثبيت بيفضلوا شغالين */
+}
+
 var CACHE = "agromoon-v1";
 var SHELL = [
   "./",
@@ -59,23 +66,7 @@ self.addEventListener("fetch", function (event) {
   );
 });
 
-// جاهز لاستقبال push بعد ما نحدد الخدمة (OneSignal أو Web Push مباشر)
-self.addEventListener("push", function (event) {
-  if (!event.data) return;
-  var payload = {};
-  try { payload = event.data.json(); } catch (e) { payload = { title: "أجرو مون", body: event.data.text() }; }
-  event.waitUntil(
-    self.registration.showNotification(payload.title || "أجرو مون", {
-      body: payload.body || "",
-      icon: payload.icon || "./assets/img/icon-192.png",
-      badge: payload.badge || "./assets/img/icon-192.png",
-      dir: "rtl",
-      lang: "ar",
-      data: { url: payload.url || "./" }
-    })
-  );
-});
-
+// الإشعارات بقت من OneSignal — سايبين click هنا كاحتياط لو استخدمنا Web Push مباشر بعدين
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
   var target = (event.notification.data && event.notification.data.url) ||

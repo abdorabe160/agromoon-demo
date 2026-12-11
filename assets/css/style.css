@@ -971,3 +971,15 @@ td.rate{color:var(--g)}
   .install-actions{width:100%}
   .install-actions .btn{flex:1 1 auto;justify-content:center}
 }
+
+/* ---------- notify opt-in card (OneSignal) ---------- */
+.notify-card{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;
+  margin:18px 0 0;padding:14px 16px;border-radius:16px;
+  background:var(--paper);border:1px solid rgba(65,185,61,.35);
+}
+.notify-card[hidden]{display:none}
+.notify-text{flex:1 1 200px;min-width:0}
+.notify-text b{display:block;font-size:.9rem;color:var(--ink);line-height:1.5}
+.notify-text span{display:block;font-size:.78rem;color:var(--ink-soft);line-height:1.6}
+.notify-actions{display:flex;gap:8px;flex-wrap:wrap}
