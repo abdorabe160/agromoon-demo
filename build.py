@@ -17,6 +17,7 @@ DATA = os.path.join(ROOT, "data", "products.json")
 BRAND = "أجرو مون"
 BRAND_EN = "Agro Moon"
 TAGLINE = "مدخلات زراعية موثوقة لمزارع مصري يعرف أرضه"
+LOGO_LINE = "لتنمية الزراعيات"  # السطر المكتوب في اللوجو نفسه
 PHONE_DISPLAY = "0100 000 0000"
 PHONE_NOTE = "رقم توضيحي للنموذج"
 WA_NUMBER = "201000000000"
@@ -101,19 +102,20 @@ def head(title, desc, prefix, page_key):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title} | {brand}</title>
   <meta name="description" content="{desc}">
-  <meta name="theme-color" content="#14432b">
+  <meta name="theme-color" content="#000000">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2314432b'/%3E%3Ccircle cx='41' cy='24' r='11' fill='%23f6e7bf'/%3E%3Cpath d='M9 48c9-11 37-11 46 0z' fill='%23c9a464'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-14">
+  <link rel="icon" type="image/png" href="{p}assets/img/logo-mark.png">
+  <link rel="apple-touch-icon" href="{p}assets/img/logo-mark.png">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-15">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="{p}index.html" aria-label="{brand} — الصفحة الرئيسية">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-text"><b>{brand}</b><span>{tagline}</span></span>
+      <img class="brand-mark" src="{p}assets/img/logo-mark.png" width="44" height="44" alt="" aria-hidden="true">
+      <span class="brand-text"><b>{brand}</b><span>{logoline}</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="site-nav">
       <span></span>
@@ -123,7 +125,7 @@ def head(title, desc, prefix, page_key):
     </nav>
   </div>
 </header>
-""".format(title=title, desc=desc, p=prefix, brand=BRAND, tagline=TAGLINE, nav=nav)
+""".format(title=title, desc=desc, p=prefix, brand=BRAND, logoline=LOGO_LINE, nav=nav)
 
 
 def footer(prefix):
@@ -132,7 +134,7 @@ def footer(prefix):
   <div class="wrap">
     <div class="footer-top">
       <div>
-        <div class="footer-brand"><span class="brand-mark" aria-hidden="true"></span><b>{brand}</b></div>
+        <div class="footer-brand"><img class="brand-mark" src="{p}assets/img/logo-mark.png" width="44" height="44" alt="" aria-hidden="true"><b>{brand}</b></div>
         <p style="margin:0;max-width:26em;color:#b7c4b4;font-size:.82rem">
           أسمدة ومحسّنات تربة للمحاصيل المصرية، بتحليل مكتوب وجرعات واضحة ودعم فني قبل الزراعة.
         </p>
@@ -154,6 +156,17 @@ def footer(prefix):
           <li><a href="https://wa.me/{wa}" target="_blank" rel="noopener">واتساب</a></li>
           <li><span style="font-size:.8rem">من السبت إلى الخميس، 9 ص – 5 م</span></li>
         </ul>
+      </div>
+    </div>
+    <div class="footer-qr">
+      <img src="{p}assets/img/qr-site.png" width="132" height="132" alt="كود QR يفتح موقع أجرو مون" loading="lazy">
+      <div>
+        <b>الكود بيوصل للموقع</b>
+        <p>صوّر الكود وابعته للمزارع أو للعميل، أو حمّله وحطه على الكارت والبوستر. بيفتح نفس الصفحة اللي إنت فيها دلوقتي.</p>
+        <div class="qr-actions">
+          <a class="btn btn-ghost btn-sm" href="{p}assets/img/qr-site.png" download="agromoon-qr.png">حمّل الكود</a>
+          <a class="btn btn-primary btn-sm" href="https://wa.me/?text=%D8%B4%D9%88%D9%81%20%D9%85%D9%88%D9%82%D8%B9%20%D8%A3%D8%AC%D8%B1%D9%88%20%D9%85%D9%88%D9%86%3A%20https%3A%2F%2Fabdorabe160.github.io%2Fagromoon-demo%2F" target="_blank" rel="noopener">شارك على واتساب</a>
+        </div>
       </div>
     </div>
     <div class="footer-bottom">
