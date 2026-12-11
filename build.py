@@ -42,6 +42,25 @@ def tel_items():
         for disp, tel in PHONES
     )
 
+ONESIGNAL_APP_ID = "f2ac5bd2-27de-4c4c-b220-12280fedfbc5"
+ONESIGNAL_SAFARI_ID = "web.onesignal.auto.59c3dafd-0ede-48fd-b632-a1606d17d410"
+ONESIGNAL_SCOPE = "/agromoon-demo/"
+
+ONESIGNAL_HEAD = """<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function (OneSignal) {
+      await OneSignal.init({
+        appId: "%s",
+        safari_web_id: "%s",
+        serviceWorkerPath: "%ssw.js",
+        serviceWorkerParam: { scope: "%s" },
+        notifyButton: { enable: false },
+        promptOptions: { slidedown: { enabled: false }, native: { enabled: false } }
+      });
+    });
+  </script>""" % (ONESIGNAL_APP_ID, ONESIGNAL_SAFARI_ID, ONESIGNAL_SCOPE, ONESIGNAL_SCOPE)
+
 CITIES = [
     ("القاهرة", 30.0444, 31.2357),
     ("الإسكندرية", 31.2001, 29.9187),
@@ -128,20 +147,7 @@ def head(title, desc, prefix, page_key):
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="{p}assets/img/logo-mark.png">
   <link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png">
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-  <script>
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(async function (OneSignal) {
-      await OneSignal.init({
-        appId: "f2ac5bd2-27de-4c4c-b220-12280fedfbc5",
-        safari_web_id: "web.onesignal.auto.59c3dafd-0ede-48fd-b632-a1606d17d410",
-        serviceWorkerPath: "/agromoon-demo/sw.js",
-        serviceWorkerParam: { scope: "/agromoon-demo/" },
-        notifyButton: { enable: false },
-        promptOptions: { slidedown: { enabled: false }, native: { enabled: false } }
-      });
-    });
-  </script>
+  {onesignal}
   <link rel="manifest" href="{p}manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="{brand}">
@@ -164,7 +170,7 @@ def head(title, desc, prefix, page_key):
     </nav>
   </div>
 </header>
-""".format(title=title, desc=desc, p=prefix, brand=BRAND, logoline=LOGO_LINE, nav=nav)
+""".format(title=title, desc=desc, p=prefix, brand=BRAND, logoline=LOGO_LINE, nav=nav, onesignal=ONESIGNAL_HEAD)
 
 
 def footer(prefix):

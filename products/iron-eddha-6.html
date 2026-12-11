@@ -11,6 +11,20 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="../assets/img/logo-mark.png">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function (OneSignal) {
+      await OneSignal.init({
+        appId: "f2ac5bd2-27de-4c4c-b220-12280fedfbc5",
+        safari_web_id: "web.onesignal.auto.59c3dafd-0ede-48fd-b632-a1606d17d410",
+        serviceWorkerPath: "/agromoon-demo/sw.js",
+        serviceWorkerParam: { scope: "/agromoon-demo/" },
+        notifyButton: { enable: false },
+        promptOptions: { slidedown: { enabled: false }, native: { enabled: false } }
+      });
+    });
+  </script>
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="أجرو مون">
@@ -295,6 +309,16 @@
     </div>
   </div>
 </footer>
+<div class="notify-card" id="notify-card" hidden>
+  <div class="notify-text">
+    <b>تنبيهات أجرو مون</b>
+    <span id="notify-state">حالة الجو كل يوم وتحديثات المنتجات. تقدر توقفها في أي وقت.</span>
+  </div>
+  <div class="notify-actions">
+    <button class="btn btn-primary btn-sm" type="button" id="notify-go">فعّل التنبيهات</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="notify-off" hidden>إيقاف</button>
+  </div>
+</div>
 <div class="install-bar" id="install-bar" hidden>
   <img src="../assets/img/icon-192.png" width="40" height="40" alt="" aria-hidden="true">
   <div class="install-text">
