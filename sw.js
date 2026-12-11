@@ -8,6 +8,13 @@ try {
   /* لو الـ CDN مش متاح، الكاش والتثبيت بيفضلوا شغالين */
 }
 
+// نفس قاعدة تقييم الرش اللي الصفحة بتستخدمها — ملف واحد للاتنين
+try {
+  importScripts("./assets/js/spray.js");
+} catch (e) {
+  /* لو الملف مش متاح، فيه نص بديل تحت */
+}
+
 var CACHE = "agromoon-v2";
 var SHELL = [
   "./",
@@ -95,19 +102,6 @@ self.addEventListener("notificationclick", function (event) {
 var WEATHER_EVERY_MS = 10 * 60 * 1000;
 var WEATHER_AT = "./__weather-last-tick";
 var WEATHER_CITY = { name: "طنطا", lat: 30.7865, lon: 31.0004 };
-var WEATHER_CODES = {
-  0: "صافي", 1: "صحو", 2: "غائم جزئيًا", 3: "غائم", 45: "شبورة", 48: "شبورة كثيفة",
-  51: "رذاذ خفيف", 53: "رذاذ", 55: "رذاذ كثيف", 56: "رذاذ متجمد", 57: "رذاذ متجمد كثيف",
-  61: "مطر خفيف", 63: "مطر", 65: "مطر غزير", 66: "مطر متجمد", 67: "مطر متجمد غزير",
-  71: "ثلج خفيف", 73: "ثلج", 75: "ثلج كثيف", 77: "حبيبات ثلجية",
-  80: "زخات خفيفة", 81: "زخات مطر", 82: "زخات غزيرة",
-  85: "زخات ثلجية", 86: "زخات ثلجية كثيفة",
-  95: "عاصفة رعدية", 96: "عاصفة رعدية مع برَد", 99: "عاصفة رعدية شديدة"
-};
-
-function weatherText(code) {
-  return WEATHER_CODES[code] || "حالة غير معروفة";
-}
 
 function weatherLast() {
   return caches.open(CACHE).then(function (cache) {
@@ -126,14 +120,17 @@ function weatherSave(ts) {
 function weatherFetch() {
   var u = "https://api.open-meteo.com/v1/forecast?latitude=" + WEATHER_CITY.lat +
     "&longitude=" + WEATHER_CITY.lon +
-    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=Africa%2FCairo";
+    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
+    "&daily=precipitation_probability_max&forecast_days=1&timezone=Africa%2FCairo";
   return fetch(u, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
     var c = (j && j.current) || {};
+    var rain = (j.daily && j.daily.precipitation_probability_max && j.daily.precipitation_probability_max[0]);
     return {
       temp: Math.round(c.temperature_2m),
       hum: Math.round(c.relative_humidity_2m),
       wind: Math.round(c.wind_speed_10m),
-      code: c.weather_code
+      code: c.weather_code,
+      rain: typeof rain === "number" ? rain : 0
     };
   });
 }
@@ -146,8 +143,9 @@ function weatherTick(force) {
       return { shown: false, nextDue: due, last: last };
     }
     return weatherFetch().then(function (w) {
-      var body = "الحرارة " + w.temp + "° · " + weatherText(w.code) +
-        " · ريح " + w.wind + " كم/س · رطوبة " + w.hum + "%";
+      var body = self.AgroMoonSpray
+        ? self.AgroMoonSpray.notice(w.temp, w.wind, w.rain, w.code)
+        : "أجرو مون: " + w.temp + "° · راجع الجو قبل الرش.";
       var canShow = self.Notification && self.Notification.permission === "granted";
       var show = canShow
         ? self.registration.showNotification("أجرو مون — الجو دلوقتي", {
