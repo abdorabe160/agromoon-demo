@@ -702,7 +702,7 @@ def page_diagnose(products):
               <label class="btn btn-primary btn-sm dx-file-btn" for="dx-photo" id="dx-photo-btn" role="button" tabindex="0">اختار صورة أو صوّر النبات</label>
               <span class="dx-file-meta" id="dx-file-meta">مفيش صورة مختارة</span>
             </div>
-            <p class="form-note">صوّر الورقة أو الجزء المصاب دلوقتي بالكاميرا، أو اختار صورة موجودة أصلًا على الموبايل أو الكمبيوتر. أول ما تختار الصورة، موديل بيشتغل جوه المتصفح ويقراها على جهازك — أول مرة بيحمّل حوالي 9 ميجا، وبعدها بيفتح من الكاش على طول. الصورة مش بتترفع لأي سيرفر.</p>
+            <p class="form-note">صوّر الورقة أو الجزء المصاب دلوقتي بالكاميرا، أو اختار صورة موجودة أصلًا على الموبايل أو الكمبيوتر. أول ما تختار الصورة، موديل بيشتغل جوه المتصفح ويقراها على جهازك — أول مرة بيحمّل حوالي 16 ميجا، وبعدها بيفتح من الكاش على طول. الصورة مش بتترفع لأي سيرفر.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
             <img id="dx-preview" alt="معاينة صورة النبات المختارة">
@@ -756,7 +756,7 @@ def page_diagnose(products):
     </div>
   </section>
 </main>
-<script src="assets/js/diagnose.js?v=20261211-6" defer></script>
+<script src="assets/js/diagnose.js?v=20261211-7" defer></script>
 """.format(weather=weather_block(prefix))
     return head(
         "تشخيص النبات",

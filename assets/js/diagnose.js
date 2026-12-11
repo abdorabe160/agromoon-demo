@@ -1,15 +1,21 @@
 // أجرو مون — صفحة تشخيص النبات
-// القراءة بتحصل على جهاز الزائر: موديل MobileNetV2 للـ ONNX بيشتغل جوه المتصفح، والصورة عمرها ما بتترفع لأي سيرفر.
+// القراءة بتحصل على جهاز الزائر: موديل PlantDoc EfficientNet-B0 (ONNX) بيشتغل جوه المتصفح بـ onnxruntime-web، والصورة عمرها ما بتترفع لأي سيرفر.
 (function () {
   "use strict";
 
   var root = document.getElementById("dx");
   if (!root) return;
 
-  var TRANSFORMERS_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
-  var MODEL_ID = "onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX";
-  var CONFIDENT = 0.7;
-  var UNCERTAIN = 0.45;
+  var ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.wasm.min.mjs";
+  var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
+  var MODEL_URL = "model/plantdoc/plantdoc_efnb0_seed0.onnx?v=1";
+  var LABELS_URL = "model/plantdoc/labels.json?v=1";
+  var RESIZE = 288;
+  var CROP = 256;
+  var MEAN = [0.485, 0.456, 0.406];
+  var STD = [0.229, 0.224, 0.225];
+  var CONFIDENT = 0.55;
+  var UNCERTAIN = 0.30;
 
   var cropSel = document.getElementById("dx-crop");
   var organSel = document.getElementById("dx-organ");
@@ -31,8 +37,13 @@
 
   var data = null;
   var previewUrl = null;
-  var classifier = null;
+  var session = null;
   var modelPromise = null;
+  var labelsInfo = null;
+  var ortRef = null;
+  var inputName = null;
+  var outputName = null;
+  var modelAbort = null;
   var runToken = 0;
 
   function el(tag, cls, text) {
@@ -276,38 +287,110 @@
   }
 
   // ---------- قراءة الصورة ----------
-  function onProgress(p) {
-    if (!p) return;
-    if (p.status === "progress") {
-      var pct = p.total ? Math.round((p.loaded / p.total) * 100) : Math.round(p.progress || 0);
-      aiProgress(pct, "بنحمّل موديل القراءة أول مرة (حوالي 9 ميجا) — " + pct + "%. المرة الجاية بيفتح من الكاش على طول.");
-    } else if (p.status === "initiate" || p.status === "download") {
-      aiProgress(2, "بنبدأ تحميل موديل القراءة أول مرة (حوالي 9 ميجا)…");
-    } else if (p.status === "done") {
-      aiProgress(100, "خلص التحميل، جاري التحليل…");
-    }
+  function loadModel() {
+    if (session) return Promise.resolve(session);
+    if (modelPromise) return modelPromise;
+    modelPromise = (async function () {
+      var mod = await import(ORT_URL);
+      var ort = mod && mod.env ? mod : mod["default"];
+      ortRef = ort;
+      ort.env.wasm.wasmPaths = ORT_WASM;
+      ort.env.wasm.numThreads = 1;
+      var labResp = await fetch(LABELS_URL);
+      if (!labResp.ok) throw new Error("labels " + labResp.status);
+      labelsInfo = await labResp.json();
+      if (modelAbort) modelAbort.abort();
+      modelAbort = new AbortController();
+      aiProgress(1, "بنبدأ تحميل موديل القراءة أول مرة (حوالي 16 ميجا)…");
+      var resp = await fetch(MODEL_URL, { signal: modelAbort.signal });
+      if (!resp.ok) throw new Error("model " + resp.status);
+      var total = Number(resp.headers.get("content-length") || 0);
+      var chunks = [];
+      var loaded = 0;
+      var reader = resp.body.getReader();
+      for (;;) {
+        var step = await reader.read();
+        if (step.done) break;
+        chunks.push(step.value);
+        loaded += step.value.length;
+        var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 165000));
+        aiProgress(pct, "بنحمّل موديل القراءة أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
+          (total ? (total / 1048576).toFixed(1) : "16") + " ميجا (" + pct + "%). المرة الجاية بيفتح من الكاش على طول.");
+      }
+      aiProgress(99, "بنجهّز الموديل على جهازك…");
+      var buf = new Uint8Array(loaded);
+      var off = 0;
+      for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
+      session = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
+      inputName = session.inputNames[0];
+      outputName = session.outputNames[0];
+      return session;
+    })().catch(function (err) {
+      modelPromise = null;
+      session = null;
+      throw err;
+    });
+    return modelPromise;
   }
 
-  function loadModel() {
-    if (classifier) return Promise.resolve(classifier);
-    if (modelPromise) return modelPromise;
-    modelPromise = import(TRANSFORMERS_URL)
-      .then(function (mod) {
-        mod.env.allowLocalModels = false;
-        return mod.pipeline("image-classification", MODEL_ID, {
-          dtype: "fp32",
-          progress_callback: onProgress
-        });
-      })
-      .then(function (pipe) {
-        classifier = pipe;
-        return pipe;
-      })
-      .catch(function (err) {
-        modelPromise = null;
-        throw err;
+  function prepTensor() {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var nw, nh;
+          if (w < h) { nw = RESIZE; nh = Math.round(h * RESIZE / w); }
+          else { nh = RESIZE; nw = Math.round(w * RESIZE / h); }
+          var cv = document.createElement("canvas");
+          cv.width = nw; cv.height = nh;
+          var cx = cv.getContext("2d");
+          cx.drawImage(img, 0, 0, nw, nh);
+          var left = Math.floor((nw - CROP) / 2);
+          var top = Math.floor((nh - CROP) / 2);
+          var cv2 = document.createElement("canvas");
+          cv2.width = CROP; cv2.height = CROP;
+          var cx2 = cv2.getContext("2d");
+          cx2.drawImage(cv, left, top, CROP, CROP, 0, 0, CROP, CROP);
+          var d = cx2.getImageData(0, 0, CROP, CROP).data;
+          var n = CROP * CROP;
+          var out = new Float32Array(3 * n);
+          for (var i = 0; i < n; i++) {
+            var q = i * 4;
+            out[i] = (d[q] / 255 - MEAN[0]) / STD[0];
+            out[i + n] = (d[q + 1] / 255 - MEAN[1]) / STD[1];
+            out[i + 2 * n] = (d[q + 2] / 255 - MEAN[2]) / STD[2];
+          }
+          resolve(new ortRef.Tensor("float32", out, [1, 3, CROP, CROP]));
+        } catch (e) { reject(e); }
+      };
+      img.onerror = function () { reject(new Error("image decode failed")); };
+      img.src = previewUrl;
+    });
+  }
+
+  function classify() {
+    return loadModel().then(function (sess) {
+      return prepTensor().then(function (tensor) {
+        var feeds = {};
+        feeds[inputName] = tensor;
+        return sess.run(feeds);
       });
-    return modelPromise;
+    }).then(function (out) {
+      var logits = Array.prototype.slice.call(out[outputName].data);
+      var mx = -Infinity;
+      logits.forEach(function (v) { if (v > mx) mx = v; });
+      var sum = 0;
+      var ex = logits.map(function (v) { var e = Math.exp(v - mx); sum += e; return e; });
+      var probs = ex.map(function (e) { return e / sum; });
+      var idx = probs.map(function (p, i) { return [p, i]; })
+        .sort(function (a, b) { return b[0] - a[0]; })
+        .slice(0, 3);
+      return idx.map(function (pair) {
+        return { label: labelsInfo.classes[pair[1]], score: pair[0] };
+      });
+    });
   }
 
   function analyse(file) {
@@ -320,10 +403,10 @@
     setStatus("", false);
 
     loadModel()
-      .then(function (pipe) {
+      .then(function (sess) {
         if (token !== runToken) return null;
         aiProgress(100, "الموديل جاهز، جاري تحليل الصورة…");
-        return pipe(previewUrl, { top_k: 3 });
+        return classify();
       })
       .then(function (out) {
         if (!out || token !== runToken) return;
@@ -441,7 +524,7 @@
   });
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261211-6", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261211-7", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
