@@ -636,3 +636,11 @@ td small{display:block;color:var(--ink-soft);font-weight:400;font-size:.74rem}
 .dx-top .dx-top-bar i{display:block;height:100%;background:var(--green-600)}
 .dx-top li.dim{color:var(--ink-soft)}
 .dx-top li.dim .dx-top-bar i{background:#b9c6bd}
+
+.dx-confirm{border:1px solid var(--green-100);background:#f4f9f5;border-radius:14px;padding:14px 16px;margin:14px 0 0}
+.dx-confirm-line{margin:0 0 10px;font-weight:700;font-size:.95rem}
+.dx-confirm-actions{display:flex;gap:10px;flex-wrap:wrap}
+.dx-btn{border:1px solid var(--green-700);background:#fff;color:var(--green-800);border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.dx-btn-primary{background:var(--green-700);color:#fff}
+.dx-confirm-hint{margin:10px 0 0;font-size:.78rem;color:var(--ink-soft);line-height:1.7}
+.dx-agro-line{margin:14px 0;padding:10px 12px;border-right:4px solid #d9a13b;background:#fdf7ec;border-radius:8px;font-size:.88rem;line-height:1.75}

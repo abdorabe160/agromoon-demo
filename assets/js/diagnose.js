@@ -185,6 +185,48 @@
       result.appendChild(warn);
     }
 
+    var host = result;
+    var details = null;
+
+    if (cfg.confirm) {
+      var cbox = el("div", "dx-confirm");
+      cbox.appendChild(el("p", "dx-confirm-line", cfg.confirm.line));
+      var yes = el("button", "dx-btn dx-btn-primary", cfg.confirm.label);
+      yes.type = "button";
+      var no = el("button", "dx-btn", "لأ، هختار المحصول والعضو بنفسي");
+      no.type = "button";
+      var row = el("div", "dx-confirm-actions");
+      row.appendChild(yes);
+      row.appendChild(no);
+      cbox.appendChild(row);
+      cbox.appendChild(el("p", "dx-confirm-hint", "خطوات العلاج والوقاية ومنتج الكتالوج مش ظاهرة قبل التأكيد، لأن قراءة الصورة احتمال مش تشخيص نهائي."));
+      result.appendChild(cbox);
+
+      details = el("div", "dx-details");
+      details.hidden = true;
+      host = details;
+
+      yes.addEventListener("click", function () {
+        details.hidden = false;
+        cbox.hidden = true;
+        details.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      no.addEventListener("click", function () {
+        if (cropSel) {
+          cropSel.scrollIntoView({ behavior: "smooth", block: "center" });
+          try { cropSel.focus({ preventScroll: true }); } catch (e) { cropSel.focus(); }
+        }
+        setStatus("اختار المحصول والعضو والعرض بنفسك، وهتلاقي التشخيص الكامل تحت.", false);
+      });
+    }
+
+    if (cfg.agronomist) {
+      var ag = el("p", "dx-agro-line");
+      ag.appendChild(el("strong", null, "قبل أي رش: "));
+      ag.appendChild(document.createTextNode(cfg.agronomist));
+      host.appendChild(ag);
+    }
+
     var causeBox = el("section", "dx-block");
     causeBox.appendChild(el("h3", null, cfg.causeTitle || "السبب المرجح"));
     var causeList = el("div", "dx-causes");
@@ -195,7 +237,7 @@
       causeList.appendChild(card);
     });
     causeBox.appendChild(causeList);
-    result.appendChild(causeBox);
+    host.appendChild(causeBox);
 
     var stepBox = el("section", "dx-block");
     stepBox.appendChild(el("h3", null, cfg.stepsTitle || "خطوات العلاج بالترتيب"));
@@ -204,7 +246,7 @@
       ol.appendChild(el("li", null, s));
     });
     stepBox.appendChild(ol);
-    result.appendChild(stepBox);
+    host.appendChild(stepBox);
 
     var prevBox = el("section", "dx-block");
     prevBox.appendChild(el("h3", null, cfg.prevTitle || "الوقاية"));
@@ -213,7 +255,7 @@
       ul.appendChild(el("li", null, s));
     });
     prevBox.appendChild(ul);
-    result.appendChild(prevBox);
+    host.appendChild(prevBox);
 
     var prodBox = el("section", "dx-block");
     prodBox.appendChild(el("h3", null, "من كتالوج أجرو مون"));
@@ -233,7 +275,7 @@
     if (cfg.noneNote) {
       prodBox.appendChild(el("p", "dx-none", cfg.noneNote));
     }
-    result.appendChild(prodBox);
+    host.appendChild(prodBox);
 
     var notes = (cfg.notes || []).filter(Boolean);
     if (notes.length) {
@@ -242,10 +284,12 @@
       notes.forEach(function (t) {
         nBox.appendChild(el("p", null, t));
       });
-      result.appendChild(nBox);
+      host.appendChild(nBox);
     }
 
-    result.appendChild(el("p", "dx-foot", "البيانات إرشادية للنموذج: الجرعة النهائية على ملصق العبوة وتوصية الإرشاد الزراعي في منطقتك."));
+    host.appendChild(el("p", "dx-foot", "البيانات إرشادية للنموذج: الجرعة النهائية على ملصق العبوة وتوصية الإرشاد الزراعي في منطقتك."));
+
+    if (details) result.appendChild(details);
     result.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -277,6 +321,7 @@
       eyebrow: "تشخيص يدوي",
       title: sym.label + " — " + crop.label + " / " + organ.label,
       disclaimer: MANUAL_DISCLAIMER,
+      agronomist: "لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.",
       causes: sym.causes || [],
       steps: sym.steps || [],
       prevention: sym.prevention || [],
@@ -455,28 +500,33 @@
     }
 
     if (top.score < UNCERTAIN) {
-      aiBadgeSet("القراءة مش واثقة (" + pct + "%)", "bad");
+      aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pct + "%", "bad");
       aiError("الموديل مش واثق في القراءة دي. أفضل حاجة: اختار المحصول والعضو والعرض اللي شايفه بعينك من الاختيارات تحت، وهتلاقي التشخيص الكامل. أقرب احتمال: " + top.ar + ".");
       return;
     }
 
     var tone = top.score >= CONFIDENT ? "" : "warn";
-    var badge = top.score >= CONFIDENT ? "قراءة واثقة — " + pct + "%" : "قراءة متوسطة — " + pct + "%";
+    var badge = "درجة الموديل " + pct + "%";
 
     aiBadgeSet(badge, tone);
-    aiProgress(null, top.score >= CONFIDENT
-      ? "الموديل قرا الصورة على جهازك: " + top.ar + "."
-      : "أقرب قراءة: " + top.ar + ". النسبة متوسطة، فلو الشكل اللي شايفه مختلف استخدم التصحيح اليدوي تحت.");
+    aiProgress(null, "أقرب احتمال: " + top.ar + ". ده احتمال من الصورة محتاج تأكيد منك قبل أي علاج.");
 
     var notes = [];
     if (data.crop_notes && data.crop_notes[entry.crop_id]) notes.push(data.crop_notes[entry.crop_id]);
 
     renderResult({
-      eyebrow: "قراءة من الصورة",
-      title: entry.crop + " — " + entry.disease,
+      eyebrow: "قراءة من الصورة — احتمال مطابق",
+      title: "أقرب احتمال: " + entry.crop + " — " + entry.disease,
       badge: badge,
       badgeTone: tone,
-      disclaimer: "الصورة اتقرت على جهازك بموديل PlantDoc متدرب على صور حقيقية من الحقل لـ 28 صنف في 13 محصول، بنسبة " + pct + "% للاحتمال الأول. القراءة مش بديل عن مهندس زراعة، ونقص العناصر والحشرات الدقيقة ممكن تتشابه مع أعراض الأمراض. الصورة عمرها ما بتسيب جهازك ولا بتترفع لأي سيرفر.",
+      disclaimer: "الصورة اتقرت على جهازك بموديل PlantDoc (28 صنف من صور حقلية). الرقم اللي فوق هو درجة الموديل نفسه، مش دقة مضمونة، والقراءة احتمال محتاج تأكيد منك. نقص العناصر والحشرات الدقيقة ممكن تتشابه مع أعراض الأمراض، والقراءة مش بديل عن مهندس زراعة. الصورة عمرها ما بتسيب جهازك ولا بتترفع لأي سيرفر.",
+      confirm: {
+        line: "قبل أي علاج: تأكد إن القراءة دي مطابقة لللي في الصورة.",
+        label: "أيوه، دي " + entry.crop + " وورقة",
+        crop: entry.crop,
+        organ: "ورقة"
+      },
+      agronomist: "لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.",
       causeTitle: entry.cause_title || "السبب المرجح",
       stepsTitle: entry.steps_title || "خطوات العلاج بالترتيب",
       prevTitle: entry.prev_title || "الوقاية",
@@ -540,7 +590,7 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261211-10", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261211-11", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
