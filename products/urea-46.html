@@ -10,8 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="../assets/img/logo-mark.png">
-  <link rel="apple-touch-icon" href="../assets/img/logo-mark.png">
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261211-17">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="أجرو مون">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261211-21">
 </head>
 <body>
 <header class="site-header">
@@ -51,7 +56,7 @@
           <span class="price" style="font-size:1.3rem"><span dir="ltr">1,450</span> ج.م<small>50 كجم · سعر توضيحي للنموذج</small></span>
         </div>
         <div class="hero-actions" style="margin-top:16px">
-          <a class="btn btn-wa" href="https://wa.me/201000000000" target="_blank" rel="noopener">اطلب على واتساب</a>
+          <a class="btn btn-wa" href="https://wa.me/201096455076" target="_blank" rel="noopener">اطلب على واتساب</a>
           <a class="btn btn-ghost" href="../contact.html">اتصل بنا</a>
         </div>
       </div>
@@ -268,8 +273,9 @@
       <div>
         <h4>تواصل</h4>
         <ul class="footer-links">
-          <li><a href="tel:+201000000000">0100 000 0000</a> <span style="font-size:.7rem;color:#8fa08c">(رقم توضيحي للنموذج)</span></li>
-          <li><a href="https://wa.me/201000000000" target="_blank" rel="noopener">واتساب</a></li>
+          <li><a href="tel:+201096455076" dir="ltr">0109 645 5076</a></li>
+          <li><a href="tel:+201009424558" dir="ltr">0100 942 4558</a></li>
+          <li><a href="https://wa.me/201096455076" target="_blank" rel="noopener">واتساب</a></li>
           <li><span style="font-size:.8rem">من السبت إلى الخميس، 9 ص – 5 م</span></li>
         </ul>
       </div>
@@ -291,7 +297,19 @@
     </div>
   </div>
 </footer>
-<script src="../assets/js/site.js?v=20261211-12" defer></script>
-<script src="../assets/js/weather.js?v=20261211-12" defer></script>
+<div class="install-bar" id="install-bar" hidden>
+  <img src="../assets/img/icon-192.png" width="40" height="40" alt="" aria-hidden="true">
+  <div class="install-text">
+    <b>ثبّت أجرو مون على شاشتك</b>
+    <span>يفتح من الأيقونة زي أي تطبيق، وأسرع في الفتح.</span>
+  </div>
+  <div class="install-actions">
+    <button class="btn btn-primary btn-sm" type="button" id="install-go">تثبيت</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="install-later">مش دلوقتي</button>
+  </div>
+</div>
+<script src="../assets/js/site.js?v=20261211-21" defer></script>
+<script src="../assets/js/weather.js?v=20261211-21" defer></script>
+<script src="../assets/js/pwa.js?v=20261211-21" defer data-sw="../sw.js"></script>
 </body>
 </html>

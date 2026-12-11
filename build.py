@@ -18,9 +18,29 @@ BRAND = "أجرو مون"
 BRAND_EN = "Agro Moon"
 TAGLINE = "مدخلات زراعية موثوقة لمزارع مصري يعرف أرضه"
 LOGO_LINE = "للتنمية الزراعية"  # السطر الصحيح كما أكده العميل
-PHONE_DISPLAY = "0100 000 0000"
-PHONE_NOTE = "رقم توضيحي للنموذج"
-WA_NUMBER = "201000000000"
+# أرقام الشركة الحقيقية (كما أكدها العميل)
+PHONES = [
+    ("0109 645 5076", "+201096455076"),
+    ("0100 942 4558", "+201009424558"),
+]
+WA_NUMBER = "201096455076"  # واتساب على الرقم الأول
+
+
+def tel_links(sep=" · "):
+    """روابط tel للأرقام الحقيقية، بترتيب LTR داخل صفحة RTL."""
+    parts = [
+        '<a href="tel:{tel}" dir="ltr">{disp}</a>'.format(tel=tel, disp=disp)
+        for disp, tel in PHONES
+    ]
+    return sep.join(parts)
+
+
+def tel_items():
+    """عناصر قائمة <li> — رقم في كل سطر للفوتر."""
+    return "\n".join(
+        '          <li><a href="tel:{tel}" dir="ltr">{disp}</a></li>'.format(tel=tel, disp=disp)
+        for disp, tel in PHONES
+    )
 
 CITIES = [
     ("القاهرة", 30.0444, 31.2357),
@@ -107,8 +127,13 @@ def head(title, desc, prefix, page_key):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="{p}assets/img/logo-mark.png">
-  <link rel="apple-touch-icon" href="{p}assets/img/logo-mark.png">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-17">
+  <link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="{p}manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{brand}">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-21">
 </head>
 <body>
 <header class="site-header">
@@ -152,7 +177,7 @@ def footer(prefix):
       <div>
         <h4>تواصل</h4>
         <ul class="footer-links">
-          <li><a href="tel:+{wa}">{phone}</a> <span style="font-size:.7rem;color:#8fa08c">({note})</span></li>
+{phones}
           <li><a href="https://wa.me/{wa}" target="_blank" rel="noopener">واتساب</a></li>
           <li><span style="font-size:.8rem">من السبت إلى الخميس، 9 ص – 5 م</span></li>
         </ul>
@@ -175,11 +200,23 @@ def footer(prefix):
     </div>
   </div>
 </footer>
-<script src="{p}assets/js/site.js?v=20261211-12" defer></script>
-<script src="{p}assets/js/weather.js?v=20261211-12" defer></script>
+<div class="install-bar" id="install-bar" hidden>
+  <img src="{p}assets/img/icon-192.png" width="40" height="40" alt="" aria-hidden="true">
+  <div class="install-text">
+    <b>ثبّت أجرو مون على شاشتك</b>
+    <span>يفتح من الأيقونة زي أي تطبيق، وأسرع في الفتح.</span>
+  </div>
+  <div class="install-actions">
+    <button class="btn btn-primary btn-sm" type="button" id="install-go">تثبيت</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="install-later">مش دلوقتي</button>
+  </div>
+</div>
+<script src="{p}assets/js/site.js?v=20261211-21" defer></script>
+<script src="{p}assets/js/weather.js?v=20261211-21" defer></script>
+<script src="{p}assets/js/pwa.js?v=20261211-21" defer data-sw="{p}sw.js"></script>
 </body>
 </html>
-""".format(brand=BRAND, logoline=LOGO_LINE, p=prefix, phone=PHONE_DISPLAY, note=PHONE_NOTE, wa=WA_NUMBER)
+""".format(brand=BRAND, logoline=LOGO_LINE, p=prefix, phones=tel_items(), wa=WA_NUMBER)
 
 
 def weather_block(prefix, compact=False):
@@ -509,7 +546,7 @@ def page_contact(products):
           <h2 style="font-size:1.05rem">بيانات التواصل</h2>
           <ul class="contact-lines">
             <li>{icon_wa}<div><b>واتساب</b><a href="https://wa.me/{wa}" target="_blank" rel="noopener">مراسلة على واتساب</a></div></li>
-            <li>{icon_phone}<div><b>الهاتف</b><span dir="ltr">{phone}</span> <span style="font-size:.72rem;color:var(--ink-soft)">({note})</span></div></li>
+            <li>{icon_phone}<div><b>الهاتف</b>{phones}</div></li>
             <li>{icon_clock}<div><b>مواعيد العمل</b>من السبت إلى الخميس، 9 ص – 5 م</div></li>
             <li>{icon_pin}<div><b>التغطية</b>الدلتا والقاهرة الكبرى والصعيد حسب الكمية</div></li>
           </ul>
@@ -523,7 +560,7 @@ def page_contact(products):
   </section>
 </main>
 """.format(
-        govs=gov_opts, weather=weather_block(prefix), wa=WA_NUMBER, phone=PHONE_DISPLAY, note=PHONE_NOTE,
+        govs=gov_opts, weather=weather_block(prefix), wa=WA_NUMBER, phones=tel_links(),
         icon_wa=ICON_WA, icon_phone=ICON_PHONE, icon_clock=ICON_CLOCK, icon_pin=ICON_PIN,
     )
     return head("اتصل بنا", "تواصل مع أجرو مون: واتساب، هاتف، ونموذج استفسار توضيحي.", prefix, "contact.html") + body + footer(prefix)
