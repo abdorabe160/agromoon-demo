@@ -61,14 +61,14 @@ ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2.2a9.75
 ICON_WIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>'
 
 WHY = [
-    ("تحليل واضح على كل عبوة",
-     "كل منتج في الكتالوج مذكور بتحليله ونسب عناصره، دون أرقام تسويقية أو وعود غير قابلة للقياس."),
+    ("تحليل كامل على كل عبوة",
+     "كل منتج في الكتالوج مذكور بنسب عناصره كاملة، ومعه جدول جرعات للمحاصيل اللي بيخدمها وملاحظات الاستخدام."),
     ("جرعات مكتوبة كما في الملصق",
-     "الجداول تعتمد على المعدلات المنشورة للمحاصيل، وإذا كانت الجرعة تعتمد على تحليل التربة نكتب ذلك بدلًا من رقم تقديري."),
-    ("توصيل داخل محافظات الدلتا والصعيد",
-     "شحن للطلبات حسب المحافظة والكمية، ويُتفق على الموعد عند تأكيد الطلب."),
-    ("دعم فني قبل الزراعة وبعدها",
-     "مراجعة برنامج التسميد مع المهندس المسؤول، وقراءة نتائج تحليل التربة إن كانت متاحة."),
+     "الجداول مبنية على المعدلات المنشورة للمحصول، ولو الجرعة محتاجة تحليل تربة بنقولها بصراحة بدل رقم تقديري."),
+    ("حالة الجو وإرشاد الرش",
+     "الصفحة الرئيسية وصفحة التشخيص بيقروا الجو الحالي في المحافظة، وبينبهوك لو الوقت مش مناسب للرش."),
+    ("قراءة صورة النبات على جهازك",
+     "موديل تشخيص بيقرا صورة الورقة في المتصفح نفسه، والصورة مش بتترفع لأي سيرفر، والقراءة محتاجة تأكيد قبل أي علاج."),
 ]
 
 PRICE_NOTE = "الأسعار المعروضة توضيحية للنموذج، وتُحدد الأسعار الفعلية عند الطلب حسب السوق وحجم الكمية."
@@ -104,9 +104,9 @@ def head(title, desc, prefix, page_key):
   <meta name="theme-color" content="#14432b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2314432b'/%3E%3Ccircle cx='41' cy='24' r='11' fill='%23f6e7bf'/%3E%3Cpath d='M9 48c9-11 37-11 46 0z' fill='%23c9a464'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-11">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261211-12">
 </head>
 <body>
 <header class="site-header">
@@ -162,8 +162,8 @@ def footer(prefix):
     </div>
   </div>
 </footer>
-<script src="{p}assets/js/site.js"></script>
-<script src="{p}assets/js/weather.js"></script>
+<script src="{p}assets/js/site.js?v=20261211-12" defer></script>
+<script src="{p}assets/js/weather.js?v=20261211-12" defer></script>
 </body>
 </html>
 """.format(brand=BRAND, p=prefix, phone=PHONE_DISPLAY, note=PHONE_NOTE, wa=WA_NUMBER)
@@ -201,8 +201,13 @@ def weather_block(prefix, compact=False):
       </section>""".format(opts=opts, icon=ICON_SUN, city=CITIES[0][0])
 
 
-def pack_html(p, cls=""):
+def pack_html(p, cls="", prefix=""):
     shape = p["pack"]["shape"]
+    shot = "assets/img/pack-" + p["slug"] + ".jpg"
+    if os.path.exists(shot):
+        return ('<div class="pack pack-photo %s"><img src="%s%s" alt="عبوة %s" '
+                'width="900" height="1125" loading="lazy" decoding="async"></div>'
+                % (cls, prefix, shot, p["name"]))
     c1, c2, c3 = p["pack"]["c1"], p["pack"]["c2"], p["pack"]["c3"]
     badge = BADGES.get(p["slug"], "")
     style = ' style="--pk1:{c1};--pk2:{c2};--pk3:{c3}"'.format(c1=c1, c2=c2, c3=c3)
@@ -234,7 +239,7 @@ def product_card(p, prefix):
           </div>
         </div>
       </a>""".format(
-        p=prefix, slug=p["slug"], tag=p["tags"][0], pack=pack_html(p),
+        p=prefix, slug=p["slug"], tag=p["tags"][0], pack=pack_html(p, prefix=prefix),
         name=p["name"], analysis=p["analysis"], amount=egp(p["price"]),
     )
 
@@ -254,17 +259,18 @@ def page_home(products):
   <section class="hero">
     <div class="wrap hero-inner">
       <span class="eyebrow"><i></i>أسمدة ومحسّنات تربة · مصر</span>
-      <h1>كل ما تحتاجه الأرض،<br><em>بتحليل مكتوب وجرعة واضحة.</em></h1>
-      <p>أجرو مون تورّد الأسمدة والمحسّنات الأساسية لمزارعي الخضر والمحاصيل الحقلية والفاكهة، مع جدول جرعات لكل محصول وتوصية استخدام مبنية على الملصق والتوصيات الإرشادية.</p>
+      <h1>سماد <em>بجرعة مكتوبة</em><br>لكل محصول.</h1>
+      <p>عشرة منتجات أساسية لمزارعي الخضر والمحاصيل الحقلية والفاكهة، كل واحد بتركيب كامل وجدول جرعات وتوصية استخدام مبنية على الملصق والإرشاد الزراعي.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="products.html">تصفح المنتجات</a>
-        <a class="btn btn-ghost" href="https://wa.me/{wa}" target="_blank" rel="noopener">اسأل على واتساب</a>
+        <a class="btn btn-primary" href="products.html">شوف الكتالوج</a>
+        <a class="hero-link" href="https://wa.me/{wa}" target="_blank" rel="noopener">أو اسأل على واتساب ←</a>
       </div>
       <div class="hero-facts">
-        <div><b>10 منتجات</b>في الكتالوج الأساسي</div>
-        <div><b>تحليل كامل</b>على كل عبوة</div>
-        <div><b>دعم فني</b>قبل الزراعة وبعدها</div>
+        <div><b>10</b>منتجات بتركيب كامل</div>
+        <div><b>6</b>محاصيل بجدول جرعات</div>
+        <div><b>على جهازك</b>قراءة صورة النبات</div>
       </div>
+      <p class="hero-note">نموذج توضيحي مبني لشركة أجرو مون — الأسعار والأرقام للعرض فقط، ومفيش طلبات حقيقية.</p>
     </div>
   </section>
 
@@ -662,7 +668,7 @@ def page_product(p, products, index):
 </main>
 """.format(
         weather=weather_block(prefix), amount=egp(p["price"]),
-        p=prefix, name=p["name"], lead=p["lead"], tags=tags, pack_big=pack_html(p),
+        p=prefix, name=p["name"], lead=p["lead"], tags=tags, pack_big=pack_html(p, prefix=prefix),
         weight=p["pack"]["weight"], wa=WA_NUMBER, desc=desc, comp_rows=comp_rows,
         comp_note=p["composition_note"], crop_rows=crop_rows, usage=usage,
         timing_intro=p["timing"]["intro"], timing_rows=timing_rows, interval=p["timing"]["interval"],

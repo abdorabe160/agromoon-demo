@@ -46,4 +46,22 @@
       form.reset();
     });
   }
+
+  // ظهور هادئ عند التمرير — بيتقفل لو الجهاز بيقلل الحركة
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var targets = document.querySelectorAll(".section .wrap > *, .card, .why-item");
+  if (!reduce && "IntersectionObserver" in window && targets.length) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 });
+    Array.prototype.forEach.call(targets, function (el) {
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
 })();

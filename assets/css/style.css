@@ -17,6 +17,13 @@
   --shadow:0 10px 30px rgba(16,44,30,.08);
   --shadow-sm:0 4px 14px rgba(16,44,30,.06);
   --max:1120px;
+  --font-ar:"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;
+  --fs-h1:clamp(1.9rem,5.4vw,2.9rem);
+  --fs-h2:clamp(1.28rem,3vw,1.62rem);
+  --fs-h3:1.06rem;
+  --fs-lead:clamp(1rem,2.4vw,1.1rem);
+  --sec:clamp(48px,6.4vw,82px);
+  --gutter:clamp(16px,4vw,24px);
 }
 
 *{box-sizing:border-box}
@@ -27,9 +34,9 @@ body{
   margin:0;
   background:var(--sand);
   color:var(--ink);
-  font-family:"Cairo","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
-  font-size:16px;
-  line-height:1.75;
+  font-family:var(--font-ar);
+  font-size:16.5px;
+  line-height:1.8;
   direction:rtl;
   -webkit-font-smoothing:antialiased;
 }
@@ -38,15 +45,15 @@ img,svg{max-width:100%;display:block}
 
 a{color:var(--green-700);text-decoration:none}
 
-h1,h2,h3,h4{margin:0 0 .5em;line-height:1.35;font-weight:800;letter-spacing:-.2px}
-h1{font-size:1.9rem}
-h2{font-size:1.35rem}
-h3{font-size:1.05rem}
+h1,h2,h3,h4{margin:0 0 .5em;line-height:1.32;font-weight:700;letter-spacing:0}
+h1{font-size:var(--fs-h1)}
+h2{font-size:var(--fs-h2)}
+h3{font-size:var(--fs-h3);font-weight:600}
 p{margin:0 0 1em}
 ul{margin:0 0 1em;padding-inline-start:1.2em}
 li{margin-bottom:.4em}
 
-.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 18px}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
 
 /* ---------- header ---------- */
 .site-header{
@@ -144,9 +151,9 @@ li{margin-bottom:.4em}
   padding:6px 12px;border-radius:999px;margin-bottom:18px;color:#e9e4d2;
 }
 .eyebrow i{width:6px;height:6px;border-radius:50%;background:#8fd0a6;display:block}
-.hero h1{color:#fff;font-size:2.1rem;margin-bottom:14px}
+.hero h1{color:#fff;font-size:var(--fs-h1);margin-bottom:16px;letter-spacing:0}
 .hero h1 em{font-style:normal;color:#e7c98c}
-.hero p{color:#dfe4d8;font-size:1rem;max-width:34em}
+.hero p{color:#dfe4d8;font-size:var(--fs-lead);max-width:32em;line-height:1.85}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .hero .btn-ghost{color:#f3f1e6;border-color:rgba(255,255,255,.45)}
 .hero .btn-ghost:hover{background:rgba(255,255,255,.1)}
@@ -160,12 +167,12 @@ li{margin-bottom:.4em}
 
 @media (min-width:860px){
   .hero-inner{padding:74px 0 64px;max-width:720px}
-  .hero h1{font-size:2.9rem}
-  .hero p{font-size:1.08rem}
+  .hero h1{font-size:clamp(2.4rem,4vw,3.2rem)}
+  .hero p{font-size:1.12rem}
 }
 
 /* ---------- sections ---------- */
-.section{padding:38px 0}
+.section{padding:var(--sec) 0}
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
 .section-head h2{margin:0}
 .section-head p{margin:6px 0 0;color:var(--ink-soft);font-size:.92rem}
@@ -644,3 +651,26 @@ td small{display:block;color:var(--ink-soft);font-weight:400;font-size:.74rem}
 .dx-btn-primary{background:var(--green-700);color:#fff}
 .dx-confirm-hint{margin:10px 0 0;font-size:.78rem;color:var(--ink-soft);line-height:1.7}
 .dx-agro-line{margin:14px 0;padding:10px 12px;border-right:4px solid #d9a13b;background:#fdf7ec;border-radius:8px;font-size:.88rem;line-height:1.75}
+
+/* ---------- real pack photography ---------- */
+.pack-photo{margin:0}
+.pack-photo img{
+  width:100%;height:auto;display:block;border-radius:14px;
+  background:#efece4;object-fit:cover;
+}
+.card-media{display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,#f4f1e8,#ece8dd)}
+.card-media .pack-photo img{border-radius:12px}
+.product-hero .pack-photo img,.pack-big .pack-photo img{max-width:420px;margin:0 auto}
+.hero-link{color:#eae6d6;font-size:.9rem;font-weight:500;align-self:center;border-bottom:1px solid rgba(234,230,214,.45);padding-bottom:2px}
+.hero-link:hover{color:#fff;border-color:#fff}
+.hero-facts b{font-weight:700}
+
+/* ---------- subtle reveal ---------- */
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+}
+
+.hero-note{margin:18px 0 0;font-size:.78rem;color:#b9c6b7;letter-spacing:0}
+.demo-badge{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#dfe6da;border-radius:999px;padding:4px 12px;font-size:.72rem;letter-spacing:.2px}
