@@ -104,7 +104,7 @@
       return;
     }
     if (perm === "granted" && optedIn) {
-      if (state) state.textContent = "التنبيهات شغّالة على الجهاز ده. تقدر توقفها في أي وقت.";
+      if (state) state.textContent = "التنبيهات شغّالة كل ١٠ دقايق على الجهاز ده والتطبيق مفتوح. تقدر توقفها في أي وقت.";
       if (go) go.hidden = true;
       if (off) off.hidden = false;
       return;
@@ -125,6 +125,10 @@
   if (go) {
     go.addEventListener("click", function () {
       go.disabled = true;
+      // إذن المتصفح نفسه — التنبيه المحلي كل 10 دقايق بيعتمد عليه
+      if (window.Notification && window.Notification.permission === "default") {
+        try { window.Notification.requestPermission(); } catch (e) {}
+      }
       window.OneSignalDeferred.push(async function (OneSignal) {
         try { await OneSignal.Notifications.requestPermission(); } catch (e) {}
         go.disabled = false;
@@ -140,4 +144,47 @@
       });
     });
   }
+})();
+
+
+/* ---- تنبيه الجو كل 10 دقايق: نبضة من الصفحة للـ service worker ---- */
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  var state = document.getElementById("notify-state");
+  var goBtn = document.getElementById("notify-go");
+
+  function hhmm() {
+    try {
+      return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      return new Date().toTimeString().slice(0, 5);
+    }
+  }
+
+  function tick(force) {
+    navigator.serviceWorker.ready.then(function (reg) {
+      var sw = reg.active || navigator.serviceWorker.controller;
+      if (!sw) return;
+      var ch = new MessageChannel();
+      ch.port1.onmessage = function (ev) {
+        var d = ev.data || {};
+        if (d.error) return;
+        var r = d.result || {};
+        if (!r.shown) return;
+        if (state && goBtn && goBtn.hidden) {
+          state.textContent = "آخر تنبيه بالجو اتبعت " + hhmm() + " · الجاي بعد ١٠ دقايق";
+        }
+      };
+      sw.postMessage({ type: "weather-tick", force: !!force }, [ch.port2]);
+    }).catch(function () {});
+  }
+
+  window.addEventListener("load", function () {
+    window.setTimeout(function () { tick(false); }, 3000);
+  });
+  // نبضة كل دقيقة: الـ worker بيحسب بنفسه إذا عدّى 10 دقايق
+  window.setInterval(function () { tick(false); }, 60 * 1000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) tick(false);
+  });
 })();
