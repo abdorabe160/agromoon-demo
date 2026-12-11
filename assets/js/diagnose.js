@@ -333,37 +333,44 @@
     return modelPromise;
   }
 
+  function drawToTensor(img) {
+    var w = img.naturalWidth || img.width;
+    var h = img.naturalHeight || img.height;
+    var nw, nh;
+    if (w < h) { nw = RESIZE; nh = Math.round(h * RESIZE / w); }
+    else { nh = RESIZE; nw = Math.round(w * RESIZE / h); }
+    var cv = document.createElement("canvas");
+    cv.width = nw; cv.height = nh;
+    var cx = cv.getContext("2d");
+    cx.drawImage(img, 0, 0, nw, nh);
+    var left = Math.floor((nw - CROP) / 2);
+    var top = Math.floor((nh - CROP) / 2);
+    var cv2 = document.createElement("canvas");
+    cv2.width = CROP; cv2.height = CROP;
+    var cx2 = cv2.getContext("2d");
+    cx2.drawImage(cv, left, top, CROP, CROP, 0, 0, CROP, CROP);
+    var d = cx2.getImageData(0, 0, CROP, CROP).data;
+    var n = CROP * CROP;
+    var out = new Float32Array(3 * n);
+    for (var i = 0; i < n; i++) {
+      var q = i * 4;
+      out[i] = (d[q] / 255 - MEAN[0]) / STD[0];
+      out[i + n] = (d[q + 1] / 255 - MEAN[1]) / STD[1];
+      out[i + 2 * n] = (d[q + 2] / 255 - MEAN[2]) / STD[2];
+    }
+    return new ortRef.Tensor("float32", out, [1, 3, CROP, CROP]);
+  }
+
   function prepTensor() {
     return new Promise(function (resolve, reject) {
+      // الصورة المعروضة في المعاينة تكون متحمّلة بالفعل، فبنستخدمها بدل ما نفكّ ترميز نسخة تانية
+      if (preview && preview.complete && (preview.naturalWidth || 0) > 0) {
+        try { resolve(drawToTensor(preview)); } catch (e) { reject(e); }
+        return;
+      }
       var img = new Image();
       img.onload = function () {
-        try {
-          var w = img.naturalWidth || img.width;
-          var h = img.naturalHeight || img.height;
-          var nw, nh;
-          if (w < h) { nw = RESIZE; nh = Math.round(h * RESIZE / w); }
-          else { nh = RESIZE; nw = Math.round(w * RESIZE / h); }
-          var cv = document.createElement("canvas");
-          cv.width = nw; cv.height = nh;
-          var cx = cv.getContext("2d");
-          cx.drawImage(img, 0, 0, nw, nh);
-          var left = Math.floor((nw - CROP) / 2);
-          var top = Math.floor((nh - CROP) / 2);
-          var cv2 = document.createElement("canvas");
-          cv2.width = CROP; cv2.height = CROP;
-          var cx2 = cv2.getContext("2d");
-          cx2.drawImage(cv, left, top, CROP, CROP, 0, 0, CROP, CROP);
-          var d = cx2.getImageData(0, 0, CROP, CROP).data;
-          var n = CROP * CROP;
-          var out = new Float32Array(3 * n);
-          for (var i = 0; i < n; i++) {
-            var q = i * 4;
-            out[i] = (d[q] / 255 - MEAN[0]) / STD[0];
-            out[i + n] = (d[q + 1] / 255 - MEAN[1]) / STD[1];
-            out[i + 2 * n] = (d[q + 2] / 255 - MEAN[2]) / STD[2];
-          }
-          resolve(new ortRef.Tensor("float32", out, [1, 3, CROP, CROP]));
-        } catch (e) { reject(e); }
+        try { resolve(drawToTensor(img)); } catch (e) { reject(e); }
       };
       img.onerror = function () { reject(new Error("image decode failed")); };
       img.src = previewUrl;
@@ -533,7 +540,7 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261211-9", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261211-10", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
