@@ -147,11 +147,41 @@
 })();
 
 
-/* ---- تنبيه الجو كل 10 دقايق: نبضة من الصفحة للـ service worker ---- */
+/* ---- تنبيه الجو كل 10 دقايق + وسم المدينة للمشترك في OneSignal ---- */
 (function () {
   if (!("serviceWorker" in navigator)) return;
   var state = document.getElementById("notify-state");
   var goBtn = document.getElementById("notify-go");
+
+  // نفس الست مدن وبنفس الترتيب اللي في assets/js/weather.js
+  var CITIES = [
+    { name: "القاهرة", lat: 30.0444, lon: 31.2357 },
+    { name: "الإسكندرية", lat: 31.2001, lon: 29.9187 },
+    { name: "طنطا", lat: 30.7865, lon: 31.0004 },
+    { name: "المنصورة", lat: 31.0409, lon: 31.3785 },
+    { name: "أسيوط", lat: 27.1809, lon: 31.1837 },
+    { name: "الأقصر", lat: 25.6872, lon: 32.6396 }
+  ];
+
+  function city() {
+    var i = 0;
+    try {
+      var v = window.localStorage.getItem("agromoon_city");
+      if (v !== null) i = Number(v);
+    } catch (e) {}
+    if (!(i >= 0 && i < CITIES.length)) i = 0;
+    return CITIES[i];
+  }
+
+  // الوسم بيتبع اختيار الزائر — ولو مفيش اختيار، القاهرة
+  function syncCityTag() {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(function (OneSignal) {
+      try {
+        OneSignal.User.addTag("city", city().name);
+      } catch (e) {}
+    });
+  }
 
   function hhmm() {
     try {
@@ -175,16 +205,25 @@
           state.textContent = "آخر تنبيه بالجو اتبعت " + hhmm() + " · الجاي بعد ١٠ دقايق";
         }
       };
-      sw.postMessage({ type: "weather-tick", force: !!force }, [ch.port2]);
+      sw.postMessage({ type: "weather-tick", force: !!force, city: city() }, [ch.port2]);
     }).catch(function () {});
   }
 
   window.addEventListener("load", function () {
-    window.setTimeout(function () { tick(false); }, 3000);
+    window.setTimeout(function () { syncCityTag(); tick(false); }, 3000);
+    window.setTimeout(syncCityTag, 9000); // بعد ما الـ SDK يخلص تسجيل
   });
+
   // نبضة كل دقيقة: الـ worker بيحسب بنفسه إذا عدّى 10 دقايق
   window.setInterval(function () { tick(false); }, 60 * 1000);
+
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) tick(false);
   });
+
+  // تغيير المدينة: يتحدث الوسم ويتحدث الـ worker فورًا
+  document.addEventListener("change", function (e) {
+    if (!e.target || e.target.id !== "city-select") return;
+    window.setTimeout(function () { syncCityTag(); tick(false); }, 300);
+  }, true);
 })();

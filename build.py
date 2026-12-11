@@ -106,7 +106,7 @@ WHY = [
     ("جرعات مكتوبة كما في الملصق",
      "الجداول مبنية على المعدلات المنشورة للمحصول، ولو الجرعة محتاجة تحليل تربة بنقولها بصراحة بدل رقم تقديري."),
     ("حالة الجو وإرشاد الرش",
-     "الصفحة الرئيسية وصفحة التشخيص بيقروا الجو الحالي في المحافظة، وبينبهوك لو الوقت مش مناسب للرش."),
+     "الصفحة الرئيسية وصفحة التشخيص بتقرا الجو الحالي في المحافظة، وبتنبهك لو الوقت مش مناسب للرش."),
     ("قراءة صورة النبات على جهازك",
      "موديل تشخيص بيقرا صورة الورقة في المتصفح نفسه، والصورة مش بتترفع لأي سيرفر، والقراءة محتاجة تأكيد قبل أي علاج."),
 ]
@@ -153,7 +153,7 @@ def head(title, desc, prefix, page_key):
   <meta name="apple-mobile-web-app-title" content="{brand}">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-02">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-03">
 </head>
 <body>
 <header class="site-header">
@@ -217,7 +217,7 @@ def footer(prefix):
 <div class="notify-card" id="notify-card" hidden>
   <div class="notify-text">
     <b>تنبيهات أجرو مون</b>
-    <span id="notify-state">حالة الجو كل يوم وتحديثات المنتجات. تقدر توقفها في أي وقت.</span>
+    <span id="notify-state">حالة الجو كل ١٠ دقايق وتحديثات المنتجات. تقدر توقفها في أي وقت.</span>
   </div>
   <div class="notify-actions">
     <button class="btn btn-primary btn-sm" type="button" id="notify-go">فعّل التنبيهات</button>
@@ -241,9 +241,9 @@ def footer(prefix):
     <button class="btn btn-ghost btn-sm" type="button" id="install-later">مش دلوقتي</button>
   </div>
 </div>
-<script src="{p}assets/js/site.js?v=20261212-02" defer></script>
-<script src="{p}assets/js/weather.js?v=20261212-02" defer></script>
-<script src="{p}assets/js/pwa.js?v=20261212-02" defer data-sw="{p}sw.js"></script>
+<script src="{p}assets/js/site.js?v=20261212-03" defer></script>
+<script src="{p}assets/js/weather.js?v=20261212-03" defer></script>
+<script src="{p}assets/js/pwa.js?v=20261212-03" defer data-sw="{p}sw.js"></script>
 </body>
 </html>
 """.format(brand=BRAND, logoline=LOGO_LINE, p=prefix, phones=tel_items(), wa=WA_NUMBER)
@@ -567,7 +567,7 @@ def page_contact(products):
           </div>
           <button class="btn btn-primary" type="submit">إرسال الاستفسار</button>
           <p class="form-status" id="form-status" role="status"></p>
-          <p class="form-note">هذا نموذج توضيحي: لا يُرسل البيانات إلى أي جهة ولا يتم حفظها.</p>
+          <p class="form-note">هذا نموذج توضيحي: لا تُرسل البيانات إلى أي جهة ولا تُحفظ.</p>
         </form>
       </div>
 

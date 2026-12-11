@@ -101,7 +101,16 @@ self.addEventListener("notificationclick", function (event) {
 ------------------------------------------------------------------ */
 var WEATHER_EVERY_MS = 10 * 60 * 1000;
 var WEATHER_AT = "./__weather-last-tick";
-var WEATHER_CITY = { name: "طنطا", lat: 30.7865, lon: 31.0004 };
+// نفس الست مدن اللي في الصفحة (assets/js/weather.js) — الترتيب متطابق
+var WEATHER_CITIES = [
+  { name: "القاهرة", lat: 30.0444, lon: 31.2357 },
+  { name: "الإسكندرية", lat: 31.2001, lon: 29.9187 },
+  { name: "طنطا", lat: 30.7865, lon: 31.0004 },
+  { name: "المنصورة", lat: 31.0409, lon: 31.3785 },
+  { name: "أسيوط", lat: 27.1809, lon: 31.1837 },
+  { name: "الأقصر", lat: 25.6872, lon: 32.6396 }
+];
+var WEATHER_AT_CITY = "./__weather-city";
 
 function weatherLast() {
   return caches.open(CACHE).then(function (cache) {
@@ -117,9 +126,28 @@ function weatherSave(ts) {
   });
 }
 
-function weatherFetch() {
-  var u = "https://api.open-meteo.com/v1/forecast?latitude=" + WEATHER_CITY.lat +
-    "&longitude=" + WEATHER_CITY.lon +
+function citySave(city) {
+  return caches.open(CACHE).then(function (cache) {
+    return cache.put(WEATHER_AT_CITY, new Response(JSON.stringify(city), { headers: { "Content-Type": "application/json" } }));
+  });
+}
+
+function cityLast() {
+  return caches.open(CACHE).then(function (cache) {
+    return cache.match(WEATHER_AT_CITY).then(function (hit) {
+      return hit ? hit.json().catch(function () { return null; }) : null;
+    });
+  });
+}
+
+function weatherCity(saved) {
+  if (saved && typeof saved.lat === "number" && typeof saved.lon === "number") return saved;
+  return WEATHER_CITIES[0];
+}
+
+function weatherFetch(city) {
+  var u = "https://api.open-meteo.com/v1/forecast?latitude=" + city.lat +
+    "&longitude=" + city.lon +
     "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
     "&daily=precipitation_probability_max&forecast_days=1&timezone=Africa%2FCairo";
   return fetch(u, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -135,17 +163,20 @@ function weatherFetch() {
   });
 }
 
-function weatherTick(force) {
+function weatherTick(force, city) {
   var now = Date.now();
+  var cityReady = city ? citySave(city).then(function () { return city; }) : cityLast().then(function (c) { return weatherCity(c); });
+  return cityReady.then(function (useCity) {
   return weatherLast().then(function (last) {
     var due = last ? last + WEATHER_EVERY_MS : 0;
     if (!force && last && now < due) {
       return { shown: false, nextDue: due, last: last };
     }
-    return weatherFetch().then(function (w) {
-      var body = self.AgroMoonSpray
+    return weatherFetch(useCity).then(function (w) {
+      var core = self.AgroMoonSpray
         ? self.AgroMoonSpray.notice(w.temp, w.wind, w.rain, w.code)
-        : "أجرو مون: " + w.temp + "° · راجع الجو قبل الرش.";
+        : w.temp + "° · راجع الجو قبل الرش.";
+      var body = useCity.name + " · " + core;
       var canShow = self.Notification && self.Notification.permission === "granted";
       var show = canShow
         ? self.registration.showNotification("أجرو مون — الجو دلوقتي", {
@@ -162,9 +193,10 @@ function weatherTick(force) {
       return show.then(function () {
         return weatherSave(now);
       }).then(function () {
-        return { shown: canShow, body: body, nextDue: now + WEATHER_EVERY_MS, last: now };
+        return { shown: canShow, body: body, city: useCity.name, nextDue: now + WEATHER_EVERY_MS, last: now };
       });
     });
+  });
   });
 }
 
@@ -173,7 +205,7 @@ self.addEventListener("message", function (event) {
   if (data.type !== "weather-tick") return;
   var port = (event.ports && event.ports[0]) || null;
   event.waitUntil(
-    weatherTick(!!data.force).then(function (res) {
+    weatherTick(!!data.force, data.city).then(function (res) {
       if (port) { try { port.postMessage({ type: "weather-tick-result", result: res }); } catch (e) {} }
       if (event.source && event.source.postMessage) {
         try { event.source.postMessage({ type: "weather-tick-result", result: res }); } catch (e) {}
