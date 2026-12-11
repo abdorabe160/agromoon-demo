@@ -983,3 +983,6 @@ td.rate{color:var(--g)}
 .notify-text b{display:block;font-size:.9rem;color:var(--ink);line-height:1.5}
 .notify-text span{display:block;font-size:.78rem;color:var(--ink-soft);line-height:1.6}
 .notify-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* خلي زرار التنبيه فوق شريط التثبيت الثابت */
+body.has-install-bar .notify-card{margin-bottom:96px}

@@ -31,11 +31,13 @@
 
   function hide() {
     if (bar) bar.hidden = true;
+    document.body.classList.remove("has-install-bar");
   }
 
   function show() {
     if (!bar || dismissedRecently()) return;
     bar.hidden = false;
+    document.body.classList.add("has-install-bar");
   }
 
   // كروم/أندرويد: بيبعت الحدث لما الموقع يبقى قابل للتثبيت
