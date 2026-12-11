@@ -56,7 +56,7 @@ ONESIGNAL_HEAD = """<script src="https://cdn.onesignal.com/sdks/web/v16/OneSigna
         serviceWorkerPath: "%ssw.js",
         serviceWorkerParam: { scope: "%s" },
         notifyButton: { enable: false },
-        promptOptions: { slidedown: { enabled: false }, native: { enabled: false } }
+        promptOptions: { slidedown: { prompts: [{ type: "push", autoPrompt: false }] } }
       });
     });
   </script>""" % (ONESIGNAL_APP_ID, ONESIGNAL_SAFARI_ID, ONESIGNAL_SCOPE, ONESIGNAL_SCOPE)

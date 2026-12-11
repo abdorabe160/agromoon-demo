@@ -21,7 +21,7 @@
         serviceWorkerPath: "/agromoon-demo/sw.js",
         serviceWorkerParam: { scope: "/agromoon-demo/" },
         notifyButton: { enable: false },
-        promptOptions: { slidedown: { enabled: false }, native: { enabled: false } }
+        promptOptions: { slidedown: { prompts: [{ type: "push", autoPrompt: false }] } }
       });
     });
   </script>
