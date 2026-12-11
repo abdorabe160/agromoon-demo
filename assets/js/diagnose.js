@@ -263,7 +263,7 @@
       return;
     }
 
-    var sym = find(data.symptoms, symId);
+    var sym = find(data.all_symptoms || data.symptoms, symId);
     var crop = find(data.crops, cropId);
     var organ = find(data.organs, organId);
     if (!sym || !crop || !organ) return;
@@ -523,8 +523,17 @@
     if (s) s.addEventListener("change", renderManual);
   });
 
+  if (cropSel) {
+    cropSel.addEventListener("change", function () {
+      var extra = (data && data.crop_symptoms && data.crop_symptoms[cropSel.value]) || [];
+      fillSelect(symSel, (data && data.symptoms ? data.symptoms : []).concat(extra),
+        extra.length ? "اختار العرض الأساسي (فيه أعراض خاصة بالمحصول ده)" : "اختار العرض الأساسي");
+      renderManual();
+    });
+  }
+
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261211-7", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261211-9", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -539,6 +548,12 @@
         Object.keys(data.model.labels).forEach(function (k) {
           var e = data.model.labels[k];
           e.crop_id = map[e.crop] || "";
+        });
+      }
+      data.all_symptoms = (data.symptoms || []).slice();
+      if (data.crop_symptoms) {
+        Object.keys(data.crop_symptoms).forEach(function (k) {
+          data.all_symptoms = data.all_symptoms.concat(data.crop_symptoms[k] || []);
         });
       }
       fillSelect(cropSel, data.crops || [], "اختار المحصول");

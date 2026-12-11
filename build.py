@@ -753,10 +753,12 @@ def page_diagnose(products):
       </div>
 
       <div class="dx-result" id="dx-result" hidden></div>
+
+      <p class="note-line dx-attrib">الموديل المستخدم في القراءة: PlantDoc EfficientNet-B0 — من إعداد MHkhan50 — رخصة CC BY 4.0، والقراءة بتحصل على جهاز الزائر.</p>
     </div>
   </section>
 </main>
-<script src="assets/js/diagnose.js?v=20261211-8" defer></script>
+<script src="assets/js/diagnose.js?v=20261211-9" defer></script>
 """.format(weather=weather_block(prefix))
     return head(
         "تشخيص النبات",
