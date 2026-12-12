@@ -185,6 +185,7 @@ function weatherTick(force, city) {
             badge: "./assets/img/icon-192.png",
             tag: "agromoon-weather",
             renotify: true,
+            silent: false,
             lang: "ar",
             dir: "rtl",
             data: { url: new URL("./", self.location.href).href }
