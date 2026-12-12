@@ -3,27 +3,37 @@
 (function (root) {
   "use strict";
 
-  var CAIRO = { name: "القاهرة", lat: 30.0444, lon: 31.2357 };
-  var CITIES = [
-    { name: "القاهرة", lat: 30.0444, lon: 31.2357 },
-    { name: "الإسكندرية", lat: 31.2001, lon: 29.9187 },
-    { name: "طنطا", lat: 30.7865, lon: 31.0004 },
-    { name: "المنصورة", lat: 31.0409, lon: 31.3785 },
-    { name: "أسيوط", lat: 27.1809, lon: 31.1837 },
-    { name: "الأقصر", lat: 25.6872, lon: 32.6396 }
-  ];
+  var CAIRO = { name: "القاهرة", lat: 30.06263, lon: 31.24967 };
+  // 27 محافظة — من data/governorates.json (مولَّد في assets/js/governorates.js)
+  var GOVERNORATES = (root.AGRO_GOVERNORATES || []).map(function (g) {
+    return { name: g.gov, capital: g.capital, lat: g.lat, lon: g.lon };
+  });
+  if (!GOVERNORATES.length) GOVERNORATES = [CAIRO];
 
   var SESSION_KEY = "agromoon_place";
-  var MANUAL_KEY = "agromoon_city";
+  var MANUAL_KEY = "agromoon_place_manual";
+  var LEGACY_KEY = "agromoon_city";
 
   function manual() {
     try {
-      var v = root.localStorage.getItem(MANUAL_KEY);
-      if (v === null) return null;
-      var i = Number(v);
-      if (i >= 0 && i < CITIES.length) {
-        var c = CITIES[i];
-        return { name: c.name, lat: c.lat, lon: c.lon, source: "manual" };
+      var raw = root.localStorage.getItem(MANUAL_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && p.name && typeof p.lat === "number" && typeof p.lon === "number") {
+          return { name: p.name, lat: p.lat, lon: p.lon, source: "manual" };
+        }
+      }
+      // ترقية من الصيغة القديمة (رقم ترتيب المدينة)
+      var legacy = root.localStorage.getItem(LEGACY_KEY);
+      if (legacy !== null) {
+        var i = Number(legacy);
+        if (i >= 0 && i < GOVERNORATES.length) {
+          var g = GOVERNORATES[i];
+          var place = { name: g.name, lat: g.lat, lon: g.lon, source: "manual" };
+          root.localStorage.setItem(MANUAL_KEY, JSON.stringify(place));
+          root.localStorage.removeItem(LEGACY_KEY);
+          return place;
+        }
       }
     } catch (e) {}
     return null;
@@ -105,14 +115,21 @@
   root.AgroMoonPlace = {
     resolve: resolve,
     remember: remember,
-    setManual: function (i) {
-      try { root.localStorage.setItem(MANUAL_KEY, String(i)); } catch (e) {}
+    setManual: function (place) {
+      try {
+        root.localStorage.setItem(MANUAL_KEY, JSON.stringify({
+          name: place.name, lat: place.lat, lon: place.lon
+        }));
+        root.localStorage.removeItem(LEGACY_KEY);
+      } catch (e) {}
       try { root.sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
     },
     clearManual: function () {
-      try { root.localStorage.removeItem(MANUAL_KEY); } catch (e) {}
+      try { root.localStorage.removeItem(MANUAL_KEY); root.localStorage.removeItem(LEGACY_KEY); } catch (e) {}
+      try { root.sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
     },
-    cities: CITIES,
+    governorates: GOVERNORATES,
+    cities: GOVERNORATES,
     cairo: CAIRO
   };
 })(typeof self !== "undefined" ? self : this);

@@ -8,6 +8,8 @@
 
 import json
 import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 import re
 import shutil
 
@@ -153,7 +155,7 @@ def head(title, desc, prefix, page_key):
   <meta name="apple-mobile-web-app-title" content="{brand}">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-05">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-06">
 </head>
 <body>
 <header class="site-header">
@@ -241,24 +243,34 @@ def footer(prefix):
     <button class="btn btn-ghost btn-sm" type="button" id="install-later">مش دلوقتي</button>
   </div>
 </div>
-<script src="{p}assets/js/site.js?v=20261212-05" defer></script>
-<script src="{p}assets/js/place.js?v=20261212-05" defer></script>
-<script src="{p}assets/js/weather.js?v=20261212-05" defer></script>
-<script src="{p}assets/js/pwa.js?v=20261212-05" defer data-sw="{p}sw.js"></script>
+<script src="{p}assets/js/site.js?v=20261212-06" defer></script>
+<script src="{p}assets/js/governorates.js?v=20261212-06" defer></script>
+<script src="{p}assets/js/place.js?v=20261212-06" defer></script>
+<script src="{p}assets/js/weather.js?v=20261212-06" defer></script>
+<script src="{p}assets/js/pwa.js?v=20261212-06" defer data-sw="{p}sw.js"></script>
 </body>
 </html>
 """.format(brand=BRAND, logoline=LOGO_LINE, p=prefix, phones=tel_items(), wa=WA_NUMBER)
 
 
+def write_governorates_js():
+    govs = json.load(open(os.path.join(HERE, "data", "governorates.json"), encoding="utf-8"))
+    payload = json.dumps(govs, ensure_ascii=False)
+    with open(os.path.join(HERE, "assets", "js", "governorates.js"), "w", encoding="utf-8") as f:
+        f.write("// مولَّد من data/governorates.json — متعدلش هنا\n")
+        f.write("window.AGRO_GOVERNORATES = " + payload + ";\n")
+
+
 def weather_block(prefix, compact=False):
+    govs = json.load(open(os.path.join(HERE, "data", "governorates.json"), encoding="utf-8"))
     opts = "\n".join(
-        '          <option value="{i}">{n}</option>'.format(i=i, n=name)
-        for i, (name, _la, _lo) in enumerate(CITIES)
+        '          <option value="{i}">{n}</option>'.format(i=i, n=g["gov"])
+        for i, g in enumerate(govs)
     )
     return """<section class="weather" id="weather" aria-live="polite">
         <div class="weather-top">
           <div class="weather-title">{icon}حالة الجو الآن</div>
-          <select class="city-select" id="city-select" aria-label="اختر المدينة">
+          <select class="city-select" id="city-select" aria-label="اختر المحافظة">
 {opts}
           </select>
         </div>
@@ -279,7 +291,7 @@ def weather_block(prefix, compact=False):
           <div class="weather-advice" id="w-advice">{icon}<span>جارٍ تقييم ظروف الرش…</span></div>
         </div>
         <p class="weather-note">بيانات مباشرة من Open-Meteo · إرشادات الرش تقديرية وليست ضمانًا</p>
-      </section>""".format(opts=opts, icon=ICON_SUN, city=CITIES[0][0])
+      </section>""".format(opts=opts, icon=ICON_SUN, city=govs[0]["capital"])
 
 
 def pack_html(p, cls="", prefix=""):
@@ -867,6 +879,7 @@ def fix_percent(html):
 
 
 def main():
+    write_governorates_js()
     products = load_products()
     out_dir = ROOT
     prod_dir = os.path.join(ROOT, "products")

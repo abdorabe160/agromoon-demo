@@ -2,14 +2,11 @@
 (function () {
   "use strict";
 
-  var CITIES = [
-    { name: "القاهرة", lat: 30.0444, lon: 31.2357 },
-    { name: "الإسكندرية", lat: 31.2001, lon: 29.9187 },
-    { name: "طنطا", lat: 30.7865, lon: 31.0004 },
-    { name: "المنصورة", lat: 31.0409, lon: 31.3785 },
-    { name: "أسيوط", lat: 27.1809, lon: 31.1837 },
-    { name: "الأقصر", lat: 25.6872, lon: 32.6396 }
-  ];
+  // 27 محافظة — نفس الترتيب اللي في القائمة (assets/js/governorates.js)
+  var CITIES = (window.AGRO_GOVERNORATES || []).map(function (g) {
+    return { name: g.gov, capital: g.capital, lat: g.lat, lon: g.lon };
+  });
+  if (!CITIES.length) CITIES = [{ name: "القاهرة", capital: "القاهرة", lat: 30.06263, lon: 31.24967 }];
 
   var CONDITIONS = {
     0: ["صافٍ", "sun"],
@@ -195,7 +192,9 @@
   function placeOption(place) {
     if (!el.select) return;
     for (var i = 0; i < CITIES.length; i++) {
-      if (CITIES[i].name === place.name) { el.select.value = String(i); return; }
+      if (CITIES[i].name === place.name || CITIES[i].capital === place.name) {
+        el.select.value = String(i); return;
+      }
     }
     var opt = document.createElement("option");
     opt.value = "-1";
@@ -208,8 +207,8 @@
     el.select.addEventListener("change", function () {
       var idx = Number(el.select.value);
       if (!(idx >= 0 && idx < CITIES.length)) return;
-      if (window.AgroMoonPlace) window.AgroMoonPlace.setManual(idx);
-      else { try { window.localStorage.setItem("agromoon_city", String(idx)); } catch (e) {} }
+      var picked = { name: CITIES[idx].name, lat: CITIES[idx].lat, lon: CITIES[idx].lon };
+      if (window.AgroMoonPlace) window.AgroMoonPlace.setManual(picked);
       load(idx);
     });
   }
