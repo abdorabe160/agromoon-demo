@@ -57,6 +57,8 @@ self.addEventListener("fetch", function (event) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // اترك طلبات الصوت للمتصفح مباشرة عشان طلبات Range ترجع 206 صح.
+  if (req.destination === "audio" || /\/assets\/audio\//.test(url.pathname)) return;
 
   event.respondWith(
     fetch(req).then(function (res) {

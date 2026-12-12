@@ -1,31 +1,32 @@
-// أجرو مون — نموذج توضيحي | speak.js
-// قراءة الجمل بالصوت: المستخدم بيضغط على أي جملة فتتقرا بصوت الجهاز نفسه
-// (Web Speech API — مفيش أي خدمة خارجية ولا مفتاح ولا تكلفة).
+// أجرو مون | تشغيل مقاطع القراءة من الموقع عند الضغط على الجملة.
 (function () {
   "use strict";
 
   var synth = window.speechSynthesis;
-  if (!synth || typeof window.SpeechSynthesisUtterance !== "function") return;
+  var clips = window.AgroMoonAudioClips || Object.create(null);
+  var script = document.currentScript;
+  var audioBase = new URL("../audio/", script.src);
+
+  function clipFor(text) {
+    return Object.prototype.hasOwnProperty.call(clips, text) ? clips[text] : null;
+  }
 
   // العناصر اللي ممكن تتقرا: عناوين، فقرات، بنود قوايم، خلايا جداول، اقتباسات
   var TAP_SEL = "h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,blockquote,figcaption,.hero-facts div";
   // عناصر مش بتتكلم: أي حاجة جوّه لينك أو زرار أو فورم أو واجهة الأداة نفسها
   var SKIP_SEL = "a,button,input,select,textarea,label,svg,script,style,form," +
     "[hidden],[aria-hidden='true'],.tts-ui,.site-nav,.footer-links,.qr-actions," +
-    ".notify-card,.install-bar,.weather-title";
+    ".notify-card,.install-bar,.weather-title,.site-footer h4";
+
+  function excluded(el) {
+    if (el.closest(SKIP_SEL)) return true;
+    var contact = el.closest(".contact-lines li");
+    return !!(contact && contact.querySelector("a"));
+  }
 
   var HINT_KEY = "agromoon-tts-hint";
-  var state = {
-    el: null,        // العنصر اللي بيتقرا دلوقتي
-    s: null,         // بداية الجملة جوّه العنصر
-    e: null,         // نهاية الجملة
-    utter: null,
-    playing: false,
-    voices: [],
-    voiceTried: false
-  };
-
-  var hint = null, hintText = null, toast = null, toastTimer = 0, startTimer = 0;
+  var state = { el: null, s: null, e: null, media: null, utter: null, timer: 0 };
+  var hint = null, hintText = null, painted = null;
 
   /* ---------- نصوص ---------- */
 
@@ -71,10 +72,10 @@
         if (c.nodeType !== 1) continue;
         if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|SVG)$/.test(c.nodeName)) continue;
         if (c.getAttribute && c.getAttribute("aria-hidden") === "true") continue;
-        if (c.classList && c.classList.contains("tts-ui")) continue;
+        if (c.classList && (c.classList.contains("tts-ui") || (c.classList.contains("num") && c.parentElement.matches("h2")))) continue;
         if (BLOCK.test(c.nodeName)) sep();
         walk(c);
-        if (BLOCK.test(c.nodeName)) sep();
+        if (BLOCK.test(c.nodeName) || (c.nodeName === "B" && el.matches(".hero-facts div,.contact-lines li"))) sep();
       }
     })(el);
 
@@ -134,6 +135,21 @@
     return started ? r : null;
   }
 
+  // Highlight each actual text node, not the rectangle of a <br> or inline element.
+  function visibleRanges(map, s, e) {
+    var ranges = [];
+    if (!document.createRange) return ranges;
+    map.segs.forEach(function (seg) {
+      var a = Math.max(s, seg.start), b = Math.min(e, seg.end);
+      if (b <= a || !norm(seg.node.nodeValue.slice(a - seg.start, b - seg.start))) return;
+      var r = document.createRange();
+      r.setStart(seg.node, a - seg.start);
+      r.setEnd(seg.node, b - seg.start);
+      ranges.push(r);
+    });
+    return ranges;
+  }
+
   function caretAt(x, y) {
     var r = null, p;
     try {
@@ -152,38 +168,13 @@
     return { node: r.startContainer, offset: r.startOffset };
   }
 
-  /* ---------- الأصوات ---------- */
-
-  function readVoices() {
-    var v = [];
-    try { v = synth.getVoices() || []; } catch (e) { v = []; }
-    if (v && v.length) state.voices = v;
-  }
-
   function arabicVoice() {
-    var list = (state.voices && state.voices.length ? state.voices : (synth.getVoices() || [])),
-      ar = [], i;
-    for (i = 0; i < list.length; i++) {
-      if (/^ar([-_]|$)/i.test(list[i].lang || "")) ar.push(list[i]);
-    }
-    if (!ar.length) return null;
-    // مصري الأول، وبعده أي صوت عربي
-    for (i = 0; i < ar.length; i++) { if (/^ar[-_]?eg/i.test(ar[i].lang || "")) return ar[i]; }
-    for (i = 0; i < ar.length; i++) { if (/egypt|مصر/i.test(ar[i].name || "")) return ar[i]; }
-    return ar[0];
+    if (!synth || typeof window.SpeechSynthesisUtterance !== "function") return null;
+    try {
+      var ar = (synth.getVoices() || []).filter(function (voice) { return /^ar([-_]|$)/i.test(voice.lang || ""); });
+      return ar.find(function (voice) { return /^ar[-_]?eg/i.test(voice.lang || ""); }) || ar[0] || null;
+    } catch (err) { return null; }
   }
-
-  function loadVoices() {
-    readVoices();
-    if (state.voices.length) state.voiceTried = true;
-  }
-
-  loadVoices();
-  if (typeof synth.addEventListener === "function") {
-    synth.addEventListener("voiceschanged", loadVoices);
-  }
-  setTimeout(loadVoices, 400);
-  setTimeout(loadVoices, 1500);
 
   /* ---------- التلوين وقت القراءة ---------- */
 
@@ -193,10 +184,10 @@
 
   function paint(el, range) {
     unpaint();
-    state.el = el;
-    if (range && canHighlightRange()) {
+    painted = el;
+    if (range.length && canHighlightRange()) {
       try {
-        CSS.highlights.set("tts-sentence", new window.Highlight(range));
+        CSS.highlights.set("tts-sentence", new window.Highlight(...range));
         return;
       } catch (e) { /* لو مش مدعوم، نلوّن العنصر كله */ }
     }
@@ -204,11 +195,11 @@
   }
 
   function unpaint() {
-    if (state.el) state.el.classList.remove("tts-active");
+    if (painted) painted.classList.remove("tts-active");
     if (window.CSS && CSS.highlights) {
       try { CSS.highlights.delete("tts-sentence"); } catch (e) { /* تجاهل */ }
     }
-    state.el = null;
+    painted = null;
   }
 
   /* ---------- واجهة صغيرة ---------- */
@@ -236,18 +227,6 @@
     }
   }
 
-  function say(msg) {
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.hidden = false;
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.hidden = true; }, 7000);
-  }
-
-  function noVoiceMessage() {
-    say("الصوت العربي مش متاح على الجهاز ده. جرّب تفعيل صوت عربي من إعدادات الجهاز وجرّب تاني.");
-  }
-
   function setHintState(playing) {
     if (!hintText) return;
     hintText.textContent = playing ? "بيقرا… اضغط تاني عشان يوقف" : "اضغط على أي جملة تسمعها";
@@ -272,13 +251,6 @@
       hideHint(true);
     });
 
-    toast = document.createElement("div");
-    toast.className = "tts-toast tts-ui";
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
-    toast.hidden = true;
-    document.body.appendChild(toast);
-
     showHint();
     window.addEventListener("resize", placeHint);
     setTimeout(placeHint, 800);
@@ -293,94 +265,86 @@
   /* ---------- التشغيل ---------- */
 
   function stop() {
-    if (startTimer) { clearTimeout(startTimer); startTimer = 0; }
-    state.playing = false;
-    state.utter = null;
-    state.s = null;
-    state.e = null;
+    var media = state.media, utter = state.utter;
+    state.el = state.s = state.e = state.media = state.utter = null;
+    if (state.timer) clearTimeout(state.timer);
+    state.timer = 0;
+    if (media) unload(media);
+    if (utter && synth) { try { synth.cancel(); } catch (err) {} }
     unpaint();
     setHintState(false);
-    try { synth.cancel(); } catch (e) { /* تجاهل */ }
   }
 
-  function speak(el, range, text, s, epos) {
-    var u, voice;
+  function unload(media) {
+    media.onplaying = media.onended = media.onerror = null;
+    media.pause();
+    media.removeAttribute("src");
+    media.load();
+  }
 
-    stop();
+  function reading(el, range) {
     paint(el, range);
+    setHintState(true);
+  }
+
+  function fallback(el, range, text) {
+    var voice = arabicVoice();
+    if (!voice) { stop(); return; }
+    var utter = new window.SpeechSynthesisUtterance(spoken(text));
+    utter.voice = voice;
+    utter.lang = voice.lang || "ar-EG";
+    utter.rate = 0.95;
+    utter.onstart = function () {
+      if (state.utter !== utter) return;
+      if (state.timer) clearTimeout(state.timer);
+      state.timer = 0;
+      reading(el, range);
+    };
+    utter.onend = utter.onerror = function () { if (state.utter === utter) stop(); };
+    state.utter = utter;
+    state.timer = setTimeout(function () { if (state.utter === utter) stop(); }, 1800);
+    try { synth.speak(utter); } catch (err) { stop(); }
+  }
+
+  function play(el, range, text, s, epos) {
+    stop();
+    var id = clipFor(text);
+    if (!id && !el.closest("#dx-result")) return;
+    state.el = el;
     state.s = s;
     state.e = epos;
+    if (!id) { fallback(el, range, text); return; }
 
-    voice = arabicVoice();
-    // لو الأصوات اتحملت فعلاً ومفيش ولا صوت عربي — نقولها بصراحة بدل ما نسكت
-    if (state.voices.length && !voice) {
-      unpaint();
-      noVoiceMessage();
-      return;
+    // Set src and play in the original click, without an async manifest lookup.
+    // Nothing is fetched before a tap. Audio works without speech synthesis.
+    var media = new Audio();
+    state.media = media;
+    media.preload = "none";
+    media.onplaying = function () { if (state.media === media) reading(el, range); };
+    media.onended = function () { if (state.media === media) stop(); };
+    function failed(err) {
+      if (state.media !== media) return;
+      state.media = null;
+      unload(media);
+      if (err && err.name === "NotAllowedError") { stop(); return; }
+      fallback(el, range, text);
     }
-
-    u = new window.SpeechSynthesisUtterance(text);
-    if (voice) {
-      u.voice = voice;
-      u.lang = voice.lang || "ar-EG";
-    } else {
-      u.lang = "ar-EG";
-    }
-    u.rate = 0.95;
-    u.pitch = 1;
-    u.volume = 1;
-
-    u.onstart = function () {
-      if (startTimer) { clearTimeout(startTimer); startTimer = 0; }
-      state.playing = true;
-      setHintState(true);
-    };
-    u.onend = function () {
-      if (state.utter !== u) return;
-      state.playing = false;
-      state.utter = null;
-      unpaint();
-      setHintState(false);
-    };
-    u.onerror = function (ev) {
-      if (state.utter !== u) return;
-      state.playing = false;
-      state.utter = null;
-      unpaint();
-      setHintState(false);
-      if (ev && (ev.error === "synthesis-unavailable" || ev.error === "language-unavailable" || ev.error === "voice-unavailable")) {
-        noVoiceMessage();
-      }
-    };
-
-    state.utter = u;
+    media.onerror = function () { failed(); };
+    media.src = new URL(id + ".mp3", audioBase).href;
     try {
-      if (synth.paused) synth.resume();
-      synth.speak(u);
-    } catch (err) {
-      state.utter = null;
-      unpaint();
-      noVoiceMessage();
-      return;
-    }
-
-    // لو مفيش صوت اشتغل خالص (جهاز من غير صوت عربي) — نقولها بدل ما يفضل ساكت
-    startTimer = setTimeout(function () {
-      if (state.utter !== u || state.playing) return;
-      state.utter = null;
-      unpaint();
-      noVoiceMessage();
-    }, 1800);
+      var started = media.play();
+      if (started && typeof started.catch === "function") started.catch(failed);
+    } catch (err) { failed(err); }
   }
 
   /* ---------- الضغط ---------- */
 
   document.addEventListener("click", function (e) {
-    var target = e.target, el, map, caret, off, sen, range, s, epos, spokenText;
+    var target = e.target, el, map, caret, off, sen, range, s, epos, text;
 
     if (e.defaultPrevented || (e.button && e.button > 0)) return;
     if (!target || target.nodeType !== 1) return;
-    if (target.closest && target.closest(SKIP_SEL)) return;
+    if (excluded(target)) return;
 
     el = target.closest ? target.closest(TAP_SEL) : null;
     // ضغط بره أي جملة = يوقف القراءة
@@ -388,7 +352,7 @@
       if (state.el) stop();
       return;
     }
-    if (el.closest && el.closest(SKIP_SEL)) return;
+    if (excluded(el) || el.tagName === "TH") return;
 
     map = buildMap(el);
     if (!map.segs.length) return;
@@ -396,40 +360,36 @@
     caret = (typeof e.clientX === "number" && (e.clientX || e.clientY)) ? caretAt(e.clientX, e.clientY) : null;
     off = caret ? globalOffset(map, caret.node, caret.offset) : null;
 
-    if (off !== null && off !== undefined) {
-      sen = sentenceAt(map, off);
-      s = sen ? sen.s : 0;
-      epos = sen ? sen.e : map.text.length;
-    } else {
-      // من غير إحداثيات (كيبورد مثلاً): نقرا العنصر كله
-      s = 0;
-      epos = map.text.length;
-    }
+    sen = off === null ? splitSentences(map.text)[0] : sentenceAt(map, off);
+    if (!sen) return;
+    s = sen.s;
+    epos = sen.e;
 
     // نفس الجملة اللي بتتقرا دلوقتي؟ الضغطة التانية بتوقفها
     if (state.el === el && state.s === s && state.e === epos) { stop(); return; }
 
-    range = rangeFor(map, s, epos);
-    spokenText = spoken(map.text.slice(s, epos));
-    if (!spokenText || spokenText.length < 2) return;
-
-    speak(el, range, spokenText, s, epos);
+    range = visibleRanges(map, s, epos);
+    text = norm(map.text.slice(s, epos));
+    play(el, range, text, s, epos);
   }, true);
 
   // نسكت لما الصفحة تتقفل أو تروح في الخلفية
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) stop();
   });
-  window.addEventListener("pagehide", function () { try { synth.cancel(); } catch (e) { /* تجاهل */ } });
+  window.addEventListener("pagehide", stop);
 
   // علامة صغيرة إن النص بيتضغط — من غير أي إزاحة في الشكل
   function markTappable() {
     var els = document.querySelectorAll(TAP_SEL), i, el;
     for (i = 0; i < els.length; i++) {
       el = els[i];
-      if (el.closest && el.closest(SKIP_SEL)) continue;
-      if (norm(el.textContent).length < 3) continue;
-      el.classList.add("tts-tappable");
+      if (excluded(el)) continue;
+      if (el.tagName === "TH") continue;
+      var map = buildMap(el);
+      if (splitSentences(map.text).some(function (r) { return !!clipFor(norm(map.text.slice(r.s, r.e))); })) {
+        el.classList.add("tts-tappable");
+      }
     }
   }
 
