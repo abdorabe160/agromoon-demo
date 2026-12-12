@@ -281,9 +281,13 @@
 
     showHint();
     window.addEventListener("resize", placeHint);
-    window.addEventListener("scroll", placeHint, { passive: true });
     setTimeout(placeHint, 800);
     setTimeout(placeHint, 2500);
+    // شريط التثبيت بيظهر في أي وقت — نرفع التلميح فوقه أول ما يظهر
+    var bar = document.getElementById("install-bar");
+    if (bar && window.MutationObserver) {
+      new MutationObserver(placeHint).observe(bar, { attributes: true, attributeFilter: ["hidden"] });
+    }
   }
 
   /* ---------- التشغيل ---------- */
