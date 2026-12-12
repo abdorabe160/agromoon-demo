@@ -153,7 +153,7 @@ def head(title, desc, prefix, page_key):
   <meta name="apple-mobile-web-app-title" content="{brand}">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-04">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-05">
 </head>
 <body>
 <header class="site-header">
@@ -241,9 +241,10 @@ def footer(prefix):
     <button class="btn btn-ghost btn-sm" type="button" id="install-later">مش دلوقتي</button>
   </div>
 </div>
-<script src="{p}assets/js/site.js?v=20261212-04" defer></script>
-<script src="{p}assets/js/weather.js?v=20261212-04" defer></script>
-<script src="{p}assets/js/pwa.js?v=20261212-04" defer data-sw="{p}sw.js"></script>
+<script src="{p}assets/js/site.js?v=20261212-05" defer></script>
+<script src="{p}assets/js/place.js?v=20261212-05" defer></script>
+<script src="{p}assets/js/weather.js?v=20261212-05" defer></script>
+<script src="{p}assets/js/pwa.js?v=20261212-05" defer data-sw="{p}sw.js"></script>
 </body>
 </html>
 """.format(brand=BRAND, logoline=LOGO_LINE, p=prefix, phones=tel_items(), wa=WA_NUMBER)

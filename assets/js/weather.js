@@ -174,13 +174,53 @@
       });
   }
 
+  function loadPlace(place) {
+    if (!place || typeof place.lat !== "number") return load(current);
+    var my = ++token;
+    root.classList.add("is-loading");
+    root.classList.remove("is-failed");
+    var url = "https://api.open-meteo.com/v1/forecast" +
+      "?latitude=" + place.lat + "&longitude=" + place.lon +
+      "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
+      "&daily=precipitation_probability_max&forecast_days=1&timezone=Africa%2FCairo";
+    fetch(url, { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (my !== token) return;
+        render(data, { name: place.name });
+      })
+      .catch(function () { if (my === token) fail(); });
+  }
+
+  function placeOption(place) {
+    if (!el.select) return;
+    for (var i = 0; i < CITIES.length; i++) {
+      if (CITIES[i].name === place.name) { el.select.value = String(i); return; }
+    }
+    var opt = document.createElement("option");
+    opt.value = "-1";
+    opt.textContent = place.name + " — موقعك";
+    el.select.insertBefore(opt, el.select.firstChild);
+    el.select.value = "-1";
+  }
+
   if (el.select) {
     el.select.addEventListener("change", function () {
-      var idx = Number(el.select.value) || 0;
-      try { window.localStorage.setItem("agromoon_city", String(idx)); } catch (e) {}
+      var idx = Number(el.select.value);
+      if (!(idx >= 0 && idx < CITIES.length)) return;
+      if (window.AgroMoonPlace) window.AgroMoonPlace.setManual(idx);
+      else { try { window.localStorage.setItem("agromoon_city", String(idx)); } catch (e) {} }
       load(idx);
     });
   }
 
-  load(current);
+  // المكان: اختياري المحفوظ ← كاش الجلسة ← IP ← GPS ← القاهرة
+  if (window.AgroMoonPlace) {
+    window.AgroMoonPlace.resolve(function (place) {
+      placeOption(place);
+      loadPlace(place);
+    });
+  } else {
+    load(current);
+  }
 })();
