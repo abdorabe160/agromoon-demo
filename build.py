@@ -155,7 +155,7 @@ def head(title, desc, prefix, page_key):
   <meta name="apple-mobile-web-app-title" content="{brand}">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-06">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-21">
 </head>
 <body>
 <header class="site-header">
@@ -243,6 +243,7 @@ def footer(prefix):
     <button class="btn btn-ghost btn-sm" type="button" id="install-later">مش دلوقتي</button>
   </div>
 </div>
+<script src="{p}assets/js/speak.js?v=20261212-21" defer></script>
 <script src="{p}assets/js/site.js?v=20261212-06" defer></script>
 <script src="{p}assets/js/governorates.js?v=20261212-06" defer></script>
 <script src="{p}assets/js/place.js?v=20261212-06" defer></script>
