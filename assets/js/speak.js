@@ -4,15 +4,17 @@
 
   var synth = window.speechSynthesis;
   var clips = window.AgroMoonAudioClips || Object.create(null);
+  var diagnosisClips = window.AgroMoonDiagnosisClips || Object.create(null);
   var script = document.currentScript;
   var audioBase = new URL("../audio/", script.src);
 
   function clipFor(text) {
+    if (Object.prototype.hasOwnProperty.call(diagnosisClips, text)) return diagnosisClips[text];
     return Object.prototype.hasOwnProperty.call(clips, text) ? clips[text] : null;
   }
 
   // العناصر اللي ممكن تتقرا: عناوين، فقرات، بنود قوايم، خلايا جداول، اقتباسات
-  var TAP_SEL = "h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,blockquote,figcaption,.hero-facts div";
+  var TAP_SEL = "h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,blockquote,figcaption,.hero-facts div,#dx-result .eyebrow,#dx-result .dx-cause b,#dx .dx-ai-head b,.dx-ai-badge,.dx-top-label,.dx-top-pct";
   // عناصر مش بتتكلم: أي حاجة جوّه لينك أو زرار أو فورم أو واجهة الأداة نفسها
   var SKIP_SEL = "a,button,input,select,textarea,label,svg,script,style,form," +
     "[hidden],[aria-hidden='true'],.tts-ui,.site-nav,.footer-links,.qr-actions," +
@@ -20,6 +22,7 @@
 
   function excluded(el) {
     if (el.closest(SKIP_SEL)) return true;
+    if (el.matches(".dx-top li") && el.querySelector(".dx-top-label")) return true;
     var contact = el.closest(".contact-lines li");
     return !!(contact && contact.querySelector("a"));
   }
@@ -306,35 +309,58 @@
     try { synth.speak(utter); } catch (err) { stop(); }
   }
 
+  function clipSequence(el, text) {
+    var exact = clipFor(text);
+    if (exact) return [exact];
+    if (el.dataset.audioParts) {
+      try {
+        var parts = JSON.parse(el.dataset.audioParts).map(clipFor);
+        if (parts.length && parts.every(Boolean)) return parts;
+      } catch (err) { /* ignore incomplete recipes */ }
+    }
+    return [];
+  }
+
+  function onDiagnosis(el) {
+    return !!el.closest("#dx-result,#dx-ai,#dx-status");
+  }
+
   function play(el, range, text, s, epos) {
     stop();
-    var id = clipFor(text);
-    if (!id && !el.closest("#dx-result")) return;
+    var ids = clipSequence(el, text);
+    if (!ids.length) return;
     state.el = el;
     state.s = s;
     state.e = epos;
-    if (!id) { fallback(el, range, text); return; }
 
-    // Set src and play in the original click, without an async manifest lookup.
-    // Nothing is fetched before a tap. Audio works without speech synthesis.
-    var media = new Audio();
+    // Start in the original tap. Reuse the media element for the few dynamic phrases
+    // built from more than one clip, including on mobile Safari.
+    var media = new Audio(), index = 0, generation = 0;
     state.media = media;
     media.preload = "none";
     media.onplaying = function () { if (state.media === media) reading(el, range); };
-    media.onended = function () { if (state.media === media) stop(); };
-    function failed(err) {
+    media.onended = function () {
       if (state.media !== media) return;
+      if (++index < ids.length) playNext();
+      else stop();
+    };
+    function failed(err, attempt) {
+      if (state.media !== media || attempt !== generation) return;
+      if (onDiagnosis(el) || err && err.name === "NotAllowedError") { stop(); return; }
       state.media = null;
       unload(media);
-      if (err && err.name === "NotAllowedError") { stop(); return; }
       fallback(el, range, text);
     }
-    media.onerror = function () { failed(); };
-    media.src = new URL(id + ".mp3", audioBase).href;
-    try {
-      var started = media.play();
-      if (started && typeof started.catch === "function") started.catch(failed);
-    } catch (err) { failed(err); }
+    function playNext() {
+      var attempt = ++generation;
+      media.onerror = function () { failed(null, attempt); };
+      media.src = new URL(ids[index] + ".mp3", audioBase).href;
+      try {
+        var started = media.play();
+        if (started && typeof started.catch === "function") started.catch(function (err) { failed(err, attempt); });
+      } catch (err) { failed(err, attempt); }
+    }
+    playNext();
   }
 
   /* ---------- الضغط ---------- */
@@ -378,25 +404,39 @@
     if (document.hidden) stop();
   });
   window.addEventListener("pagehide", stop);
+  document.addEventListener("agromoon:diagnosis-result-changing", function () {
+    if (state.el && onDiagnosis(state.el)) stop();
+  });
 
   // علامة صغيرة إن النص بيتضغط — من غير أي إزاحة في الشكل
-  function markTappable() {
-    var els = document.querySelectorAll(TAP_SEL), i, el;
+  function markTappable(scope) {
+    var els = (scope || document).querySelectorAll(TAP_SEL), i, el;
     for (i = 0; i < els.length; i++) {
       el = els[i];
-      if (excluded(el)) continue;
-      if (el.tagName === "TH") continue;
+      if (excluded(el) || el.tagName === "TH") continue;
       var map = buildMap(el);
-      if (splitSentences(map.text).some(function (r) { return !!clipFor(norm(map.text.slice(r.s, r.e))); })) {
-        el.classList.add("tts-tappable");
-      }
+      el.classList.toggle("tts-tappable", splitSentences(map.text).some(function (r) {
+        return clipSequence(el, norm(map.text.slice(r.s, r.e))).length > 0;
+      }));
     }
   }
 
+  function watchDiagnosis() {
+    if (!window.MutationObserver) return;
+    ["dx", "dx-result"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      new MutationObserver(function () { markTappable(el); }).observe(el, {
+        subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"]
+      });
+    });
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { buildUI(); markTappable(); });
+    document.addEventListener("DOMContentLoaded", function () { buildUI(); markTappable(); watchDiagnosis(); });
   } else {
     buildUI();
     markTappable();
+    watchDiagnosis();
   }
 })();

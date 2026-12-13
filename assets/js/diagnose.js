@@ -53,6 +53,15 @@
     return n;
   }
 
+  // Keep the authored text unchanged. Only truly variable phrases get a clip recipe.
+  function audioParts(node, parts) {
+    if (node && parts && parts.every(Boolean)) {
+      node.dataset.audioParts = JSON.stringify(parts);
+      node.classList.add("tts-tappable");
+    }
+    return node;
+  }
+
   function setStatus(msg, isError) {
     if (!status) return;
     status.textContent = msg || "";
@@ -80,8 +89,9 @@
     if (aiBarWrap) aiBarWrap.hidden = true;
   }
 
-  function aiBadgeSet(text, tone) {
+  function aiBadgeSet(text, tone, parts) {
     if (!aiBadge) return;
+    delete aiBadge.dataset.audioParts;
     if (!text) {
       aiBadge.hidden = true;
       aiBadge.textContent = "";
@@ -90,6 +100,7 @@
     aiBadge.hidden = false;
     aiBadge.className = "dx-ai-badge" + (tone ? " " + tone : "");
     aiBadge.textContent = text;
+    audioParts(aiBadge, parts);
   }
 
   function aiTopClear() {
@@ -105,7 +116,7 @@
     list.forEach(function (item, i) {
       var li = el("li", i === 0 ? "" : "dim");
       var row = el("div", "dx-top-row");
-      row.appendChild(el("span", null, item.ar || item.label));
+      row.appendChild(el("span", "dx-top-label", item.ar || item.label));
       row.appendChild(el("span", "dx-top-pct", Math.round(item.score * 100) + "%"));
       var bar = el("div", "dx-top-bar");
       var fill = el("i");
@@ -119,6 +130,7 @@
   }
 
   function clearPreview() {
+    document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
     runToken += 1;
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
@@ -164,14 +176,15 @@
   // ---------- رسم النتيجة ----------
   function renderResult(cfg) {
     if (!result) return;
+    document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
     result.innerHTML = "";
     result.hidden = false;
 
     var head = el("div", "dx-result-head");
     head.appendChild(el("span", "eyebrow", cfg.eyebrow || "نتيجة إرشادية"));
-    head.appendChild(el("h2", null, cfg.title));
+    head.appendChild(audioParts(el("h2", null, cfg.title), cfg.titleParts));
     if (cfg.badge) {
-      var b = el("span", "dx-ai-badge" + (cfg.badgeTone ? " " + cfg.badgeTone : ""), cfg.badge);
+      var b = audioParts(el("span", "dx-ai-badge" + (cfg.badgeTone ? " " + cfg.badgeTone : ""), cfg.badge), cfg.badgeParts);
       b.style.marginTop = "8px";
       b.style.display = "inline-block";
       head.appendChild(b);
@@ -207,11 +220,13 @@
       host = details;
 
       yes.addEventListener("click", function () {
+        document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
         details.hidden = false;
         cbox.hidden = true;
         details.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       no.addEventListener("click", function () {
+        document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
         if (cropSel) {
           cropSel.scrollIntoView({ behavior: "smooth", block: "center" });
           try { cropSel.focus({ preventScroll: true }); } catch (e) { cropSel.focus(); }
@@ -296,6 +311,7 @@
   var MANUAL_DISCLAIMER = "النتيجة دي مبنية على الاختيارات اللي عملتها انت (المحصول، العضو، العرض) وليست قراءة للصورة. لو عايز قراءة من الصورة نفسها، اختار صورة فوق.";
 
   function renderManual() {
+    document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
     if (!data || !result) return;
     var cropId = cropSel ? cropSel.value : "";
     var organId = organSel ? organSel.value : "";
@@ -320,6 +336,7 @@
     renderResult({
       eyebrow: "تشخيص يدوي",
       title: sym.label + " — " + crop.label + " / " + organ.label,
+      titleParts: [sym.label, crop.label, organ.label],
       disclaimer: MANUAL_DISCLAIMER,
       agronomist: "لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.",
       causes: sym.causes || [],
@@ -491,6 +508,8 @@
 
     var top = list[0];
     var pct = Math.round(top.score * 100);
+    var pctText = pct + "%";
+    var scoreParts = ["درجة الموديل", pctText];
     var entry = data && data.model && data.model.labels ? data.model.labels[top.label] : null;
 
     if (!entry) {
@@ -500,15 +519,15 @@
     }
 
     if (top.score < UNCERTAIN) {
-      aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pct + "%", "bad");
+      aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pctText, "bad", ["القراءة مش واثقة، درجة الموديل", pctText]);
       aiError("الموديل مش واثق في القراءة دي. أفضل حاجة: اختار المحصول والعضو والعرض اللي شايفه بعينك من الاختيارات تحت، وهتلاقي التشخيص الكامل. أقرب احتمال: " + top.ar + ".");
       return;
     }
 
     var tone = top.score >= CONFIDENT ? "" : "warn";
-    var badge = "درجة الموديل " + pct + "%";
+    var badge = "درجة الموديل " + pctText;
 
-    aiBadgeSet(badge, tone);
+    aiBadgeSet(badge, tone, scoreParts);
     aiProgress(null, "أقرب احتمال: " + top.ar + ". ده احتمال من الصورة محتاج تأكيد منك قبل أي علاج.");
 
     var notes = [];
@@ -518,6 +537,7 @@
       eyebrow: "قراءة من الصورة — احتمال مطابق",
       title: "أقرب احتمال: " + entry.crop + " — " + entry.disease,
       badge: badge,
+      badgeParts: scoreParts,
       badgeTone: tone,
       disclaimer: "الصورة اتقرت على جهازك بموديل PlantDoc (28 صنف من صور حقلية). الرقم اللي فوق هو درجة الموديل نفسه، مش دقة مضمونة، والقراءة احتمال محتاج تأكيد منك. نقص العناصر والحشرات الدقيقة ممكن تتشابه مع أعراض الأمراض، والقراءة مش بديل عن مهندس زراعة. الصورة عمرها ما بتسيب جهازك ولا بتترفع لأي سيرفر.",
       confirm: {

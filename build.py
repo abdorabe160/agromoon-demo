@@ -244,7 +244,7 @@ def footer(prefix):
   </div>
 </div>
 <script src="{p}assets/js/audio-clips.js?v=20261212-23" defer></script>
-<script src="{p}assets/js/speak.js?v=20261212-23" defer></script>
+<script src="{p}assets/js/speak.js?v=20261212-24" defer></script>
 <script src="{p}assets/js/site.js?v=20261212-06" defer></script>
 <script src="{p}assets/js/governorates.js?v=20261212-06" defer></script>
 <script src="{p}assets/js/place.js?v=20261212-06" defer></script>
@@ -860,7 +860,8 @@ def page_diagnose(products):
     </div>
   </section>
 </main>
-<script src="assets/js/diagnose.js?v=20261211-11" defer></script>
+<script src="assets/js/diagnosis-audio-clips.js?v=20261212-24" defer></script>
+<script src="assets/js/diagnose.js?v=20261212-24" defer></script>
 """.format(weather=weather_block(prefix))
     return head(
         "تشخيص النبات",
