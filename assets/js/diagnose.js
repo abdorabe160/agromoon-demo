@@ -17,6 +17,15 @@
   var CONFIDENT = 0.55;
   var UNCERTAIN = 0.30;
 
+  // فحص الصورة: هل دي صورة نبات؟ (الأرقام اللي تحت هي حدود الفحص، ومكتوبة في التعليق اللي فوق الدالة)
+  var GUARD_SAMPLE = 160;
+  var GUARD_HUE_MIN = 55;
+  var GUARD_HUE_MAX = 170;
+  var GUARD_MIN_SAT = 0.18;
+  var GUARD_MIN_VAL = 0.10;
+  var GUARD_MIN_GREEN = 0.10;
+  var GUARD_MIN_TEXTURE = 1.5;
+
   var cropSel = document.getElementById("dx-crop");
   var organSel = document.getElementById("dx-organ");
   var symSel = document.getElementById("dx-symptom");
@@ -34,6 +43,7 @@
   var aiBar = document.getElementById("dx-ai-bar");
   var aiMsg = document.getElementById("dx-ai-msg");
   var aiTop = document.getElementById("dx-ai-top");
+  var guardLine = document.getElementById("dx-guard");
 
   var data = null;
   var previewUrl = null;
@@ -108,6 +118,115 @@
       aiTop.innerHTML = "";
       aiTop.hidden = true;
     }
+  }
+
+  // سطر فحص الصورة: بيوري الأرقام اللي الفحص قاسها، عشان أي حد يعرف الفحص ليه وقف
+  function guardSet(check) {
+    if (!guardLine) return;
+    if (!check) {
+      guardLine.hidden = true;
+      guardLine.textContent = "";
+      guardLine.className = "dx-guard";
+      return;
+    }
+    var pct = Math.round(check.green * 100);
+    var minPct = Math.round(GUARD_MIN_GREEN * 100);
+    var minTex = GUARD_MIN_TEXTURE.toFixed(1);
+    var tex = (Math.floor(check.texture * 10) / 10).toFixed(1);
+    guardLine.hidden = false;
+    guardLine.className = "dx-guard" + (check.ok ? " ok" : " bad");
+    if (check.ok) {
+      guardLine.textContent = "فحص أولي للصورة: " + pct + "% ورق أو نبات أخضر، وتفاصيل الورق موجودة (نسيج " + tex + ") — الصورة عدّت الفحص.";
+    } else if (check.reason === "flat") {
+      guardLine.textContent = "فحص أولي للصورة: " + pct + "% لون أخضر، بس من غير تفاصيل ورق: النسيج " + tex + " والحد الأدنى " + minTex + " — الفحص وقف.";
+    } else {
+      guardLine.textContent = "فحص أولي للصورة: " + pct + "% بس ورق أو نبات أخضر، والحد الأدنى " + minPct + "% — الفحص وقف.";
+    }
+  }
+
+  // ---------- فحص الصورة: هل دي صورة نبات؟ ----------
+  // فحص بسيط ومفهوم بيشتغل على بكسلات الصورة على جهاز الزائر، مش موديل:
+  // 1) نسبة المساحة اللي لونها أخضر ورقي: درجة اللون بين 55 و170، تشبّع وإضاءة كافيين، والأخضر غالب على الأحمر والأزرق.
+  // 2) النسيج: متوسط فرق الإضاءة بين كل بكسل واللي جنبه جوه المنطقة الخضراء. سطح أو قماش أخضر سادة نسيجه شبه صفر.
+  // الصورة بتعدي لو الورق الأخضر 10% من المساحة على الأقل والنسيج 1.5 أو أكتر. غير كده القراءة بتتوقف.
+  // حدود الفحص: صورة نبات حقيقية بس بعيدة جدًا (ورق أقل من 10% من الصورة) بتترفض،
+  // وصورة فيها خضرة طبيعية كتير في الخلفية (زرع، حشيش) بتعدي حتى لو الموضوع مش ورقة.
+  // الفحص مش بيمنع حد من الاختيارات اليدوية تحت، وهي مسار تصحيح مش قراءة للصورة.
+  function plantCheck(img) {
+    var w0 = img.naturalWidth || img.width || 0;
+    var h0 = img.naturalHeight || img.height || 0;
+    if (!w0 || !h0) return { ok: false, green: 0, texture: 0, reason: "unreadable" };
+    var sc = Math.min(1, GUARD_SAMPLE / Math.max(w0, h0));
+    var w = Math.max(1, Math.round(w0 * sc));
+    var h = Math.max(1, Math.round(h0 * sc));
+    var cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    var cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(img, 0, 0, w, h);
+    var d = cx.getImageData(0, 0, w, h).data;
+    var n = w * h;
+    var gray = new Float32Array(n);
+    var mask = new Uint8Array(n);
+    var green = 0;
+    for (var i = 0; i < n; i += 1) {
+      var q = i * 4;
+      var r = d[q], g = d[q + 1], b = d[q + 2];
+      gray[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+      var mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      var mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      if (!mx || mx === mn) continue;
+      if (g < r || g < b) continue;
+      if ((mx - mn) / mx < GUARD_MIN_SAT || mx / 255 < GUARD_MIN_VAL) continue;
+      var hue;
+      if (mx === r) hue = (60 * ((g - b) / (mx - mn)) + 360) % 360;
+      else if (mx === g) hue = 60 * ((b - r) / (mx - mn)) + 120;
+      else hue = 60 * ((r - g) / (mx - mn)) + 240;
+      if (hue >= GUARD_HUE_MIN && hue <= GUARD_HUE_MAX) {
+        mask[i] = 1;
+        green += 1;
+      }
+    }
+    var sum = 0;
+    var cnt = 0;
+    for (var y = 0; y < h; y += 1) {
+      for (var x = 0; x < w; x += 1) {
+        var p = y * w + x;
+        if (x + 1 < w && (mask[p] || mask[p + 1])) { sum += Math.abs(gray[p] - gray[p + 1]); cnt += 1; }
+        if (y + 1 < h && (mask[p] || mask[p + w])) { sum += Math.abs(gray[p] - gray[p + w]); cnt += 1; }
+      }
+    }
+    var coverage = green / n;
+    var texture = cnt ? sum / cnt : 0;
+    var ok = coverage >= GUARD_MIN_GREEN && texture >= GUARD_MIN_TEXTURE;
+    return {
+      ok: ok,
+      green: coverage,
+      texture: texture,
+      reason: ok ? "ok" : (coverage >= GUARD_MIN_GREEN ? "flat" : "no-plant")
+    };
+  }
+
+  // الصورة اللي مش نبات: مفيش قراءة، مفيش نتيجة، والرسالة بتقول السبب بالرقم
+  function rejectImage(check) {
+    var pct = Math.round(check.green * 100);
+    var minPct = Math.round(GUARD_MIN_GREEN * 100);
+    var minTex = GUARD_MIN_TEXTURE.toFixed(1);
+    var tex = (Math.floor(check.texture * 10) / 10).toFixed(1);
+    aiProgress(null, "");
+    aiBadgeSet("الصورة مش صورة نبات", "bad");
+    if (check.reason === "unreadable") {
+      aiError("مش قادر أقرا الصورة دي. جرّب صورة تانية بصيغة JPG أو PNG.");
+      setStatus("الصورة مش مقروءة، فمفيش تشخيص اتعمل. جرّب صورة تانية.", true);
+      return;
+    }
+    if (check.reason === "flat") {
+      aiError("الصورة أغلبها لون أخضر (" + pct + "%)، بس مفيش فيها تفاصيل ورق: نسيج الصورة شبه سادة (" + tex + " من " + minTex + ")، فالأغلب إنها سطح أو قماش أخضر مش نبات. مفيش قراءة اتعملت، ومفيش نتيجة اتغيرت. صوّر الورقة نفسها قريبة بحيث تبان تفاصيلها.");
+      setStatus("مفيش تشخيص: الصورة مش صورة نبات. اختار صورة تانية، أو استخدم الاختيارات تحت.", true);
+      return;
+    }
+    aiError("الصورة فيها " + pct + "% بس ورق أو نبات أخضر، والحد الأدنى " + minPct + "%. يعني الصورة دي مش صورة نبات، فمفيش قراءة اتعملت ومفيش نتيجة ظهرت. صوّر الورقة أو الجزء المصاب قريب وبإضاءة طبيعية، وخلي الورقة هي أغلب الصورة.");
+    setStatus("مفيش تشخيص: الصورة اللي اخترتها مش صورة نبات. اختار صورة تانية، أو استخدم الاختيارات تحت.", true);
   }
 
   function aiTopRender(list) {
@@ -423,29 +542,24 @@
     return new ortRef.Tensor("float32", out, [1, 3, CROP, CROP]);
   }
 
-  function prepTensor() {
+  function loadImage() {
     return new Promise(function (resolve, reject) {
-      // الصورة المعروضة في المعاينة تكون متحمّلة بالفعل، فبنستخدمها بدل ما نفكّ ترميز نسخة تانية
-      if (preview && preview.complete && (preview.naturalWidth || 0) > 0) {
-        try { resolve(drawToTensor(preview)); } catch (e) { reject(e); }
-        return;
-      }
       var img = new Image();
-      img.onload = function () {
-        try { resolve(drawToTensor(img)); } catch (e) { reject(e); }
+      img.onload = function () { resolve(img); };
+      img.onerror = function () {
+        var err = new Error("image decode failed");
+        err.code = "image";
+        reject(err);
       };
-      img.onerror = function () { reject(new Error("image decode failed")); };
       img.src = previewUrl;
     });
   }
 
-  function classify() {
+  function classify(img) {
     return loadModel().then(function (sess) {
-      return prepTensor().then(function (tensor) {
-        var feeds = {};
-        feeds[inputName] = tensor;
-        return sess.run(feeds);
-      });
+      var feeds = {};
+      feeds[inputName] = drawToTensor(img);
+      return sess.run(feeds);
     }).then(function (out) {
       var logits = Array.prototype.slice.call(out[outputName].data);
       var mx = -Infinity;
@@ -467,22 +581,39 @@
     aiShow(true);
     aiBadgeSet("");
     aiTopClear();
-    aiProgress(1, "بنقرا الصورة على جهازك…");
+    guardSet(null);
+    aiProgress(1, "بنفحص الصورة الأول: هل فيها نبات؟");
     if (result) result.hidden = true;
     setStatus("", false);
 
-    loadModel()
-      .then(function (sess) {
+    loadImage()
+      .then(function (img) {
         if (token !== runToken) return null;
-        aiProgress(100, "الموديل جاهز، جاري تحليل الصورة…");
-        return classify();
-      })
-      .then(function (out) {
-        if (!out || token !== runToken) return;
-        handlePrediction(out);
+        var check = plantCheck(img);
+        guardSet(check);
+        if (!check.ok) {
+          rejectImage(check);
+          return null;
+        }
+        return loadModel()
+          .then(function () {
+            if (token !== runToken) return null;
+            aiProgress(100, "الموديل جاهز، جاري تحليل الصورة…");
+            return classify(img);
+          })
+          .then(function (out) {
+            if (!out || token !== runToken) return;
+            handlePrediction(out);
+          });
       })
       .catch(function (err) {
         if (token !== runToken) return;
+        if (err && err.code === "image") {
+          aiBadgeSet("الصورة مش مقروءة", "bad");
+          aiError("مش قادر أفتح الصورة دي. جرّب صورة تانية بصيغة JPG أو PNG.");
+          setStatus("الصورة مش مقروءة، فمفيش تشخيص اتعمل. جرّب صورة تانية.", true);
+          return;
+        }
         aiBadgeSet("القراءة مش متاحة", "bad");
         aiError("مش قادر أحمّل موديل القراءة على الجهاز ده دلوقتي. الصورة لسه على جهازك، وتقدر تختار المحصول والعضو والعرض تحت وتشوف نفس التشخيص.");
         setStatus("قراءة الصورة مش متاحة الآن. الاختيارات اليدوية تحت شغالة زي ما هي.", true);
