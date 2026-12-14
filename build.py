@@ -8,6 +8,7 @@
 
 import json
 import os
+from html import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import re
@@ -47,6 +48,52 @@ def tel_items():
 ONESIGNAL_APP_ID = "f2ac5bd2-27de-4c4c-b220-12280fedfbc5"
 ONESIGNAL_SAFARI_ID = "web.onesignal.auto.59c3dafd-0ede-48fd-b632-a1606d17d410"
 ONESIGNAL_SCOPE = "/agromoon-demo/"
+
+# روابط المعاينة (Open Graph / Twitter) — بتتبني من عنوان الموقع الثابت ده
+SITE_URL = "https://abdorabe160.github.io/agromoon-demo/"
+OG_DEFAULT_IMAGE = "assets/img/pack-npk-19-19-19.jpg"  # صورة منتج حقيقية من الموقع
+OG_IMAGE_SIZES = {
+    "assets/img/logo.png": (1057, 355),
+    "assets/img/logo-mark.png": (512, 512),
+    "assets/img/icon-512.png": (512, 512),
+}
+
+
+def og_size(image):
+    """أبعاد الصورة لو معروفة (كل صور الأكياس 900×1125)."""
+    if image in OG_IMAGE_SIZES:
+        return OG_IMAGE_SIZES[image]
+    if image.startswith("assets/img/pack-"):
+        return (900, 1125)
+    return None
+
+
+def og_block(title, desc, path, image, og_title=None):
+    """وسوم معاينة الرابط: بتظهر في واتساب وفيسبوك وتليجرام وإكس."""
+    og_title = escape(og_title or "{} | {}".format(title, BRAND), quote=True)
+    og_desc = escape(desc, quote=True)
+    image = image or OG_DEFAULT_IMAGE
+    og_url = escape(SITE_URL + path, quote=True)
+    og_image = escape(SITE_URL + image, quote=True)
+    size = og_size(image)
+    dims = ""
+    if size:
+        dims = ('\n  <meta property="og:image:width" content="%d">'
+                '\n  <meta property="og:image:height" content="%d">') % size
+    return """<meta property="og:type" content="website">
+  <meta property="og:site_name" content="{brand}">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:title" content="{t}">
+  <meta property="og:description" content="{d}">
+  <meta property="og:url" content="{u}">
+  <meta property="og:image" content="{i}">{dims}
+  <meta property="og:image:alt" content="{t}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{t}">
+  <meta name="twitter:description" content="{d}">
+  <meta name="twitter:image" content="{i}">""".format(
+        brand=BRAND, t=og_title, d=og_desc, u=og_url, i=og_image, dims=dims
+    )
 
 ONESIGNAL_HEAD = """<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
@@ -129,7 +176,7 @@ def rel(prefix, path):
     return prefix + path
 
 
-def head(title, desc, prefix, page_key):
+def head(title, desc, prefix, page_key, path="", image=None, og_title=None):
     nav = "\n".join(
         '        <a href="{p}{h}"{cls}>{t}</a>'.format(
             p=prefix, h=h, t=t, cls=' class="active"' if h == page_key else ""
@@ -143,6 +190,7 @@ def head(title, desc, prefix, page_key):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title} | {brand}</title>
   <meta name="description" content="{desc}">
+  {og}
   <meta name="theme-color" content="#000000">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,7 +220,8 @@ def head(title, desc, prefix, page_key):
     </nav>
   </div>
 </header>
-""".format(title=title, desc=desc, p=prefix, brand=BRAND, logoline=LOGO_LINE, nav=nav, onesignal=ONESIGNAL_HEAD)
+""".format(title=title, desc=desc, p=prefix, brand=BRAND, logoline=LOGO_LINE, nav=nav, onesignal=ONESIGNAL_HEAD,
+                og=og_block(title, desc, path, image, og_title))
 
 
 def footer(prefix):
@@ -421,7 +470,8 @@ def page_home(products):
   </section>
 </main>
 """.format(weather=weather_block(prefix), featured=featured, why=why, wa=WA_NUMBER)
-    return head("الرئيسية", "أجرو مون: أسمدة ومحسّنات تربة للمحاصيل المصرية بتحليل وجرعات واضحة.", prefix, "index.html") + body + footer(prefix)
+    return head("الرئيسية", "أجرو مون: أسمدة ومحسّنات تربة للمحاصيل المصرية بتحليل وجرعات واضحة.", prefix, "index.html",
+                og_title="أجرو مون — أسمدة ومحسّنات تربة للمحاصيل المصرية") + body + footer(prefix)
 
 
 def page_products(products):
@@ -461,7 +511,7 @@ def page_products(products):
   </section>
 </main>
 """.format(weather=weather_block(prefix), cards=cards, count=len(products), note=PRICE_NOTE)
-    return head("المنتجات", "كتالوج أجرو مون الكامل: أسمدة ومحسّنات تربة بتحليل وجرعات لكل محصول.", prefix, "products.html") + body + footer(prefix)
+    return head("المنتجات", "كتالوج أجرو مون الكامل: أسمدة ومحسّنات تربة بتحليل وجرعات لكل محصول.", prefix, "products.html", path="products.html") + body + footer(prefix)
 
 
 def page_about(products):
@@ -530,7 +580,7 @@ def page_about(products):
   </section>
 </main>
 """.format(weather=weather_block(prefix), values=values, wa=WA_NUMBER)
-    return head("عن الشركة", "أجرو مون: شركة مدخلات زراعية تعمل على وضوح التحليل والجرعة في كل منتج.", prefix, "about.html") + body + footer(prefix)
+    return head("عن الشركة", "أجرو مون: شركة مدخلات زراعية تعمل على وضوح التحليل والجرعة في كل منتج.", prefix, "about.html", path="about.html") + body + footer(prefix)
 
 
 def page_contact(products):
@@ -608,7 +658,7 @@ def page_contact(products):
         govs=gov_opts, weather=weather_block(prefix), wa=WA_NUMBER, phones=tel_links(),
         icon_wa=ICON_WA, icon_phone=ICON_PHONE, icon_clock=ICON_CLOCK, icon_pin=ICON_PIN,
     )
-    return head("اتصل بنا", "تواصل مع أجرو مون: واتساب، هاتف، ونموذج استفسار توضيحي.", prefix, "contact.html") + body + footer(prefix)
+    return head("اتصل بنا", "تواصل مع أجرو مون: واتساب، هاتف، ونموذج استفسار توضيحي.", prefix, "contact.html", path="contact.html") + body + footer(prefix)
 
 
 def page_product(p, products, index):
@@ -771,7 +821,14 @@ def page_product(p, products, index):
     )
     title = p["name"]
     desc_meta = p["lead"][:150]
-    return head(title, desc_meta, prefix, "products.html") + body + footer(prefix)
+    return head(
+        title,
+        desc_meta,
+        prefix,
+        "products.html",
+        path="products/{}.html".format(p["slug"]),
+        image="assets/img/pack-{}.jpg".format(p["slug"]),
+    ) + body + footer(prefix)
 
 
 def page_diagnose(products):
@@ -868,6 +925,8 @@ def page_diagnose(products):
         "ارفع صورة النبات المصاب واعرف أقرب احتمال للمرض، وبعد تأكيد المحصول والعضو تشوف خطوات العلاج والوقاية والمنتج المناسب من كتالوج أجرو مون. القراءة بتحصل على جهازك بموديل متدرب على صور حقيقية من الحقل لـ 28 صنف في 13 محصول.",
         prefix,
         "diagnose.html",
+        path="diagnose.html",
+        image="assets/img/logo-mark.png",
     ) + body + footer(prefix)
 
 
