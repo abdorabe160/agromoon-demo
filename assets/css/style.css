@@ -642,6 +642,9 @@ td small{display:block;color:var(--ink-soft);font-weight:400;font-size:.74rem}
 .dx-ai-badge{font-size:.72rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--green-100);color:var(--green-800);white-space:nowrap}
 .dx-ai-badge.warn{background:#fdf1e3;color:#8a5a1f}
 .dx-ai-badge.bad{background:#fdeceb;color:#a5402f}
+.dx-guard{margin:9px 0 0;font-size:.76rem;line-height:1.7;border:1px solid rgba(65,185,61,.28);border-radius:10px;padding:7px 10px;background:rgba(65,185,61,.10);color:var(--ink-soft);overflow-wrap:anywhere}
+.dx-guard.ok{border-color:rgba(65,185,61,.34);background:rgba(65,185,61,.12);color:var(--g-lime)}
+.dx-guard.bad{border-color:rgba(255,70,50,.34);background:rgba(255,70,50,.10);color:#FF9A88}
 .dx-bar{height:8px;border-radius:999px;background:#e2e8e3;overflow:hidden;margin:10px 0 4px}
 .dx-bar span{display:block;height:100%;width:0;background:var(--green-600);transition:width .25s ease}
 .dx-ai-msg{margin:8px 0 0;font-size:.82rem;color:var(--ink-soft);line-height:1.75}
