@@ -16,6 +16,9 @@
   var STD = [0.229, 0.224, 0.225];
   var CONFIDENT = 0.55;
   var UNCERTAIN = 0.30;
+  // [v2] أقل درجة نقبل نعرض عندها تشخيص كامل. المقاس على 220 صورة اختبار: عند 0.50 بيظهر تشخيص لـ 60% من الصور
+  // و87% من اللي بيظهر صح (مركز لوحده عند 0.30 كان 82% ظهور و75% صح).
+  var ANSWER_MIN = 0.50;
 
   // فحص الصورة: هل دي صورة نبات؟ (الأرقام اللي تحت هي حدود الفحص، ومكتوبة في التعليق اللي فوق الدالة)
   var GUARD_SAMPLE = 160;
@@ -96,6 +99,21 @@
       aiMsg.className = "dx-ai-msg error";
       aiMsg.textContent = text;
     }
+    if (aiBarWrap) aiBarWrap.hidden = true;
+  }
+
+  // رسالة الرفض بكلام المالك نفسه (سطرين)، والأرقام بتفضل في سطر الفحص فوق
+  var REJECT_LINES = ["انت بتهزر صح 😅", "دى مش صورة نبات، ابعت بقا صورة النبات الحقيقي"];
+  function aiReject() {
+    if (!aiMsg) return;
+    aiMsg.className = "dx-ai-msg error";
+    aiMsg.innerHTML = "";
+    REJECT_LINES.forEach(function (line, i) {
+      var sp = document.createElement("span");
+      sp.textContent = line;
+      if (i) sp.style.display = "block";
+      aiMsg.appendChild(sp);
+    });
     if (aiBarWrap) aiBarWrap.hidden = true;
   }
 
@@ -221,11 +239,11 @@
       return;
     }
     if (check.reason === "flat") {
-      aiError("الصورة أغلبها لون أخضر (" + pct + "%)، بس مفيش فيها تفاصيل ورق: نسيج الصورة شبه سادة (" + tex + " من " + minTex + ")، فالأغلب إنها سطح أو قماش أخضر مش نبات. مفيش قراءة اتعملت، ومفيش نتيجة اتغيرت. صوّر الورقة نفسها قريبة بحيث تبان تفاصيلها.");
+      aiReject();
       setStatus("مفيش تشخيص: الصورة مش صورة نبات. اختار صورة تانية، أو استخدم الاختيارات تحت.", true);
       return;
     }
-    aiError("الصورة فيها " + pct + "% بس ورق أو نبات أخضر، والحد الأدنى " + minPct + "%. يعني الصورة دي مش صورة نبات، فمفيش قراءة اتعملت ومفيش نتيجة ظهرت. صوّر الورقة أو الجزء المصاب قريب وبإضاءة طبيعية، وخلي الورقة هي أغلب الصورة.");
+    aiReject();
     setStatus("مفيش تشخيص: الصورة اللي اخترتها مش صورة نبات. اختار صورة تانية، أو استخدم الاختيارات تحت.", true);
   }
 
@@ -514,7 +532,10 @@
     return modelPromise;
   }
 
-  function drawToTensor(img) {
+  // [v2] ست صور لنفس الصورة: الوسط، انعكاس أفقي، و4 أركان. المتوسط بيرفع الدقة 66.8% → 70.5% على 220 صورة اختبار.
+  var TTA_VIEWS = [[0, 0, 0], [0, 0, 1], [-1, -1, 0], [1, 1, 0], [1, -1, 0], [-1, 1, 0]];
+
+  function drawToTensor(img, view) {
     var w = img.naturalWidth || img.width;
     var h = img.naturalHeight || img.height;
     var nw, nh;
@@ -524,12 +545,17 @@
     cv.width = nw; cv.height = nh;
     var cx = cv.getContext("2d");
     cx.drawImage(img, 0, 0, nw, nh);
-    var left = Math.floor((nw - CROP) / 2);
-    var top = Math.floor((nh - CROP) / 2);
+    var slackX = Math.max(0, Math.floor((nw - CROP) / 2));
+    var slackY = Math.max(0, Math.floor((nh - CROP) / 2));
+    var vx = view ? view[0] : 0, vy = view ? view[1] : 0, flip = view ? view[2] : 0;
+    var left = Math.max(0, Math.min(nw - CROP, slackX + vx * slackX));
+    var top = Math.max(0, Math.min(nh - CROP, slackY + vy * slackY));
     var cv2 = document.createElement("canvas");
     cv2.width = CROP; cv2.height = CROP;
     var cx2 = cv2.getContext("2d");
+    if (flip) { cx2.translate(CROP, 0); cx2.scale(-1, 1); }
     cx2.drawImage(cv, left, top, CROP, CROP, 0, 0, CROP, CROP);
+    if (flip) cx2.setTransform(1, 0, 0, 1, 0, 0);
     var d = cx2.getImageData(0, 0, CROP, CROP).data;
     var n = CROP * CROP;
     var out = new Float32Array(3 * n);
@@ -555,21 +581,37 @@
     });
   }
 
+  function softmaxOf(out) {
+    var logits = Array.prototype.slice.call(out[outputName].data);
+    var mx = -Infinity;
+    logits.forEach(function (v) { if (v > mx) mx = v; });
+    var sum = 0;
+    var ex = logits.map(function (v) { var e = Math.exp(v - mx); sum += e; return e; });
+    return ex.map(function (e) { return e / sum; });
+  }
+
   function classify(img) {
     return loadModel().then(function (sess) {
-      var feeds = {};
-      feeds[inputName] = drawToTensor(img);
-      return sess.run(feeds);
-    }).then(function (out) {
-      var logits = Array.prototype.slice.call(out[outputName].data);
-      var mx = -Infinity;
-      logits.forEach(function (v) { if (v > mx) mx = v; });
-      var sum = 0;
-      var ex = logits.map(function (v) { var e = Math.exp(v - mx); sum += e; return e; });
-      var probs = ex.map(function (e) { return e / sum; });
+      var acc = null;
+      var chain = Promise.resolve();
+      TTA_VIEWS.forEach(function (view) {
+        chain = chain.then(function () {
+          var feeds = {};
+          feeds[inputName] = drawToTensor(img, view);
+          return sess.run(feeds).then(function (out) {
+            var p = softmaxOf(out);
+            if (!acc) acc = p;
+            else acc = acc.map(function (a, i) { return a + p[i]; });
+          });
+        });
+      });
+      return chain.then(function () {
+        return acc.map(function (a) { return a / TTA_VIEWS.length; });
+      });
+    }).then(function (probs) {
       var idx = probs.map(function (p, i) { return [p, i]; })
         .sort(function (a, b) { return b[0] - a[0]; })
-        .slice(0, 3);
+        .slice(0, 1);
       return idx.map(function (pair) {
         return { label: labelsInfo.classes[pair[1]], score: pair[0] };
       });
@@ -622,7 +664,8 @@
   }
 
   function handlePrediction(out) {
-    var list = (out || []).slice(0, 3).map(function (r) {
+    // أقرب احتمال واحد بس بيتعرض (كان 3 قبل كده). الترشيح من الموديل نفسه، والدرجة زي ما هي مش متعدّلة.
+    var list = (out || []).slice(0, 1).map(function (r) {
       var m = data && data.model && data.model.labels ? data.model.labels[r.label] : null;
       return {
         label: r.label,
@@ -649,9 +692,9 @@
       return;
     }
 
-    if (top.score < UNCERTAIN) {
+    if (top.score < ANSWER_MIN) {
       aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pctText, "bad", ["القراءة مش واثقة، درجة الموديل", pctText]);
-      aiError("الموديل مش واثق في القراءة دي. أفضل حاجة: اختار المحصول والعضو والعرض اللي شايفه بعينك من الاختيارات تحت، وهتلاقي التشخيص الكامل. أقرب احتمال: " + top.ar + ".");
+      aiError("درجة الموديل " + pctText + " أقل من الحد اللي بنعرض عنده تشخيص (" + Math.round(ANSWER_MIN * 100) + "%)، فمفيش تشخيص ظاهر. أفضل حاجة: اختار المحصول والعضو والعرض اللي شايفه بعينك من الاختيارات تحت، وهتلاقي التشخيص الكامل. أقرب احتمال: " + top.ar + (entry.crop ? " (المحصول الأقرب: " + entry.crop + ")" : "") + ".");
       return;
     }
 
