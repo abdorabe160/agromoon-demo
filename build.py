@@ -183,6 +183,9 @@ def head(title, desc, prefix, page_key, path="", image=None, og_title=None):
         )
         for h, t in NAV
     )
+    extra_css = ''
+    if page_key == "diagnose.html":
+        extra_css = '<link rel="stylesheet" href="{p}assets/css/diagnosis.css?v=20261215-02">'.format(p=prefix)
     return """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -204,6 +207,7 @@ def head(title, desc, prefix, page_key, path="", image=None, og_title=None):
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-23">
+  {extra_css}
 </head>
 <body>
 <header class="site-header">
@@ -221,7 +225,7 @@ def head(title, desc, prefix, page_key, path="", image=None, og_title=None):
   </div>
 </header>
 """.format(title=title, desc=desc, p=prefix, brand=BRAND, logoline=LOGO_LINE, nav=nav, onesignal=ONESIGNAL_HEAD,
-                og=og_block(title, desc, path, image, og_title))
+                og=og_block(title, desc, path, image, og_title), extra_css=extra_css)
 
 
 def footer(prefix):
@@ -407,6 +411,7 @@ def page_home(products):
       <p>عشرة منتجات أساسية لمزارعي الخضر والمحاصيل الحقلية والفاكهة، كل واحد بتركيب كامل وجدول جرعات وتوصية استخدام مبنية على الملصق والإرشاد الزراعي.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="products.html">شوف الكتالوج</a>
+        <a class="btn btn-ghost" href="diagnose.html">ابدأ تشخيص نباتك</a>
         <a class="hero-link" href="https://wa.me/{wa}" target="_blank" rel="noopener">أو اسأل على واتساب ←</a>
       </div>
       <div class="hero-facts">
@@ -838,13 +843,7 @@ def page_diagnose(products):
   <section class="page-head">
     <div class="wrap">
       <h1>تشخيص النبات</h1>
-      <p>ارفع صورة النبات المصاب، وهيظهر على طول أقرب احتمال للمرض — على جهازك. بعد ما تأكد إن المحصول والعضو مطابقين، بتشوف خطوات العلاج والوقاية والمنتج المناسب من الكتالوج. الصورة مش بتترفع لأي سيرفر.</p>
-    </div>
-  </section>
-
-  <section class="section" style="padding-bottom:8px">
-    <div class="wrap">
-      {weather}
+      <p>صوّر ورقة النبات وشوف أقرب تصنيف يدعمه الموديل على جهازك. الإرشادات بتظهر بعد ما تأكد إن المحصول والصورة مطابقين. ولو النتيجة مش مدعومة، استخدم الإرشاد اليدوي حسب الأعراض.</p>
     </div>
   </section>
 
@@ -860,7 +859,7 @@ def page_diagnose(products):
               <label class="btn btn-primary btn-sm dx-file-btn" for="dx-photo" id="dx-photo-btn" role="button" tabindex="0">اختار صورة أو صوّر النبات</label>
               <span class="dx-file-meta" id="dx-file-meta">مفيش صورة مختارة</span>
             </div>
-            <p class="form-note">صوّر الورقة أو الجزء المصاب دلوقتي بالكاميرا، أو اختار صورة موجودة أصلًا على الموبايل أو الكمبيوتر. أول ما تختار الصورة، موديل بيشتغل جوه المتصفح ويقراها على جهازك — أول مرة بيحمّل حوالي 16 ميجا، وبعدها بيفتح من الكاش على طول. الصورة مش بتترفع لأي سيرفر.</p>
+            <p class="form-note">صوّر ورقة واضحة في ضوء طبيعي، وخليها قريبة في أغلب الصورة. الفحص الأولي لوني وتقريبي؛ الورقة الصفراء أو البنية ممكن تحتاج تجاوز الفحص بزر المتابعة. الموديل بيشتغل على جهازك، والصورة لا تُرفع لأي سيرفر.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
             <img id="dx-preview" alt="معاينة صورة النبات المختارة">
@@ -875,54 +874,71 @@ def page_diagnose(products):
               <b>قراءة الصورة</b>
               <span class="dx-ai-badge" id="dx-ai-badge" hidden></span>
             </div>
+            <p class="dx-guard" id="dx-guard" hidden></p>
+            <button class="btn btn-ghost btn-sm dx-guard-continue" id="dx-guard-continue" type="button" hidden>الصورة لورقة نبات؛ كمّل مع التنبيه</button>
             <div class="dx-bar" id="dx-ai-bar-wrap" hidden><span id="dx-ai-bar"></span></div>
             <p class="dx-ai-msg" id="dx-ai-msg" aria-live="polite"></p>
             <ol class="dx-top" id="dx-ai-top" hidden></ol>
           </div>
 
-          <div class="dx-step" style="margin-top:18px"><span>2</span><b>تصحيح يدوي (لو القراءة غلط أو الموديل مش اتحمّل)</b></div>
-          <p class="form-note" style="margin:0 0 10px">الاختيارات دي مسار تصحيح، مش خطوة إجبارية. استخدمها لو قراءة الصورة مش مظبوطة، أو لو جهازك مش قادر يحمّل الموديل.</p>
-          <div class="form-grid dx-form">
-            <div class="field">
-              <label for="dx-crop">المحصول</label>
-              <select id="dx-crop"></select>
-            </div>
-            <div class="field">
-              <label for="dx-organ">العضو المصاب</label>
-              <select id="dx-organ"></select>
-            </div>
-            <div class="field">
-              <label for="dx-symptom">العرض الأساسي</label>
-              <select id="dx-symptom"></select>
-            </div>
-          </div>
           <p class="dx-status" id="dx-status" aria-live="polite"></p>
+          <details class="dx-manual" id="dx-manual">
+            <summary><span class="dx-manual-number">2</span><span>إرشاد يدوي حسب الأعراض</span></summary>
+            <div class="dx-manual-body">
+              <p class="form-note">ده مسار مستقل عن قراءة الصورة، وبيعرض احتمالات عامة حسب العرض مع ملاحظات للمحصول والعضو.</p>
+              <div class="form-grid dx-form">
+                <div class="field">
+                  <label for="dx-crop">المحصول</label>
+                  <select id="dx-crop"></select>
+                </div>
+                <div class="field">
+                  <label for="dx-organ">العضو المصاب</label>
+                  <select id="dx-organ"></select>
+                </div>
+                <div class="field">
+                  <label for="dx-symptom">العرض الأساسي</label>
+                  <select id="dx-symptom"></select>
+                </div>
+              </div>
+              <div class="form-grid dx-context-grid">
+                <div class="field"><label for="dx-pattern">شكل انتشار المشكلة</label><select id="dx-pattern"><option value="">اختياري — مش متأكد</option><option value="few">نبات أو نباتات قليلة</option><option value="patch">بقعة في جزء من الحقل</option><option value="uniform">معظم نباتات المحصول بنفس الشكل</option><option value="different-crops">محاصيل مختلفة في نفس المكان</option></select></div>
+                <div class="field"><label for="dx-recent-change">هل حصل تغيير قبل ظهور العرض؟</label><select id="dx-recent-change"><option value="">اختياري — مش متأكد</option><option value="spray">رش مبيد أو خلط مواد</option><option value="fertilizer">إضافة سماد</option><option value="irrigation">تغيير في الري أو المياه</option><option value="weather">حر أو برد أو رياح شديدة</option><option value="none">مفيش تغيير واضح</option></select></div>
+                <div class="field"><label for="dx-progression">المشكلة بتتطور إزاي؟</label><select id="dx-progression"><option value="">اختياري — مش متأكد</option><option value="spreading">بتزيد أو بتنتشر لنباتات جديدة</option><option value="stable">مستقرة من غير انتشار واضح</option><option value="sudden">ظهرت فجأة</option></select></div>
+              </div>
+              <p class="form-note">المعلومات دي تساعد على كشف احتمال إجهاد الري أو الجو أو ضرر الرش. سجّلها قبل أي علاج؛ الأعراض وحدها مش كفاية لاختيار مبيد.</p>
+            </div>
+          </details>
+          <details class="dx-reference" id="dx-reference"><summary>فهرس أمراض وآفات المحاصيل في المرجع الزراعي</summary><div class="dx-reference-body"><p class="form-note">فهرس أسماء فقط من إصدار 2025، لا يشخّص المرض ولا يثبت أن الآفة موجودة في نباتك. بعض الأسماء نُقلت من ملف نصي وقد تحتاج مراجعة صفحة الكتاب. التوصية الكيميائية لازم تطابق المحصول والآفة وتُراجع من لجنة المبيدات.</p><div class="form-grid dx-reference-controls"><div class="field"><label for="dx-book-crop">المحصول في الفهرس</label><select id="dx-book-crop"><option value="">كل المحاصيل</option></select></div><div class="field"><label for="dx-book-search">ابحث باسم مرض أو آفة</label><input type="search" id="dx-book-search" placeholder="مثال: صدأ أو من"></div></div><p class="dx-reference-status" id="dx-book-status" aria-live="polite">جارٍ تحميل الفهرس…</p><ul class="dx-reference-results" id="dx-book-results"></ul><a class="dx-reference-source" href="https://misrelzraea.com/wp-content/uploads/2026/07/Recomm25_compressed.pdf" target="_blank" rel="noopener">افتح كتاب التوصيات 2025 كاملًا</a><a class="dx-reference-source" href="https://www.apc.gov.eg/" target="_blank" rel="noopener">موقع لجنة مبيدات الآفات الزراعية — راجع أحدث التوصيات</a></div></details>
         </div>
 
         <aside class="dx-side">
           <h3>إزاي تستخدم الصفحة</h3>
           <ol class="dx-list dx-list-num">
-            <li>صوّر الورقة المصابة قريبة وبإضاءة طبيعية، وخلي الورقة هي أغلب الصورة.</li>
-            <li>القراءة بتظهر لوحدها: أقرب 3 احتمالات، وأول احتمال بالعربي مع درجة الموديل.</li>
-            <li>أكّد المحصول والعضو بزرار التأكيد، وبعدها بس تظهر خطوات العلاج والوقاية والمنتج.</li>
-            <li>لو درجة الموديل قليلة أو الشكل مختلف عن اللي شايفه، اختار المحصول والعضو والعرض بنفسك من تحت.</li>
+            <li>صوّر ورقة واضحة في ضوء النهار وخليها قريبة في أغلب الصورة.</li>
+            <li>الصورة بتتعالج على جهازك؛ أول تحميل للموديل حوالي 16 ميجا.</li>
+            <li>راجع المحصول والورقة وأكّد قبل ما تظهر الإرشادات.</li>
+            <li>لو التصنيف غير مدعوم أو الدرجة قليلة، افتح الإرشاد اليدوي.</li>
           </ol>
-          <p class="note-line">الموديل متدرب على صور حقيقية من الحقل لـ 28 صنف في 13 محصول، والقراءة مش بديل عن مهندس زراعة. لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.</p>
+          <p class="note-line">الموديل يتعرف على 28 تصنيفًا. مرجع الإرشاد يربط 14 فئة بالمحصول، منها 7 حالات مرضية فقط لها صفحة توصية محددة؛ الحالات الأخرى لا يظهر لها علاج من الصورة. درجة النموذج ليست نسبة دقة مضمونة.</p>
         </aside>
       </div>
 
       <div class="dx-result" id="dx-result" hidden></div>
+
+      <div class="dx-weather-section">
+        {weather}
+      </div>
 
       <p class="note-line dx-attrib">الموديل المستخدم في القراءة: PlantDoc EfficientNet-B0 — من إعداد MHkhan50 — رخصة CC BY 4.0، والقراءة بتحصل على جهاز الزائر.</p>
     </div>
   </section>
 </main>
 <script src="assets/js/diagnosis-audio-clips.js?v=20261212-24" defer></script>
-<script src="assets/js/diagnose.js?v=20261215-06" defer></script>
+<script src="assets/js/diagnose.js?v=20261215-08" defer></script>
 """.format(weather=weather_block(prefix))
     return head(
         "تشخيص النبات",
-        "ارفع صورة النبات المصاب واعرف أقرب احتمال للمرض، وبعد تأكيد المحصول والعضو تشوف خطوات العلاج والوقاية والمنتج المناسب من كتالوج أجرو مون. القراءة بتحصل على جهازك بموديل متدرب على صور حقيقية من الحقل لـ 28 صنف في 13 محصول.",
+        "صوّر ورقة النبات وشوف أقرب تصنيف يدعمه الموديل على جهازك، ثم أكّد المحصول والصورة قبل عرض الإرشادات الزراعية.",
         prefix,
         "diagnose.html",
         path="diagnose.html",

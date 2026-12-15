@@ -1,0 +1,94 @@
+/* واجهة أداة التشخيص: تحميل الصورة أولًا والإرشاد اليدوي كمسار بديل. */
+.dx-manual{
+  margin-top:18px;
+  border:1px solid var(--line-2);
+  border-radius:var(--radius-sm);
+  background:var(--surface-2);
+  overflow:hidden;
+}
+.dx-manual summary{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:54px;
+  padding:10px 14px;
+  color:#fff;
+  font-family:var(--font-display);
+  font-size:.9rem;
+  font-weight:500;
+  cursor:pointer;
+  list-style:none;
+}
+.dx-manual summary::-webkit-details-marker{display:none}
+.dx-manual summary::after{
+  content:"+";
+  margin-inline-start:auto;
+  color:var(--lime-3);
+  font:500 1.25rem/1 var(--font-display);
+}
+.dx-manual[open] summary::after{content:"−"}
+.dx-manual-number{
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  border-radius:8px;
+  background:var(--surface-3);
+  border:1px solid var(--line-2);
+  color:var(--lime-3);
+  display:grid;
+  place-items:center;
+  font-size:.74rem;
+}
+.dx-manual-body{
+  border-top:1px solid var(--line);
+  padding:14px;
+}
+.dx-manual-body .form-note{margin:0 0 12px}
+.dx-weather-section{margin-top:20px}
+.dx-file-btn{justify-content:center}
+.dx-guard-continue{margin-top:4px}
+.dx-guard-continue[hidden]{display:none}
+.dx-guard.warn{border-color:rgba(255,190,70,.4);background:rgba(255,190,70,.1);color:#FFD88A}
+.dx-context-grid{margin-top:14px}
+.dx-reference{
+  margin-top:14px;
+  border:1px solid var(--line-2);
+  border-radius:var(--radius-sm);
+  background:var(--surface-2);
+  overflow:hidden;
+}
+.dx-reference summary{
+  padding:13px 14px;
+  color:#fff;
+  font-family:var(--font-display);
+  font-size:.88rem;
+  font-weight:500;
+  cursor:pointer;
+}
+.dx-reference-body{padding:12px 14px;border-top:1px solid var(--line)}
+.dx-reference-body .form-note{margin:0 0 12px}
+.dx-reference-controls{margin-bottom:10px}
+.dx-reference-status{margin:8px 0;color:var(--ink-2);font-size:.8rem}
+.dx-reference-results{display:grid;gap:7px;max-height:360px;overflow:auto;padding:0;list-style:none}
+.dx-reference-results li{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.dx-reference-results b{display:block;color:#fff;font-size:.84rem}
+.dx-reference-results span{display:block;margin-top:3px;color:var(--ink-2);font-size:.75rem}
+.dx-reference-source{display:inline-block;margin-top:8px;color:var(--lime-3);font-size:.8rem;text-decoration:underline;text-underline-offset:3px}
+.dx-treatment{padding:16px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--surface-2)}
+.dx-treatment h3{margin:0 0 10px;color:#fff;font-family:var(--font-display);font-size:1rem}
+.dx-treatment ol{margin:0;padding-inline-start:22px;color:var(--ink-2)}
+.dx-treatment li+li{margin-top:7px}
+.dx-treatment-note{margin:12px 0 0;color:#ffe2a3;font-size:.82rem}
+.dx-treatment-link{display:inline-block;margin-top:10px;color:var(--lime-3);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.dx-confirm-clue{margin:0 0 10px;padding:11px 13px;border-radius:8px;background:var(--surface-2);color:var(--ink-2);font-size:.84rem}
+.dx-confirm-clue strong{color:#fff}
+
+@media (max-width:620px){
+  .dx-file-btn{width:100%}
+  .dx-manual summary{min-height:50px;padding:9px 12px}
+  .dx-manual-body{padding:12px}
+  .dx-reference-body{padding:11px}
+  .dx-reference-controls{grid-template-columns:1fr}
+  .dx-reference-results{max-height:280px}
+  .dx-weather-section{margin-top:16px}
+}

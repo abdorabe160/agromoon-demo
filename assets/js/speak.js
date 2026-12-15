@@ -353,7 +353,16 @@
   function play(el, range, text, s, epos) {
     stop();
     var ids = clipSequence(el, text);
-    if (!ids.length) return;
+    if (!ids.length) {
+      // النصوص الديناميكية في التشخيص قد لا يكون لها تسجيل سابق؛ استخدم الصوت العربي المحلي إن توفر.
+      if (onDiagnosis(el) && arabicVoice()) {
+        state.el = el;
+        state.s = s;
+        state.e = epos;
+        fallback(el, range, text);
+      }
+      return;
+    }
     state.el = el;
     state.s = s;
     state.e = epos;
@@ -441,7 +450,7 @@
       if (excluded(el) || el.tagName === "TH") continue;
       var map = buildMap(el);
       el.classList.toggle("tts-tappable", splitSentences(map.text).some(function (r) {
-        return clipSequence(el, norm(map.text.slice(r.s, r.e))).length > 0;
+        return clipSequence(el, norm(map.text.slice(r.s, r.e))).length > 0 || (onDiagnosis(el) && !!arabicVoice());
       }));
     }
   }
@@ -464,4 +473,5 @@
     markTappable();
     watchDiagnosis();
   }
+  if (synth && typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", markTappable);
 })();

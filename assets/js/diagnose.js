@@ -17,11 +17,13 @@
   var CROP = 256;
   var MEAN = [0.485, 0.456, 0.406];
   var STD = [0.229, 0.224, 0.225];
-  var CONFIDENT = 0.55;
-  var UNCERTAIN = 0.30;
-  // [v2] أقل درجة نقبل نعرض عندها تشخيص كامل. المقاس على 220 صورة اختبار: عند 0.50 بيظهر تشخيص لـ 60% من الصور
-  // و87% من اللي بيظهر صح (مركز لوحده عند 0.30 كان 82% ظهور و75% صح).
-  var ANSWER_MIN = 0.50;
+  // أعلى حد موجود في بطاقة الموديل يقارب 0.597؛ نقرّبه لأعلى. الدرجة ليست ضمان دقة.
+  var CONFIDENT = 0.60;
+  var ANSWER_MIN = 0.60;
+  var MIN_IMAGE_EDGE = 160;
+  var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+  var MAX_IMAGE_PIXELS = 25000000;
+  var MAX_IMAGE_EDGE = 12000;
 
   // فحص الصورة: هل دي صورة نبات؟ (الأرقام اللي تحت هي حدود الفحص، ومكتوبة في التعليق اللي فوق الدالة)
   var GUARD_SAMPLE = 160;
@@ -35,6 +37,7 @@
   var cropSel = document.getElementById("dx-crop");
   var organSel = document.getElementById("dx-organ");
   var symSel = document.getElementById("dx-symptom");
+  var manualDetails = document.getElementById("dx-manual");
   var fileInput = document.getElementById("dx-photo");
   var preview = document.getElementById("dx-preview");
   var previewWrap = document.getElementById("dx-preview-wrap");
@@ -50,6 +53,14 @@
   var aiMsg = document.getElementById("dx-ai-msg");
   var aiTop = document.getElementById("dx-ai-top");
   var guardLine = document.getElementById("dx-guard");
+  var guardContinueBtn = document.getElementById("dx-guard-continue");
+  var patternSel = document.getElementById("dx-pattern");
+  var recentChangeSel = document.getElementById("dx-recent-change");
+  var progressionSel = document.getElementById("dx-progression");
+  var bookCropSel = document.getElementById("dx-book-crop");
+  var bookSearch = document.getElementById("dx-book-search");
+  var bookStatus = document.getElementById("dx-book-status");
+  var bookResults = document.getElementById("dx-book-results");
 
   var data = null;
   var previewUrl = null;
@@ -58,6 +69,9 @@
   var labelsInfo = null;
   var gateInfo = null;
   var gatePromise = null;
+  var treatmentInfo = null;
+  var bookIndex = [];
+  var bookPromise = null;
   var ortRef = null;
   var inputName = null;
   var outputName = null;
@@ -86,6 +100,10 @@
     status.className = "dx-status" + (msg ? " show" : "") + (isError ? " error" : "");
   }
 
+  function openManual() {
+    if (manualDetails) manualDetails.open = true;
+  }
+
   function aiShow(show) {
     if (aiBox) aiBox.hidden = !show;
   }
@@ -108,9 +126,9 @@
   }
 
   // رسالة الرفض بكلام المالك نفسه (سطرين)، والأرقام بتفضل في سطر الفحص فوق
-  var REJECT_LINES = ["انت بتهزر صح 😅", "دى مش صورة نبات، ابعت بقا صورة النبات الحقيقي"];
-  // رسالة المرجع: صورة نبات عدّت الفحص، بس المحصول أو المرض مش في كتاب التوصيات
-  var REJECT_BOOK_LINES = ["المحصول ده مش في المرجع، فمش هقدر أشخصه.", "جرّب محصول تاني أو اختار من الاختيارات اللي تحت."];
+  var REJECT_LINES = ["الصورة مش واضحة لقراءة ورقة نبات.", "جرّب صورة أقرب في ضوء طبيعي، أو افتح الإرشاد اليدوي."];
+  // النتيجة خارج نطاق مرجع الإرشادات؛ ما نعرضش علاجًا غير مدعوم.
+  var REJECT_BOOK_LINES = ["التصنيف ده مش موجود في مرجع الإرشادات، فمش هعرض علاجًا له.", "جرّب صورة أوضح، أو افتح الإرشاد اليدوي حسب الأعراض."];
   function aiRejectLines(lines) {
     if (!aiMsg) return;
     aiMsg.className = "dx-ai-msg error";
@@ -148,7 +166,7 @@
   }
 
   // سطر فحص الصورة: بيوري الأرقام اللي الفحص قاسها، عشان أي حد يعرف الفحص ليه وقف
-  function guardSet(check) {
+  function guardSet(check, overridden) {
     if (!guardLine) return;
     if (!check) {
       guardLine.hidden = true;
@@ -161,8 +179,10 @@
     var minTex = GUARD_MIN_TEXTURE.toFixed(1);
     var tex = (Math.floor(check.texture * 10) / 10).toFixed(1);
     guardLine.hidden = false;
-    guardLine.className = "dx-guard" + (check.ok ? " ok" : " bad");
-    if (check.ok) {
+    guardLine.className = "dx-guard" + (check.ok ? " ok" : (overridden ? " warn" : " bad"));
+    if (overridden) {
+      guardLine.textContent = "فحص الصورة لم يحسم وجود ورقة نبات. اخترت المتابعة؛ لذلك اعتبر أي نتيجة تخمينًا أوليًا ولا تعتمد عليها للعلاج.";
+    } else if (check.ok) {
       guardLine.textContent = "فحص أولي للصورة: " + pct + "% ورق أو نبات أخضر، وتفاصيل الورق موجودة (نسيج " + tex + ") — الصورة عدّت الفحص.";
     } else if (check.reason === "flat") {
       guardLine.textContent = "فحص أولي للصورة: " + pct + "% لون أخضر، بس من غير تفاصيل ورق: النسيج " + tex + " والحد الأدنى " + minTex + " — الفحص وقف.";
@@ -171,14 +191,12 @@
     }
   }
 
-  // ---------- فحص الصورة: هل دي صورة نبات؟ ----------
+  // ---------- فحص أولي تقريبي للصورة ----------
   // فحص بسيط ومفهوم بيشتغل على بكسلات الصورة على جهاز الزائر، مش موديل:
   // 1) نسبة المساحة اللي لونها أخضر ورقي: درجة اللون بين 55 و170، تشبّع وإضاءة كافيين، والأخضر غالب على الأحمر والأزرق.
   // 2) النسيج: متوسط فرق الإضاءة بين كل بكسل واللي جنبه جوه المنطقة الخضراء. سطح أو قماش أخضر سادة نسيجه شبه صفر.
-  // الصورة بتعدي لو الورق الأخضر 10% من المساحة على الأقل والنسيج 1.5 أو أكتر. غير كده القراءة بتتوقف.
-  // حدود الفحص: صورة نبات حقيقية بس بعيدة جدًا (ورق أقل من 10% من الصورة) بتترفض،
-  // وصورة فيها خضرة طبيعية كتير في الخلفية (زرع، حشيش) بتعدي حتى لو الموضوع مش ورقة.
-  // الفحص مش بيمنع حد من الاختيارات اليدوية تحت، وهي مسار تصحيح مش قراءة للصورة.
+  // الصورة تعدي الفحص عند وجود لون أخضر ونسيج، لكن هذه إشارة جودة تقريبية فقط:
+  // الورقة الصفراء/البنية قد تحتاج تجاوزًا يدويًا، والخلفية الخضراء قد تمر بالخطأ.
   function plantCheck(img) {
     var w0 = img.naturalWidth || img.width || 0;
     var h0 = img.naturalHeight || img.height || 0;
@@ -241,7 +259,8 @@
     var minTex = GUARD_MIN_TEXTURE.toFixed(1);
     var tex = (Math.floor(check.texture * 10) / 10).toFixed(1);
     aiProgress(null, "");
-    aiBadgeSet("الصورة مش صورة نبات", "bad");
+    if (guardContinueBtn) guardContinueBtn.hidden = check.reason === "unreadable";
+    aiBadgeSet("فحص الصورة غير حاسم", "warn");
     if (check.reason === "unreadable") {
       aiError("مش قادر أقرا الصورة دي. جرّب صورة تانية بصيغة JPG أو PNG.");
       setStatus("الصورة مش مقروءة، فمفيش تشخيص اتعمل. جرّب صورة تانية.", true);
@@ -249,11 +268,13 @@
     }
     if (check.reason === "flat") {
       aiReject();
-      setStatus("مفيش تشخيص: الصورة مش صورة نبات. اختار صورة تانية، أو استخدم الاختيارات تحت.", true);
+      setStatus("الفحص ما لقاش تفاصيل ورقة واضحة. لو دي ورقة نبات فعلًا، تقدر تكمل مع التنبيه أو تختار صورة أوضح.", true);
+      openManual();
       return;
     }
     aiReject();
-    setStatus("مفيش تشخيص: الصورة اللي اخترتها مش صورة نبات. اختار صورة تانية، أو استخدم الاختيارات تحت.", true);
+    setStatus("الفحص التقريبي ما أكدش وجود ورقة نبات. لو الصورة لنبات مصاب، تقدر تكمل مع التنبيه أو تختار صورة أوضح.", true);
+    openManual();
   }
 
   function aiTopRender(list) {
@@ -284,6 +305,7 @@
     }
     if (preview) preview.removeAttribute("src");
     if (previewWrap) previewWrap.hidden = true;
+    if (guardContinueBtn) guardContinueBtn.hidden = true;
     if (fileMeta) fileMeta.textContent = "مفيش صورة مختارة";
     if (fileInput) fileInput.value = "";
     aiShow(false);
@@ -291,7 +313,7 @@
     aiTopClear();
   }
 
-  function fillSelect(sel, items, placeholder) {
+  function fillSelect(sel, items, placeholder, unknownLabel) {
     if (!sel) return;
     sel.innerHTML = "";
     var ph = el("option", null, placeholder);
@@ -303,6 +325,74 @@
       o.value = it.id;
       sel.appendChild(o);
     });
+    if (unknownLabel) {
+      var unknown = el("option", null, unknownLabel);
+      unknown.value = "__unknown__";
+      sel.appendChild(unknown);
+    }
+  }
+
+  function normalizeSearch(value) {
+    return String(value || "").toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/[ىي]/g, "ي")
+      .replace(/ة/g, "ه")
+      .trim();
+  }
+
+  function renderBookIndex() {
+    if (!bookResults || !bookStatus) return;
+    bookResults.innerHTML = "";
+    if (!bookIndex.length) return;
+    var crop = bookCropSel ? bookCropSel.value : "";
+    var query = normalizeSearch(bookSearch ? bookSearch.value : "");
+    var filtered = bookIndex.filter(function (entry) {
+      if (crop && entry.crop !== crop) return false;
+      if (!query) return true;
+      return normalizeSearch([entry.crop, entry.name, entry.type].join(" ")).indexOf(query) !== -1;
+    });
+    var shown = filtered.slice(0, 50);
+    shown.forEach(function (entry) {
+      var li = el("li");
+      li.appendChild(el("b", null, entry.name));
+      li.appendChild(el("span", null, entry.crop + " · " + entry.type + " · صفحة " + entry.page + " في الإصدار المطبوع"));
+      bookResults.appendChild(li);
+    });
+    if (!filtered.length) bookStatus.textContent = "مفيش اسم مطابق. جرّب كلمة أقصر أو راجع تهجئة اسم المحصول.";
+    else bookStatus.textContent = "عرض " + shown.length + " من " + filtered.length + " اسمًا في الفهرس. الأسماء للبحث فقط وليست تشخيصًا.";
+  }
+
+  function loadBookIndex() {
+    if (bookPromise) return bookPromise;
+    bookPromise = fetch("data/book-reference.json?v=20261215-01", { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("book " + r.status); return r.json(); })
+      .then(function (book) {
+        var crops = {};
+        bookIndex = [];
+        (book.sections || []).forEach(function (section) {
+          if (section.kind !== "pest") return;
+          (section.entries || []).forEach(function (entry) {
+            if (!entry.name_ar) return;
+            crops[section.crop_ar] = true;
+            bookIndex.push({ crop: section.crop_ar, name: entry.name_ar, type: entry.type_ar || "غير مصنف", page: entry.page || section.page || "—" });
+          });
+        });
+        if (bookCropSel) {
+          Object.keys(crops).sort(function (a, b) { return a.localeCompare(b, "ar"); }).forEach(function (name) {
+            var option = el("option", null, name);
+            option.value = name;
+            bookCropSel.appendChild(option);
+          });
+        }
+        renderBookIndex();
+      })
+      .catch(function () {
+        bookPromise = null;
+        if (bookStatus) bookStatus.textContent = "فهرس المرجع مش متاح حاليًا. جرّب تحديث الصفحة.";
+      });
+    return bookPromise;
   }
 
   function find(list, id) {
@@ -349,10 +439,16 @@
 
     if (cfg.confirm) {
       var cbox = el("div", "dx-confirm");
+      if (cfg.confirm.clue) {
+        var clue = el("p", "dx-confirm-clue");
+        clue.appendChild(el("strong", null, "علامة لازم تتأكد منها: "));
+        clue.appendChild(document.createTextNode(cfg.confirm.clue));
+        cbox.appendChild(clue);
+      }
       cbox.appendChild(el("p", "dx-confirm-line", cfg.confirm.line));
       var yes = el("button", "dx-btn dx-btn-primary", cfg.confirm.label);
       yes.type = "button";
-      var no = el("button", "dx-btn", "لأ، هختار المحصول والعضو بنفسي");
+      var no = el("button", "dx-btn", "لأ، هختار يدويًا");
       no.type = "button";
       var row = el("div", "dx-confirm-actions");
       row.appendChild(yes);
@@ -373,11 +469,12 @@
       });
       no.addEventListener("click", function () {
         document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
+        openManual();
         if (cropSel) {
           cropSel.scrollIntoView({ behavior: "smooth", block: "center" });
           try { cropSel.focus({ preventScroll: true }); } catch (e) { cropSel.focus(); }
         }
-        setStatus("اختار المحصول والعضو والعرض بنفسك، وهتلاقي التشخيص الكامل تحت.", false);
+        setStatus("اختار المحصول والعضو والعرض عشان تظهر الإرشادات اليدوية.", false);
       });
     }
 
@@ -400,43 +497,73 @@
     causeBox.appendChild(causeList);
     host.appendChild(causeBox);
 
-    var stepBox = el("section", "dx-block");
-    stepBox.appendChild(el("h3", null, cfg.stepsTitle || "خطوات العلاج بالترتيب"));
-    var ol = el("ol", "dx-steps");
-    (cfg.steps || []).forEach(function (s) {
-      ol.appendChild(el("li", null, s));
-    });
-    stepBox.appendChild(ol);
-    host.appendChild(stepBox);
-
-    var prevBox = el("section", "dx-block");
-    prevBox.appendChild(el("h3", null, cfg.prevTitle || "الوقاية"));
-    var ul = el("ul", "dx-list");
-    (cfg.prevention || []).forEach(function (s) {
-      ul.appendChild(el("li", null, s));
-    });
-    prevBox.appendChild(ul);
-    host.appendChild(prevBox);
-
-    var prodBox = el("section", "dx-block");
-    prodBox.appendChild(el("h3", null, "من كتالوج أجرو مون"));
-    var prods = cfg.products || [];
-    if (prods.length) {
-      var grid = el("div", "dx-products");
-      prods.forEach(function (p) {
-        var a = el("a", "dx-product");
-        a.href = "products/" + p.slug + ".html";
-        a.appendChild(el("b", null, p.name));
-        a.appendChild(el("span", null, p.why));
-        a.appendChild(el("em", null, "صفحة المنتج ←"));
-        grid.appendChild(a);
+    if ((cfg.steps || []).length) {
+      var stepBox = el("section", "dx-block");
+      stepBox.appendChild(el("h3", null, cfg.stepsTitle || "خطوات العلاج بالترتيب"));
+      var ol = el("ol", "dx-steps");
+      cfg.steps.forEach(function (s) {
+        ol.appendChild(el("li", null, s));
       });
-      prodBox.appendChild(grid);
+      stepBox.appendChild(ol);
+      host.appendChild(stepBox);
     }
-    if (cfg.noneNote) {
-      prodBox.appendChild(el("p", "dx-none", cfg.noneNote));
+
+    if (cfg.treatment) {
+      var treatmentBox = el("section", "dx-block dx-treatment");
+      treatmentBox.appendChild(el("h3", null, cfg.treatment.title || "العلاج المقترح بعد التأكد"));
+      var treatmentList = el("ol");
+      (cfg.treatment.steps || []).forEach(function (s) {
+        treatmentList.appendChild(el("li", null, s));
+      });
+      treatmentBox.appendChild(treatmentList);
+      if (cfg.treatment.note) treatmentBox.appendChild(el("p", "dx-treatment-note", cfg.treatment.note));
+      if (cfg.treatment.href) {
+        var treatmentLink = el("a", "dx-treatment-link", cfg.treatment.linkLabel || "افتح توصيات المبيدات الرسمية");
+        treatmentLink.href = cfg.treatment.href;
+        treatmentLink.target = "_blank";
+        treatmentLink.rel = "noopener";
+        treatmentBox.appendChild(treatmentLink);
+      }
+      if (cfg.treatment.officialHref) {
+        var officialLink = el("a", "dx-treatment-link", "راجع موقع لجنة مبيدات الآفات الزراعية");
+        officialLink.href = cfg.treatment.officialHref;
+        officialLink.target = "_blank";
+        officialLink.rel = "noopener";
+        treatmentBox.appendChild(officialLink);
+      }
+      host.appendChild(treatmentBox);
     }
-    host.appendChild(prodBox);
+
+    if ((cfg.prevention || []).length) {
+      var prevBox = el("section", "dx-block");
+      prevBox.appendChild(el("h3", null, cfg.prevTitle || "الوقاية"));
+      var ul = el("ul", "dx-list");
+      cfg.prevention.forEach(function (s) {
+        ul.appendChild(el("li", null, s));
+      });
+      prevBox.appendChild(ul);
+      host.appendChild(prevBox);
+    }
+
+    var prods = cfg.products || [];
+    if (!cfg.healthy || prods.length || cfg.noneNote) {
+      var prodBox = el("section", "dx-block");
+      if (!cfg.healthy) prodBox.appendChild(el("h3", null, "من كتالوج أجرو مون"));
+      if (prods.length) {
+        var grid = el("div", "dx-products");
+        prods.forEach(function (p) {
+          var a = el("a", "dx-product");
+          a.href = "products/" + p.slug + ".html";
+          a.appendChild(el("b", null, p.name));
+          a.appendChild(el("span", null, p.why));
+          a.appendChild(el("em", null, "صفحة المنتج ←"));
+          grid.appendChild(a);
+        });
+        prodBox.appendChild(grid);
+      }
+      if (cfg.noneNote) prodBox.appendChild(el("p", "dx-none", cfg.noneNote));
+      host.appendChild(prodBox);
+    }
 
     var notes = (cfg.notes || []).filter(Boolean);
     if (notes.length) {
@@ -448,13 +575,57 @@
       host.appendChild(nBox);
     }
 
-    host.appendChild(el("p", "dx-foot", "البيانات إرشادية للنموذج: الجرعة النهائية على ملصق العبوة وتوصية الإرشاد الزراعي في منطقتك."));
+    host.appendChild(el("p", "dx-foot", "النتيجة احتمال إرشادي. لا تستخدم مبيدًا أو تسميدًا علاجيًا إلا بعد مطابقة المحصول والآفة واتباع التوصية الرسمية وملصق العبوة."));
 
     if (details) result.appendChild(details);
     result.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  var MANUAL_DISCLAIMER = "النتيجة دي مبنية على الاختيارات اللي عملتها انت (المحصول، العضو، العرض) وليست قراءة للصورة. لو عايز قراءة من الصورة نفسها، اختار صورة فوق.";
+  var MANUAL_DISCLAIMER = "دي احتمالات عامة من اختياراتك وليست تشخيصًا أو وصفة علاج. العرض الواحد ممكن ينتج عن مرض أو حشرة أو إجهاد ري/جو/رش.";
+
+  function manualContextNotes() {
+    var notes = [];
+    var pattern = patternSel ? patternSel.value : "";
+    var recent = recentChangeSel ? recentChangeSel.value : "";
+    var progression = progressionSel ? progressionSel.value : "";
+    if (pattern === "uniform" || pattern === "different-crops") {
+      notes.push("انتشار الأعراض بشكل متقارب على معظم النباتات أو على محاصيل مختلفة قد يشير أيضًا لعامل مشترك مثل الري أو الطقس أو معاملة حديثة؛ لا يثبت مرضًا واحدًا.");
+    }
+    if (recent === "spray" || recent === "fertilizer") {
+      notes.push("بما إن العرض ظهر بعد رش أو تسميد: لا تكرر المعاملة ولا تخلط مواد. سجّل اسم المنتج والجرعة والتوقيت وراجع مهندسًا زراعيًا لاحتمال ضرر المعاملة.");
+    } else if (recent === "irrigation" || recent === "weather") {
+      notes.push("سجّل تغيير الري أو الطقس وتوقيته؛ إجهاد الماء والحرارة قد يشبه أعراض المرض.");
+    }
+    if (progression === "spreading") {
+      notes.push("بما إن المشكلة بتنتشر، صوّر منطقة الإصابة والنباتات السليمة القريبة واطلب مراجعة زراعية قبل العلاج.");
+    } else if (progression === "sudden") {
+      notes.push("الظهور المفاجئ يستدعي مراجعة تغيّر الري أو الطقس أو الرش القريب من وقت ظهور الأعراض؛ لا تفترض إنه مرض معدٍ.");
+    }
+    return notes;
+  }
+
+  function manualSafeSteps(symId) {
+    var common = [
+      "صوّر النبات كاملًا والورقة من الوجهين، وصوّر ورقة سليمة للمقارنة.",
+      "سجّل تاريخ بداية العرض، وعدد النباتات المتأثرة، وأي تغيير في الري أو الرش أو التسميد.",
+      "ما ترشش وما تضيفش سمادًا علاجيًا اعتمادًا على العرض وحده؛ خُد تأكيدًا لو الحالة بتنتشر."
+    ];
+    var check = {
+      "interveinal": "قارن الورق الحديث بالقديم، واطلب تحليل تربة أو مياه قبل إضافة عنصر غذائي.",
+      "general-yellow": "افحص رطوبة التربة والصرف والجذور قبل تغيير الري أو زيادة السماد.",
+      "brown-spots": "صوّر حواف البقع والسطح السفلي وسجّل هل ظهرت بقع جديدة بعد المطر أو الري.",
+      "gray-round-spots": "صوّر مركز البقعة وحافتها والسطح السفلي؛ شكل البقعة وحده لا يحدد المسبب.",
+      "wilt": "افحص رطوبة التربة ونقاطات الري والجذور؛ لا توقف الري أو تغرق النبات قبل معرفة حالة التربة.",
+      "root-rot": "افحص جذور نبات واحد مع التربة المحيطة وصوّرها؛ لا تستخدم مبيدًا جذريًا قبل تحديد السبب.",
+      "stem-rot": "صوّر قاعدة الساق والتربة حولها، وسجّل إذا كان البلل أو الضرر في نباتات متجاورة.",
+      "powdery": "تأكد أن الطبقة البيضاء على الورقة وليست بقايا رش، وصوّر الوجهين.",
+      "insects": "افحص أسفل الورقة بعدسة أو صورة مقربة لتحديد الكائن قبل التفكير في مكافحة.",
+      "holes": "افحص النبات وحوله في أوقات مختلفة وصوّر أثر القضم أو الكائن؛ الثقوب وحدها لا تحدد الآفة.",
+      "marginal-burn": "سجّل آخر رش وتسميد وافحص ملوحة المياه أو التربة بتحليل قبل الغسيل أو إضافة أملاح."
+    }[symId];
+    if (check) common.unshift(check);
+    return common;
+  }
 
   function renderManual() {
     document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
@@ -463,9 +634,27 @@
     var organId = organSel ? organSel.value : "";
     var symId = symSel ? symSel.value : "";
 
+    var contextNotes = manualContextNotes();
+    if (cropId === "__unknown__" || organId === "__unknown__" || symId === "__unknown__") {
+      setStatus("الاختيارات غير كافية لتحديد احتمال خاص بمحصولك؛ دي خطوات جمع معلومات آمنة.", false);
+      renderResult({
+        eyebrow: "معلومات غير كافية",
+        title: "مش هخمن اسم مرض أو علاج",
+        disclaimer: MANUAL_DISCLAIMER,
+        causeTitle: "إيه اللي نحتاج نعرفه؟",
+        causes: [{ title: "المحصول أو العضو أو العرض مش محدد", detail: "أمراض مختلفة ممكن تعمل أعراضًا متشابهة، وبعض المشكلات سببها الري أو الطقس أو المعاملات الزراعية." }],
+        stepsTitle: "خطوات آمنة قبل التشخيص",
+        steps: manualSafeSteps(""),
+        prevention: [],
+        products: [],
+        notes: contextNotes
+      });
+      return;
+    }
+
     if (!cropId || !organId || !symId) {
       result.hidden = true;
-      setStatus("اختار المحصول والعضو والعرض عشان يظهر التشخيص اليدوي.", false);
+      setStatus("اختار المحصول والعضو والعرض عشان يظهر الفرز اليدوي.", false);
       return;
     }
 
@@ -479,18 +668,23 @@
     if (data.crop_notes && data.crop_notes[cropId]) notes.push(data.crop_notes[cropId]);
     if (data.organ_notes && data.organ_notes[organId]) notes.push(data.organ_notes[organId]);
 
+    var possibleCauses = (sym.causes || []).map(function (cause) {
+      return { title: "احتمال: " + cause.title, detail: cause.detail };
+    });
     renderResult({
-      eyebrow: "تشخيص يدوي",
+      eyebrow: "فرز أولي حسب الأعراض",
       title: sym.label + " — " + crop.label + " / " + organ.label,
       titleParts: [sym.label, crop.label, organ.label],
       disclaimer: MANUAL_DISCLAIMER,
-      agronomist: "لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.",
-      causes: sym.causes || [],
-      steps: sym.steps || [],
-      prevention: sym.prevention || [],
-      products: sym.products || [],
-      noneNote: sym.none_note || "",
-      notes: notes
+      agronomist: "لو الإصابة بتزيد بسرعة أو وصلت للساق/الجذور/الثمار، اعرض الصور وسجل المعاملات على مهندس زراعي.",
+      causeTitle: "احتمالات أولية تحتاج تحقق",
+      stepsTitle: "خطوات آمنة قبل العلاج",
+      causes: possibleCauses,
+      steps: manualSafeSteps(sym.id),
+      prevention: [],
+      products: [],
+      noneNote: "",
+      notes: notes.concat(contextNotes)
     });
   }
 
@@ -526,6 +720,17 @@
     (crop.entries || []).forEach(function (x) { if (x.ar === hit.entry_ar) e = x; });
     if (!e) return { ok: false, reason: "entry_not_in_book" };
     return { ok: true, crop: crop.ar, entry: e.ar, page: e.page };
+  }
+
+  function loadTreatmentGuide() {
+    if (treatmentInfo) return Promise.resolve(treatmentInfo);
+    return fetch("data/treatment-guide.json?v=20261215-01", { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("treatment guide " + r.status); return r.json(); })
+      .then(function (json) { treatmentInfo = json; return treatmentInfo; })
+      .catch(function (err) {
+        if (window.console && console.warn) console.warn("treatment guide load error", err);
+        return null;
+      });
   }
 
   // ---------- قراءة الصورة ----------
@@ -575,7 +780,7 @@
     return modelPromise;
   }
 
-  // [v2] ست صور لنفس الصورة: الوسط، انعكاس أفقي، و4 أركان. المتوسط بيرفع الدقة 66.8% → 70.5% على 220 صورة اختبار.
+  // ست نوافذ مكانية لنفس الصورة؛ لا تعتبر زيادة النوافذ اختبارًا مستقلًا لدقة النموذج.
   var TTA_VIEWS = [[0, 0, 0], [0, 0, 1], [-1, -1, 0], [1, 1, 0], [1, -1, 0], [-1, 1, 0]];
 
   function drawToTensor(img, view) {
@@ -614,7 +819,29 @@
   function loadImage() {
     return new Promise(function (resolve, reject) {
       var img = new Image();
-      img.onload = function () { resolve(img); };
+      img.onload = function () {
+        var w = img.naturalWidth || 0;
+        var h = img.naturalHeight || 0;
+        if (!w || !h) {
+          var unreadable = new Error("image decode failed");
+          unreadable.code = "image";
+          reject(unreadable);
+          return;
+        }
+        if (Math.max(w, h) > MAX_IMAGE_EDGE || w * h > MAX_IMAGE_PIXELS) {
+          var large = new Error("image dimensions too large");
+          large.code = "dimensions";
+          reject(large);
+          return;
+        }
+        if (Math.min(w, h) < MIN_IMAGE_EDGE || Math.max(w, h) / Math.min(w, h) > 10) {
+          var lowDetail = new Error("image too small or narrow");
+          lowDetail.code = "resolution";
+          reject(lowDetail);
+          return;
+        }
+        resolve(img);
+      };
       img.onerror = function () {
         var err = new Error("image decode failed");
         err.code = "image";
@@ -661,9 +888,10 @@
     });
   }
 
-  function analyse(file) {
+  function analyse(file, overrideGuard) {
     var token = runToken;
     aiShow(true);
+    if (guardContinueBtn) guardContinueBtn.hidden = true;
     aiBadgeSet("");
     aiTopClear();
     guardSet(null);
@@ -675,12 +903,12 @@
       .then(function (img) {
         if (token !== runToken) return null;
         var check = plantCheck(img);
-        guardSet(check);
-        if (!check.ok) {
+        guardSet(check, !!overrideGuard);
+        if (!check.ok && !overrideGuard) {
           rejectImage(check);
           return null;
         }
-        return Promise.all([loadModel(), loadGate()])
+        return Promise.all([loadModel(), loadGate(), loadTreatmentGuide()])
           .then(function () {
             if (token !== runToken) return null;
             aiProgress(100, "الموديل جاهز، جاري تحليل الصورة…");
@@ -695,13 +923,26 @@
         if (token !== runToken) return;
         if (err && err.code === "image") {
           aiBadgeSet("الصورة مش مقروءة", "bad");
-          aiError("مش قادر أفتح الصورة دي. جرّب صورة تانية بصيغة JPG أو PNG.");
+          aiError("مش قادر أفتح الصورة دي. جرّب صورة واضحة بصيغة JPG أو PNG أو WebP.");
           setStatus("الصورة مش مقروءة، فمفيش تشخيص اتعمل. جرّب صورة تانية.", true);
           return;
         }
+        if (err && err.code === "dimensions") {
+          aiBadgeSet("الصورة كبيرة جدًا", "warn");
+          aiError("أبعاد الصورة أكبر من قدرة الفحص الآمن على الجهاز. قصّ الورقة المطلوبة أو صغّر الصورة ثم جرّب تاني.");
+          setStatus("الصورة لم تُحلل؛ قصّ الجزء الواضح من الورقة أو اختار صورة أصغر.", true);
+          return;
+        }
+        if (err && err.code === "resolution") {
+          aiBadgeSet("تفاصيل الصورة قليلة", "warn");
+          aiError("الصورة صغيرة أو طويلة جدًا لتمييز العلامة. اختار الصورة الأصلية أو قصّ الورقة المصابة بحيث تملأ معظم الصورة.");
+          setStatus("الصورة لم تُحلل؛ جرّب صورة أقرب وأعلى دقة.", true);
+          return;
+        }
         aiBadgeSet("القراءة مش متاحة", "bad");
-        aiError("مش قادر أحمّل موديل القراءة على الجهاز ده دلوقتي. الصورة لسه على جهازك، وتقدر تختار المحصول والعضو والعرض تحت وتشوف نفس التشخيص.");
+        aiError("مش قادر أحمّل موديل القراءة دلوقتي. الصورة لسه على جهازك؛ افتح الإرشاد اليدوي لنتيجة عامة حسب الأعراض، وهي مش نفس قراءة الصورة.");
         setStatus("قراءة الصورة مش متاحة الآن. الاختيارات اليدوية تحت شغالة زي ما هي.", true);
+        openManual();
         if (window.console && console.warn) console.warn("model error", err);
       });
   }
@@ -731,13 +972,15 @@
 
     if (!entry) {
       aiBadgeSet("قراءة غير معروفة", "bad");
-      aiError("الصورة قريبة من صنف مش موجود في خريطة التشخيص. استخدم الاختيارات تحت.");
+      aiError("مش قادر أربط قراءة الصورة بإرشاد مناسب. افتح الإرشاد اليدوي حسب الأعراض.");
+      openManual();
       return;
     }
 
     if (top.score < ANSWER_MIN) {
       aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pctText, "bad", ["القراءة مش واثقة، درجة الموديل", pctText]);
-      aiError("درجة الموديل " + pctText + " أقل من الحد اللي بنعرض عنده تشخيص (" + Math.round(ANSWER_MIN * 100) + "%)، فمفيش تشخيص ظاهر. أفضل حاجة: اختار المحصول والعضو والعرض اللي شايفه بعينك من الاختيارات تحت، وهتلاقي التشخيص الكامل. أقرب احتمال: " + top.ar + (entry.crop ? " (المحصول الأقرب: " + entry.crop + ")" : "") + ".");
+      aiError("درجة النموذج " + pctText + " أقل من حد العرض (" + Math.round(ANSWER_MIN * 100) + "%). مش هعرض تشخيصًا أو علاجًا؛ الدرجة نفسها مش ضمان دقة. أقرب فئة فقط: " + top.ar + (entry.crop ? " (المحصول الأقرب: " + entry.crop + ")" : "") + ". راجع الصورة أو استخدم الفرز اليدوي.");
+      openManual();
       return;
     }
 
@@ -745,44 +988,76 @@
     var gate = gateCheck(top.label);
     if (!gate.ok) {
       aiProgress(null, "");
-      aiBadgeSet("");
       aiTopClear();
+      if (gate.reason === "gate_unavailable") {
+        aiBadgeSet("المرجع غير متاح مؤقتًا", "warn");
+        aiError("قراءة الصورة ظهرت، لكن مرجع الإرشادات لم يتحمّل؛ لذلك لن أظهر علاجًا الآن. جرّب اختيار الصورة مرة أخرى، أو افتح الإرشاد اليدوي.");
+        setStatus("مرجع الإرشادات غير متاح مؤقتًا.", true);
+        openManual();
+        return;
+      }
+      aiBadgeSet("تصنيف خارج المرجع", "bad");
       aiRejectBook();
+      openManual();
       if (window.console && console.warn) console.warn("gate refused", top.label, gate.reason, pctText);
       return;
     }
 
     var tone = top.score >= CONFIDENT ? "" : "warn";
     var badge = "درجة الموديل " + pctText;
+    var healthy = Boolean(entry.healthy);
 
     aiBadgeSet(badge, tone, scoreParts);
-    aiProgress(null, "أقرب احتمال: " + top.ar + ". ده احتمال من الصورة محتاج تأكيد منك قبل أي علاج.");
+    aiProgress(null, healthy
+      ? "النموذج يرجّح ورقة سليمة من " + entry.crop + ". ده لا يستبعد مشكلة في أجزاء أخرى من النبات."
+      : "أقرب فئة: " + top.ar + ". راجع العلامة الظاهرة والمحصول قبل اقتراح الخطوات.");
 
     var notes = [];
     if (data.crop_notes && data.crop_notes[entry.crop_id]) notes.push(data.crop_notes[entry.crop_id]);
 
+    var treatmentRecord = !healthy && treatmentInfo && treatmentInfo.classes ? treatmentInfo.classes[top.label] : null;
+    var officialRef = treatmentInfo && treatmentInfo.reference ? treatmentInfo.reference : null;
+    var treatment = null;
+    if (!healthy) {
+      var treatmentSteps = treatmentRecord ? treatmentRecord.first_steps : [];
+      var bookHref = officialRef && officialRef.book_url ? officialRef.book_url : "";
+      if (bookHref && treatmentRecord && treatmentRecord.pdf_page) bookHref += "#page=" + treatmentRecord.pdf_page;
+      treatment = {
+        title: "خطوات أولية آمنة — بعد مطابقة العلامة",
+        steps: treatmentSteps,
+        note: officialRef ? officialRef.note : "المبيد لا يتحدد من الصورة أو درجة النموذج. راجع أحدث تسجيل وتوصية رسمية، واتبع ملصق العبوة وفترة ما قبل الحصاد.",
+        href: bookHref,
+        linkLabel: treatmentRecord ? "افتح جدول التوصية لهذا المحصول — إصدار 2025، صفحة " + treatmentRecord.book_page : "افتح مرجع التوصيات الزراعية",
+        officialHref: officialRef && officialRef.official_site ? officialRef.official_site : "https://www.apc.gov.eg/"
+      };
+      if (!treatmentSteps.length) treatment.steps = ["لا توجد خطوات مخصصة محملة لهذه الفئة؛ لن أقترح مبيدًا. راجع مهندسًا زراعيًا وصفحة اللجنة الرسمية قبل المعاملة."];
+    }
+
     renderResult({
-      eyebrow: "قراءة من الصورة — احتمال مطابق",
-      title: "أقرب احتمال: " + entry.crop + " — " + entry.disease,
+      eyebrow: healthy ? "قراءة من الصورة — ورقة تبدو سليمة" : "قراءة من الصورة — احتمال مطابق",
+      title: healthy ? "الموديل شايف ورقة سليمة — " + entry.crop : "أقرب احتمال: " + entry.crop + " — " + entry.disease,
       badge: badge,
       badgeParts: scoreParts,
       badgeTone: tone,
-      disclaimer: "الصورة اتقرت على جهازك بموديل PlantDoc (28 صنف من صور حقلية). الرقم اللي فوق هو درجة الموديل نفسه، مش دقة مضمونة، والقراءة احتمال محتاج تأكيد منك. نقص العناصر والحشرات الدقيقة ممكن تتشابه مع أعراض الأمراض، والقراءة مش بديل عن مهندس زراعة. الصورة عمرها ما بتسيب جهازك ولا بتترفع لأي سيرفر.",
+      disclaimer: "الصورة اتقرت على جهازك بموديل PlantDoc. الدرجة هي مخرج النموذج وليست نسبة دقة مضمونة؛ راجع اسم المحصول والصورة قبل الإرشادات. الصورة لا تُرفع لأي سيرفر، والنتيجة لا تغني عن مهندس زراعة.",
+      healthy: healthy,
+      agronomist: healthy ? "" : "لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.",
       confirm: {
-        line: "قبل أي علاج: تأكد إن القراءة دي مطابقة لللي في الصورة.",
-        label: "أيوه، دي " + entry.crop + " وورقة",
-        crop: entry.crop,
-        organ: "ورقة"
+        clue: healthy ? "لا تظهر علامة مرض واضحة على هذه الورقة فقط." : ((entry.causes && entry.causes[0] && entry.causes[0].detail) || "قارن شكل الإصابة بمرجع موثوق قبل العلاج."),
+        line: healthy
+          ? "هل المحصول هو " + entry.crop + " والصورة لورقة واضحة منه؟"
+          : "هل المحصول هو " + entry.crop + " والعلامة الموضحة فوق ظاهرة فعلًا؟",
+        label: healthy ? "أيوه، اعرض المتابعة" : "العلامة والمحصول مطابقان، اعرض الخطوات"
       },
-      agronomist: "لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.",
-      causeTitle: entry.cause_title || "السبب المرجح",
-      stepsTitle: entry.steps_title || "خطوات العلاج بالترتيب",
-      prevTitle: entry.prev_title || "الوقاية",
+      causeTitle: healthy ? "ماذا تعني القراءة؟" : "علامات تحتاج مقارنة قبل اعتبارها مرضًا",
+      stepsTitle: healthy ? "متابعة الورقة" : "ماذا تعمل الآن؟",
+      prevTitle: entry.prev_title || (healthy ? "الوقاية والمتابعة" : "ملاحظات الوقاية"),
       causes: entry.causes || [],
-      steps: entry.steps || [],
-      prevention: entry.prevention || [],
-      products: entry.products || [],
-      noneNote: entry.none_note || "",
+      steps: healthy ? (entry.steps || []) : [],
+      treatment: treatment,
+      prevention: healthy ? (entry.prevention || []) : [],
+      products: [],
+      noneNote: "",
       notes: notes
     });
   }
@@ -793,8 +1068,13 @@
       var f = fileInput.files && fileInput.files[0];
       clearPreview();
       if (!f) return;
-      if (!/^image\//.test(f.type)) {
-        setStatus("الملف المختار مش صورة. اختار صورة بصيغة JPG أو PNG.", true);
+      if (f.type && !/^image\//.test(f.type)) {
+        setStatus("الملف المختار مش صورة. اختار صورة بصيغة JPG أو PNG أو WebP.", true);
+        return;
+      }
+      if (!f.size || f.size > MAX_IMAGE_BYTES) {
+        setStatus(f.size ? "حجم الصورة أكبر من 20 ميجابايت. اختار صورة أصغر لتجنب بطء الجهاز." : "الملف فاضي أو غير مكتمل. اختار صورة تانية.", true);
+        fileInput.value = "";
         return;
       }
       previewUrl = URL.createObjectURL(f);
@@ -804,6 +1084,13 @@
         fileMeta.textContent = f.name + " · " + Math.round(f.size / 1024) + " كيلوبايت";
       }
       analyse(f);
+    });
+  }
+
+  if (guardContinueBtn && fileInput) {
+    guardContinueBtn.addEventListener("click", function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (f) analyse(f, true);
     });
   }
 
@@ -824,21 +1111,25 @@
     });
   }
 
-  [cropSel, organSel, symSel].forEach(function (s) {
+  [cropSel, organSel, symSel, patternSel, recentChangeSel, progressionSel].forEach(function (s) {
     if (s) s.addEventListener("change", renderManual);
   });
+
+  if (bookCropSel) bookCropSel.addEventListener("change", renderBookIndex);
+  if (bookSearch) bookSearch.addEventListener("input", renderBookIndex);
 
   if (cropSel) {
     cropSel.addEventListener("change", function () {
       var extra = (data && data.crop_symptoms && data.crop_symptoms[cropSel.value]) || [];
       fillSelect(symSel, (data && data.symptoms ? data.symptoms : []).concat(extra),
-        extra.length ? "اختار العرض الأساسي (فيه أعراض خاصة بالمحصول ده)" : "اختار العرض الأساسي");
+        extra.length ? "اختار العرض الأساسي (فيه أعراض خاصة بالمحصول ده)" : "اختار العرض الأساسي",
+        "مش لاقي العرض المناسب / مش متأكد");
       renderManual();
     });
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261211-11", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261215-02", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -861,12 +1152,13 @@
           data.all_symptoms = data.all_symptoms.concat(data.crop_symptoms[k] || []);
         });
       }
-      fillSelect(cropSel, data.crops || [], "اختار المحصول");
-      fillSelect(organSel, data.organs || [], "اختار العضو المصاب");
-      fillSelect(symSel, data.symptoms || [], "اختار العرض الأساسي");
+      fillSelect(cropSel, data.crops || [], "اختار المحصول", "مش متأكد من اسم المحصول");
+      fillSelect(organSel, data.organs || [], "اختار العضو المصاب", "مش متأكد من العضو");
+      fillSelect(symSel, data.symptoms || [], "اختار العرض الأساسي", "مش لاقي العرض المناسب / مش متأكد");
       setStatus("اختار صورة، أو استخدم الاختيارات تحت.", false);
     })
     .catch(function () {
       setStatus("ملف بيانات التشخيص مش متاح الآن. جرّب تحديث الصفحة.", true);
     });
+  loadBookIndex();
 })();
