@@ -71,7 +71,7 @@
   <section class="page-head">
     <div class="wrap">
       <h1>تشخيص النبات</h1>
-      <p>صوّر ورقة النبات وشوف أقرب تصنيف يدعمه الموديل على جهازك. الإرشادات بتظهر بعد ما تأكد إن المحصول والصورة مطابقين. ولو النتيجة مش مدعومة، استخدم الإرشاد اليدوي حسب الأعراض.</p>
+      <p>اختار المحصول الأول، وبعدها صوّر ورقة واضحة. لو الموديل رجّح نوعًا مختلفًا مش هنعرضه كتشخيص؛ استخدم الإرشاد اليدوي لو المحصول غير مدعوم.</p>
     </div>
   </section>
 
@@ -79,9 +79,14 @@
     <div class="wrap">
       <div class="dx-layout" id="dx">
         <div class="card dx-card">
-          <div class="dx-step"><span>1</span><b>صورة النبات</b></div>
+          <div class="dx-step"><span>1</span><b>اختار المحصول وارفع الصورة</b></div>
+          <div class="field dx-photo-crop-field">
+            <label for="dx-photo-crop">المحصول في الصورة</label>
+            <select id="dx-photo-crop"></select>
+            <p class="form-note" id="dx-photo-crop-note">اختار المحصول قبل قراءة الصورة عشان ما ننسبش الورقة لمحصول مختلف.</p>
+          </div>
           <div class="field">
-            <label for="dx-photo">صورة النبات المصاب — من الكاميرا أو من صور جهازك</label>
+            <label for="dx-photo">صورة النبات — من الكاميرا أو من صور جهازك</label>
             <input type="file" id="dx-photo" accept="image/*" class="dx-file-input">
             <div class="dx-file">
               <label class="btn btn-primary btn-sm dx-file-btn" for="dx-photo" id="dx-photo-btn" role="button" tabindex="0">اختار صورة أو صوّر النبات</label>
@@ -259,7 +264,7 @@
   </section>
 </main>
 <script src="assets/js/diagnosis-audio-clips.js?v=20261212-24" defer></script>
-<script src="assets/js/diagnose.js?v=20261215-09" defer></script>
+<script src="assets/js/diagnose.js?v=20261216-01" defer></script>
 
 <footer class="site-footer">
   <div class="wrap">

@@ -39,6 +39,8 @@
   var symSel = document.getElementById("dx-symptom");
   var manualDetails = document.getElementById("dx-manual");
   var fileInput = document.getElementById("dx-photo");
+  var photoCropSel = document.getElementById("dx-photo-crop");
+  var photoCropNote = document.getElementById("dx-photo-crop-note");
   var preview = document.getElementById("dx-preview");
   var previewWrap = document.getElementById("dx-preview-wrap");
   var fileMeta = document.getElementById("dx-file-meta");
@@ -64,6 +66,7 @@
 
   var data = null;
   var previewUrl = null;
+  var selectedPhoto = null;
   var session = null;
   var modelPromise = null;
   var labelsInfo = null;
@@ -127,8 +130,8 @@
 
   // رسالة الرفض بكلام المالك نفسه (سطرين)، والأرقام بتفضل في سطر الفحص فوق
   var REJECT_LINES = ["الصورة مش واضحة لقراءة ورقة نبات.", "جرّب صورة أقرب في ضوء طبيعي، أو افتح الإرشاد اليدوي."];
-  // النتيجة خارج نطاق مرجع الإرشادات؛ ما نعرضش علاجًا غير مدعوم.
-  var REJECT_BOOK_LINES = ["التصنيف ده مش موجود في مرجع الإرشادات، فمش هعرض علاجًا له.", "جرّب صورة أوضح، أو افتح الإرشاد اليدوي حسب الأعراض."];
+  // أي تصنيف خارج نطاق المرجع لا يُعرض كتشخيص أو علاج.
+  var REJECT_BOOK_LINES = ["التصنيف ده مش موجود في مرجع الإرشادات؛ مش هعرض تشخيصًا أو علاجًا منه.", "اختار المحصول في الإرشاد اليدوي حسب الأعراض، أو راجع مهندسًا زراعيًا."];
   function aiRejectLines(lines) {
     if (!aiMsg) return;
     aiMsg.className = "dx-ai-msg error";
@@ -308,6 +311,7 @@
     if (guardContinueBtn) guardContinueBtn.hidden = true;
     if (fileMeta) fileMeta.textContent = "مفيش صورة مختارة";
     if (fileInput) fileInput.value = "";
+    selectedPhoto = null;
     aiShow(false);
     aiBadgeSet("");
     aiTopClear();
@@ -330,6 +334,23 @@
       unknown.value = "__unknown__";
       sel.appendChild(unknown);
     }
+  }
+
+  function updatePhotoCropNote() {
+    if (!photoCropSel || !photoCropNote) return;
+    var cropId = photoCropSel.value;
+    var option = photoCropSel.options[photoCropSel.selectedIndex];
+    var cropLabel = option && option.value ? option.textContent : "المحصول";
+    var hasHealthyClass = Boolean(cropId && data && data.model && data.model.labels &&
+      Object.keys(data.model.labels).some(function (label) {
+        var item = data.model.labels[label];
+        return item.crop_id === cropId && item.healthy;
+      }));
+    photoCropNote.textContent = !cropId
+      ? "اختار المحصول قبل قراءة الصورة عشان ما ننسبش الورقة لمحصول مختلف."
+      : hasHealthyClass
+        ? "اختيار المحصول يقلل خلط أنواع الأوراق. النتيجة تظل ترجيحًا من الصورة وليست تأكيدًا نهائيًا."
+        : "الموديل الحالي ما عندوش فئة للورقة السليمة من " + cropLabel + ". لو رجّح محصولًا مختلفًا، هنوقف النتيجة بدل ما ننسبها له. استخدم الإرشاد اليدوي عند الحاجة.";
   }
 
   function normalizeSearch(value) {
@@ -901,6 +922,12 @@
   }
 
   function analyse(file, overrideGuard) {
+    if (!photoCropSel || !photoCropSel.value) {
+      if (result) result.hidden = true;
+      aiShow(false);
+      setStatus("اختار المحصول اللي في الصورة الأول عشان الموديل ما يخلطش بين الأنواع.", false);
+      return;
+    }
     var token = runToken;
     aiShow(true);
     if (guardContinueBtn) guardContinueBtn.hidden = true;
@@ -985,6 +1012,29 @@
     if (!entry) {
       aiBadgeSet("قراءة غير معروفة", "bad");
       aiError("مش قادر أربط قراءة الصورة بإرشاد مناسب. افتح الإرشاد اليدوي حسب الأعراض.");
+      openManual();
+      return;
+    }
+
+    var expectedCropId = photoCropSel ? photoCropSel.value : "";
+    if (entry.crop_id !== expectedCropId) {
+      var selectedOption = photoCropSel && photoCropSel.options[photoCropSel.selectedIndex];
+      var expectedCropLabel = selectedOption ? selectedOption.textContent : "المحصول المختار";
+      var cropHasHealthyClass = Boolean(data && data.model && data.model.labels &&
+        Object.keys(data.model.labels).some(function (label) {
+          var item = data.model.labels[label];
+          return item.crop_id === expectedCropId && item.healthy;
+        }));
+      aiProgress(null, "");
+      aiTopClear();
+      aiBadgeSet("المحصول مش مطابق للصورة", "warn");
+      aiRejectLines([
+        "المحصول اللي اخترته " + expectedCropLabel + "، لكن الموديل رجّح صورة من نوع نبات مختلف.",
+        cropHasHealthyClass
+          ? "مش هنعرض النتيجة لمحصول مختلف. جرّب صورة أقرب للورقة أو استخدم الإرشاد اليدوي."
+          : "الموديل ما عندوش فئة للورقة السليمة من " + expectedCropLabel + "؛ ما نقدرش نأكد سلامتها من الصورة دي."
+      ]);
+      setStatus("نوع المحصول في الصورة غير مؤكد. لم يظهر تشخيص أو علاج.", true);
       openManual();
       return;
     }
@@ -1092,11 +1142,18 @@
         fileInput.value = "";
         return;
       }
+      selectedPhoto = f;
       previewUrl = URL.createObjectURL(f);
       if (preview) preview.src = previewUrl;
       if (previewWrap) previewWrap.hidden = false;
       if (fileMeta) {
         fileMeta.textContent = f.name + " · " + Math.round(f.size / 1024) + " كيلوبايت";
+      }
+      if (!photoCropSel || !photoCropSel.value) {
+        if (result) result.hidden = true;
+        aiShow(false);
+        setStatus("الصورة جاهزة. اختار المحصول عشان نبدأ القراءة.", false);
+        return;
       }
       analyse(f);
     });
@@ -1104,8 +1161,24 @@
 
   if (guardContinueBtn && fileInput) {
     guardContinueBtn.addEventListener("click", function () {
-      var f = fileInput.files && fileInput.files[0];
+      var f = selectedPhoto;
       if (f) analyse(f, true);
+    });
+  }
+
+  if (photoCropSel) {
+    photoCropSel.addEventListener("change", function () {
+      updatePhotoCropNote();
+      if (cropSel && cropSel.value !== photoCropSel.value) {
+        cropSel.value = photoCropSel.value;
+        cropSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (selectedPhoto) {
+        runToken += 1;
+        analyse(selectedPhoto);
+      } else if (photoCropSel.value) {
+        setStatus("المحصول اتحدد. اختار صورته عشان تبدأ القراءة.", false);
+      }
     });
   }
 
@@ -1160,6 +1233,13 @@
           var e = data.model.labels[k];
           e.crop_id = map[e.crop] || "";
         });
+        var modelCropIds = {};
+        Object.keys(data.model.labels).forEach(function (k) {
+          var cropId = data.model.labels[k].crop_id;
+          if (cropId) modelCropIds[cropId] = true;
+        });
+        fillSelect(photoCropSel, (data.crops || []).filter(function (crop) { return modelCropIds[crop.id]; }), "اختار المحصول");
+        updatePhotoCropNote();
       }
       data.all_symptoms = (data.symptoms || []).slice();
       if (data.crop_symptoms) {
@@ -1170,7 +1250,7 @@
       fillSelect(cropSel, data.crops || [], "اختار المحصول", "مش متأكد من اسم المحصول");
       fillSelect(organSel, data.organs || [], "اختار العضو المصاب", "مش متأكد من العضو");
       fillSelect(symSel, data.symptoms || [], "اختار العرض الأساسي", "مش لاقي العرض المناسب / مش متأكد");
-      setStatus("اختار صورة، أو استخدم الاختيارات تحت.", false);
+      setStatus("اختار المحصول والصورة، أو استخدم الإرشاد اليدوي حسب الأعراض.", false);
     })
     .catch(function () {
       setStatus("ملف بيانات التشخيص مش متاح الآن. جرّب تحديث الصفحة.", true);
