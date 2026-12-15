@@ -1,5 +1,4 @@
-// أجرو مون — نص تنبيه الرش. نفس قاعدة تقييم الرش الموجودة في assets/js/weather.js
-// (sprayAdvice) بنفس الحدود بالظبط، عشان الإشعار والصفحة يقولوا نفس الكلام.
+// أجرو مون — قاعدة وقت الرش والطقس، مشتركة بين بطاقة الجو والإشعار.
 // الحدود: ريح > 20 أو مطر >= 50% أو حرارة > 32 أو < 10 = غير مناسب.
 //        ريح > 12 أو مطر >= 25% أو حرارة > 30 أو < 12 = على الحد.
 //        غير كده = مناسب.
@@ -20,6 +19,47 @@
     return CONDITIONS[code] || "حالة غير معروفة";
   }
 
+  function clockMinutes(value) {
+    var match = String(value || "").match(/(?:T|^)(\d{1,2}):(\d{2})/);
+    if (!match) return null;
+    var hour = Number(match[1]);
+    var minute = Number(match[2]);
+    return hour >= 0 && hour < 24 && minute >= 0 && minute < 60 ? hour * 60 + minute : null;
+  }
+
+  function cairoMinutesNow() {
+    try {
+      var text = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).format(new Date());
+      return clockMinutes(text);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function formatClock(minutes) {
+    if (minutes === null || minutes === undefined) return "";
+    var hour = Math.floor(minutes / 60) % 24;
+    var minute = minutes % 60;
+    var number = new Intl.NumberFormat("ar-EG", { useGrouping: false, minimumIntegerDigits: 2 });
+    var hour12 = hour % 12 || 12;
+    return number.format(hour12) + ":" + number.format(minute) + (hour < 12 ? " صباحًا" : " مساءً");
+  }
+
+  function sprayTime(currentTime, sunsetTime) {
+    var now = clockMinutes(currentTime);
+    if (now === null) now = cairoMinutesNow();
+    var sunset = clockMinutes(sunsetTime);
+    return {
+      current: now,
+      sunset: sunset,
+      forbidden: now !== null && now >= 12 * 60 && (sunset === null || now < sunset),
+      cairoTime: formatClock(now),
+      sunsetLabel: formatClock(sunset)
+    };
+  }
+
   function classify(t, wind, rain) {
     if (wind > 20) return { level: "bad", reason: "wind" };
     if (rain >= 50) return { level: "bad", reason: "rain" };
@@ -32,11 +72,16 @@
     return { level: "ok", reason: null };
   }
 
-  function notice(t, wind, rain, code) {
+  function notice(t, wind, rain, code, timeInfo) {
     var c = classify(t, wind, rain);
+    var timing = sprayTime(timeInfo && timeInfo.currentTime, timeInfo && timeInfo.sunset);
     var head = Math.round(t) + "° " + conditionText(code);
     var tail;
-    if (c.level === "ok") {
+    if (timing.forbidden) {
+      tail = "الرش محظور من 12 ظهرًا حتى غروب الشمس" +
+        (timing.sunsetLabel ? " (" + timing.sunsetLabel + " بتوقيت القاهرة)" : "") +
+        ". يفضّل تأجيل الرش لبعد المغرب.";
+    } else if (c.level === "ok") {
       tail = "الجو مناسب للرش دلوقتي، الريح هادية ومفيش مطر متوقع.";
     } else if (c.level === "bad") {
       var why =
@@ -47,16 +92,16 @@
       tail = why + "، الأفضل تأجيل الرش.";
     } else {
       var hint =
-        c.reason === "wind" ? "راجع سرعة الريح قبل ما تبدأ" :
-        c.reason === "rain" ? "فيه احتمال مطر " + Math.round(rain) + "%، راجع قبل ما تبدأ" :
-        c.reason === "hot" ? "الحرارة قريبة من الحد الأعلى، راجع قبل ما تبدأ" :
-        "الحرارة أقل من المعتاد، راجع قبل ما تبدأ";
+        c.reason === "wind" ? "الريح متوسطة" :
+        c.reason === "rain" ? "فيه احتمال مطر " + Math.round(rain) + "%" :
+        c.reason === "hot" ? "الحرارة قريبة من الحد الأعلى" :
+        "الحرارة أقل من المعتاد";
       tail = "الجو على الحد، " + hint + ".";
     }
     return head + " · " + tail;
   }
 
-  var api = { classify: classify, notice: notice, conditionText: conditionText };
+  var api = { classify: classify, notice: notice, conditionText: conditionText, sprayTime: sprayTime, formatClock: formatClock };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.AgroMoonSpray = api;
 })(typeof self !== "undefined" ? self : this);

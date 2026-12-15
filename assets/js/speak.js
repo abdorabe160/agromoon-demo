@@ -473,5 +473,5 @@
     markTappable();
     watchDiagnosis();
   }
-  if (synth && typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", markTappable);
+  if (synth && typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", function () { markTappable(); });
 })();

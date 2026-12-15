@@ -10,9 +10,11 @@
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   var MODEL_URL = "model/plantdoc/plantdoc_efnb0_seed0.onnx?v=1";
   var LABELS_URL = "model/plantdoc/labels.json?v=1";
+  var SPECIALIST_MODEL_URL = "model/maize-health/corn-rice-wheat-vit-int8.onnx?v=1";
+  var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
   // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
-  var GATE_URL = "data/book-gate.json?v=1";
+  var GATE_URL = "data/book-gate.json?v=20261216-01";
   var RESIZE = 288;
   var CROP = 256;
   var MEAN = [0.485, 0.456, 0.406];
@@ -20,6 +22,7 @@
   // أعلى حد موجود في بطاقة الموديل يقارب 0.597؛ نقرّبه لأعلى. الدرجة ليست ضمان دقة.
   var CONFIDENT = 0.60;
   var ANSWER_MIN = 0.60;
+  var CORN_HEALTHY_MIN = 0.99;
   var MIN_IMAGE_EDGE = 160;
   var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
   var MAX_IMAGE_PIXELS = 25000000;
@@ -70,6 +73,13 @@
   var session = null;
   var modelPromise = null;
   var labelsInfo = null;
+  var specialistSession = null;
+  var specialistPromise = null;
+  var specialistLabelsPromise = null;
+  var specialistLabelsInfo = null;
+  var specialistInputName = null;
+  var specialistOutputName = null;
+  var ortPromise = null;
   var gateInfo = null;
   var gatePromise = null;
   var treatmentInfo = null;
@@ -131,7 +141,7 @@
   // رسالة الرفض بكلام المالك نفسه (سطرين)، والأرقام بتفضل في سطر الفحص فوق
   var REJECT_LINES = ["الصورة مش واضحة لقراءة ورقة نبات.", "جرّب صورة أقرب في ضوء طبيعي، أو افتح الإرشاد اليدوي."];
   // أي تصنيف خارج نطاق المرجع لا يُعرض كتشخيص أو علاج.
-  var REJECT_BOOK_LINES = ["التصنيف ده مش موجود في مرجع الإرشادات؛ مش هعرض تشخيصًا أو علاجًا منه.", "اختار المحصول في الإرشاد اليدوي حسب الأعراض، أو راجع مهندسًا زراعيًا."];
+  var REJECT_BOOK_LINES = ["التصنيف ده مش موجود في مرجع الإرشادات؛ مش هعرض علاجًا أو توصية رش منه.", "استخدم الإرشاد اليدوي حسب الأعراض، أو اعرض الصورة على مهندس زراعي."];
   function aiRejectLines(lines) {
     if (!aiMsg) return;
     aiMsg.className = "dx-ai-msg error";
@@ -145,7 +155,12 @@
     if (aiBarWrap) aiBarWrap.hidden = true;
   }
   function aiReject() { aiRejectLines(REJECT_LINES); }
-  function aiRejectBook() { aiRejectLines(REJECT_BOOK_LINES); }
+  function aiRejectBook(label) {
+    var lines = label
+      ? ["أقرب تصنيف للصورة: " + label + ".", "الفئة دي مش موجودة في مرجع العلاج؛ مش هعرض لها علاجًا أو توصية رش."]
+      : REJECT_BOOK_LINES;
+    aiRejectLines(lines);
+  }
 
   function aiBadgeSet(text, tone, parts) {
     if (!aiBadge) return;
@@ -341,16 +356,37 @@
     var cropId = photoCropSel.value;
     var option = photoCropSel.options[photoCropSel.selectedIndex];
     var cropLabel = option && option.value ? option.textContent : "المحصول";
-    var hasHealthyClass = Boolean(cropId && data && data.model && data.model.labels &&
-      Object.keys(data.model.labels).some(function (label) {
-        var item = data.model.labels[label];
-        return item.crop_id === cropId && item.healthy;
-      }));
+    var hasHealthyClass = Boolean(cropId && (Object.keys(data && data.model && data.model.labels || {}).some(function (label) {
+      var item = data.model.labels[label];
+      return item.crop_id === cropId && item.healthy;
+    }) || Object.keys(specialistLabelsInfo && specialistLabelsInfo.labels || {}).some(function (label) {
+      var item = specialistLabelsInfo.labels[label];
+      return item.crop_id === cropId && item.healthy;
+    })));
     photoCropNote.textContent = !cropId
       ? "اختار المحصول قبل قراءة الصورة عشان ما ننسبش الورقة لمحصول مختلف."
       : hasHealthyClass
         ? "اختيار المحصول يقلل خلط أنواع الأوراق. النتيجة تظل ترجيحًا من الصورة وليست تأكيدًا نهائيًا."
         : "الموديل الحالي ما عندوش فئة للورقة السليمة من " + cropLabel + ". لو رجّح محصولًا مختلفًا، هنوقف النتيجة بدل ما ننسبها له. استخدم الإرشاد اليدوي عند الحاجة.";
+  }
+
+  function getModelLabel(label) {
+    return data && data.model && data.model.labels && data.model.labels[label] ||
+      specialistLabelsInfo && specialistLabelsInfo.labels && specialistLabelsInfo.labels[label] || null;
+  }
+
+  function loadSpecialistLabels() {
+    if (specialistLabelsInfo) return Promise.resolve(specialistLabelsInfo);
+    if (specialistLabelsPromise) return specialistLabelsPromise;
+    specialistLabelsPromise = fetch(SPECIALIST_LABELS_URL, { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("specialist labels " + r.status); return r.json(); })
+      .then(function (json) { specialistLabelsInfo = json; return specialistLabelsInfo; })
+      .catch(function (err) {
+        specialistLabelsPromise = null;
+        if (window.console && console.warn) console.warn("specialist labels error", err);
+        return null;
+      });
+    return specialistLabelsPromise;
   }
 
   function normalizeSearch(value) {
@@ -425,7 +461,7 @@
   }
 
   function labelToArabic(label) {
-    var m = data && data.model && data.model.labels ? data.model.labels[label] : null;
+    var m = getModelLabel(label);
     if (m) return m.crop + " / " + m.disease;
     return label;
   }
@@ -757,7 +793,7 @@
 
   function loadTreatmentGuide() {
     if (treatmentInfo) return Promise.resolve(treatmentInfo);
-    return fetch("data/treatment-guide.json?v=20261215-01", { headers: { Accept: "application/json" } })
+    return fetch("data/treatment-guide.json?v=20261216-01", { headers: { Accept: "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error("treatment guide " + r.status); return r.json(); })
       .then(function (json) { treatmentInfo = json; return treatmentInfo; })
       .catch(function (err) {
@@ -767,21 +803,33 @@
   }
 
   // ---------- قراءة الصورة ----------
+  function loadOrtRuntime() {
+    if (ortRef) return Promise.resolve(ortRef);
+    if (ortPromise) return ortPromise;
+    ortPromise = import(ORT_URL).then(function (mod) {
+      var ort = mod && mod.env ? mod : mod["default"];
+      ort.env.wasm.wasmPaths = ORT_WASM;
+      ort.env.wasm.numThreads = 1;
+      ortRef = ort;
+      return ortRef;
+    }).catch(function (err) {
+      ortPromise = null;
+      throw err;
+    });
+    return ortPromise;
+  }
+
   function loadModel() {
     if (session) return Promise.resolve(session);
     if (modelPromise) return modelPromise;
     modelPromise = (async function () {
-      var mod = await import(ORT_URL);
-      var ort = mod && mod.env ? mod : mod["default"];
-      ortRef = ort;
-      ort.env.wasm.wasmPaths = ORT_WASM;
-      ort.env.wasm.numThreads = 1;
+      var ort = await loadOrtRuntime();
       var labResp = await fetch(LABELS_URL);
       if (!labResp.ok) throw new Error("labels " + labResp.status);
       labelsInfo = await labResp.json();
       if (modelAbort) modelAbort.abort();
       modelAbort = new AbortController();
-      aiProgress(1, "بنبدأ تحميل موديل القراءة أول مرة (حوالي 16 ميجا)…");
+      aiProgress(1, "بنبدأ تحميل الموديل العام أول مرة (حوالي 16 ميجا)…");
       var resp = await fetch(MODEL_URL, { signal: modelAbort.signal });
       if (!resp.ok) throw new Error("model " + resp.status);
       var total = Number(resp.headers.get("content-length") || 0);
@@ -811,6 +859,45 @@
       throw err;
     });
     return modelPromise;
+  }
+
+  function loadSpecialistModel() {
+    if (specialistSession) return Promise.resolve(specialistSession);
+    if (specialistPromise) return specialistPromise;
+    specialistPromise = (async function () {
+      var ort = await loadOrtRuntime();
+      if (!specialistLabelsInfo) await loadSpecialistLabels();
+      if (!specialistLabelsInfo) throw new Error("specialist labels unavailable");
+      aiProgress(1, "بنحمّل موديل الذرة والقمح والأرز أول مرة (حوالي 6.3 ميجا)…");
+      var resp = await fetch(SPECIALIST_MODEL_URL);
+      if (!resp.ok) throw new Error("specialist model " + resp.status);
+      var total = Number(resp.headers.get("content-length") || 0);
+      var chunks = [];
+      var loaded = 0;
+      var reader = resp.body.getReader();
+      for (;;) {
+        var step = await reader.read();
+        if (step.done) break;
+        chunks.push(step.value);
+        loaded += step.value.length;
+        var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 65000));
+        aiProgress(pct, "بنحمّل الموديل المتخصص أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
+          (total ? (total / 1048576).toFixed(1) : "6.3") + " ميجا (" + pct + "%). المرة الجاية بيفتح من الكاش.");
+      }
+      aiProgress(99, "بنجهّز موديل المحصول على جهازك…");
+      var buf = new Uint8Array(loaded);
+      var off = 0;
+      for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
+      specialistSession = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
+      specialistInputName = specialistSession.inputNames[0];
+      specialistOutputName = specialistSession.outputNames[0];
+      return specialistSession;
+    })().catch(function (err) {
+      specialistPromise = null;
+      specialistSession = null;
+      throw err;
+    });
+    return specialistPromise;
   }
 
   // ست نوافذ مكانية لنفس الصورة؛ لا تعتبر زيادة النوافذ اختبارًا مستقلًا لدقة النموذج.
@@ -893,7 +980,16 @@
     return ex.map(function (e) { return e / sum; });
   }
 
-  function classify(img) {
+  function softmaxValues(values) {
+    var logits = Array.prototype.slice.call(values || []);
+    var mx = -Infinity;
+    logits.forEach(function (v) { if (v > mx) mx = v; });
+    var sum = 0;
+    var ex = logits.map(function (v) { var e = Math.exp(v - mx); sum += e; return e; });
+    return ex.map(function (e) { return e / sum; });
+  }
+
+  function classifyPlantDoc(img, cropId) {
     return loadModel().then(function (sess) {
       var acc = null;
       var chain = Promise.resolve();
@@ -913,12 +1009,82 @@
       });
     }).then(function (probs) {
       var idx = probs.map(function (p, i) { return [p, i]; })
+        .filter(function (pair) {
+          var item = data && data.model && data.model.labels ? data.model.labels[labelsInfo.classes[pair[1]]] : null;
+          return item && item.crop_id === cropId;
+        })
         .sort(function (a, b) { return b[0] - a[0]; })
         .slice(0, 1);
       return idx.map(function (pair) {
         return { label: labelsInfo.classes[pair[1]], score: pair[0] };
       });
     });
+  }
+
+  function drawSpecialistTensor(img) {
+    var size = specialistLabelsInfo && specialistLabelsInfo.preprocess ? specialistLabelsInfo.preprocess.resize : 224;
+    var cv = document.createElement("canvas");
+    cv.width = size;
+    cv.height = size;
+    var cx = cv.getContext("2d");
+    cx.drawImage(img, 0, 0, size, size);
+    var d = cx.getImageData(0, 0, size, size).data;
+    var n = size * size;
+    var out = new Float32Array(3 * n);
+    var prep = specialistLabelsInfo.preprocess;
+    for (var i = 0; i < n; i++) {
+      var q = i * 4;
+      out[i] = (d[q] / 255 - prep.mean[0]) / prep.std[0];
+      out[i + n] = (d[q + 1] / 255 - prep.mean[1]) / prep.std[1];
+      out[i + 2 * n] = (d[q + 2] / 255 - prep.mean[2]) / prep.std[2];
+    }
+    return new ortRef.Tensor("float32", out, [1, 3, size, size]);
+  }
+
+  function classifySpecialist(img, cropId) {
+    return loadSpecialistModel().then(function (sess) {
+      var feeds = {};
+      feeds[specialistInputName] = drawSpecialistTensor(img);
+      return sess.run(feeds);
+    }).then(function (out) {
+      var probs = softmaxValues(out[specialistOutputName].data);
+      return probs.map(function (score, i) {
+        return { label: specialistLabelsInfo.classes[i], score: score };
+      }).filter(function (item) {
+        var meta = getModelLabel(item.label);
+        return meta && meta.crop_id === cropId;
+      }).sort(function (a, b) { return b.score - a.score; }).slice(0, 1);
+    });
+  }
+
+  function classifyForCrop(img, cropId) {
+    if (cropId === "corn") {
+      return classifySpecialist(img, cropId).then(function (specialist) {
+        var top = specialist[0];
+        if (top && top.label === "Corn___Healthy") {
+          if (top.score >= CORN_HEALTHY_MIN) return { predictions: specialist };
+          return { healthUncertain: top };
+        }
+        return classifyPlantDoc(img, cropId).then(function (predictions) { return { predictions: predictions }; });
+      }, function (err) {
+        if (window.console && console.warn) console.warn("corn specialist unavailable; using crop-filtered fallback", err);
+        return classifyPlantDoc(img, cropId).then(function (predictions) { return { predictions: predictions }; });
+      });
+    }
+    if (cropId === "rice" || cropId === "wheat") {
+      return classifySpecialist(img, cropId).then(function (predictions) { return { predictions: predictions }; });
+    }
+    return classifyPlantDoc(img, cropId).then(function (predictions) { return { predictions: predictions }; });
+  }
+
+  function handleUncertainCornHealth(item) {
+    var pct = Math.round(item.score * 100);
+    aiTopRender([{ label: item.label, score: item.score, ar: "ذرة / السلامة غير مؤكدة" }]);
+    aiProgress(null, "");
+    aiBadgeSet("القراءة غير حاسمة — " + pct + "%", "warn");
+    aiError("درجة فئة الذرة السليمة أقل من الحد المعتمد (99%). مش هأكد سلامتها أو أنسب لها مرضًا من الصورة دي. جرّب صورة أقرب أو استخدم الإرشاد اليدوي.");
+    setStatus("لم يظهر تشخيص أو علاج لأن حالة الورقة غير محسومة.", true);
+    openManual();
   }
 
   function analyse(file, overrideGuard) {
@@ -947,15 +1113,17 @@
           rejectImage(check);
           return null;
         }
-        return Promise.all([loadModel(), loadGate(), loadTreatmentGuide()])
+        var cropId = photoCropSel.value;
+        return Promise.all([loadGate(), loadTreatmentGuide()])
           .then(function () {
             if (token !== runToken) return null;
-            aiProgress(100, "الموديل جاهز، جاري تحليل الصورة…");
-            return classify(img);
+            aiProgress(1, "بنحلل الصورة بموديل المحصول المختار…");
+            return classifyForCrop(img, cropId);
           })
           .then(function (out) {
             if (!out || token !== runToken) return;
-            handlePrediction(out);
+            if (out.healthUncertain) handleUncertainCornHealth(out.healthUncertain);
+            else handlePrediction(out.predictions);
           });
       })
       .catch(function (err) {
@@ -989,7 +1157,7 @@
   function handlePrediction(out) {
     // أقرب احتمال واحد بس بيتعرض (كان 3 قبل كده). الترشيح من الموديل نفسه، والدرجة زي ما هي مش متعدّلة.
     var list = (out || []).slice(0, 1).map(function (r) {
-      var m = data && data.model && data.model.labels ? data.model.labels[r.label] : null;
+      var m = getModelLabel(r.label);
       return {
         label: r.label,
         score: r.score,
@@ -1007,7 +1175,7 @@
     var pct = Math.round(top.score * 100);
     var pctText = pct + "%";
     var scoreParts = ["درجة الموديل", pctText];
-    var entry = data && data.model && data.model.labels ? data.model.labels[top.label] : null;
+    var entry = getModelLabel(top.label);
 
     if (!entry) {
       aiBadgeSet("قراءة غير معروفة", "bad");
@@ -1020,11 +1188,13 @@
     if (entry.crop_id !== expectedCropId) {
       var selectedOption = photoCropSel && photoCropSel.options[photoCropSel.selectedIndex];
       var expectedCropLabel = selectedOption ? selectedOption.textContent : "المحصول المختار";
-      var cropHasHealthyClass = Boolean(data && data.model && data.model.labels &&
-        Object.keys(data.model.labels).some(function (label) {
-          var item = data.model.labels[label];
-          return item.crop_id === expectedCropId && item.healthy;
-        }));
+      var cropHasHealthyClass = Boolean(Object.keys(data && data.model && data.model.labels || {}).some(function (label) {
+        var item = data.model.labels[label];
+        return item.crop_id === expectedCropId && item.healthy;
+      }) || Object.keys(specialistLabelsInfo && specialistLabelsInfo.labels || {}).some(function (label) {
+        var item = specialistLabelsInfo.labels[label];
+        return item.crop_id === expectedCropId && item.healthy;
+      }));
       aiProgress(null, "");
       aiTopClear();
       aiBadgeSet("المحصول مش مطابق للصورة", "warn");
@@ -1056,7 +1226,6 @@
       var gate = gateCheck(top.label);
       if (!gate.ok) {
         aiProgress(null, "");
-        aiTopClear();
         if (gate.reason === "gate_unavailable") {
           aiBadgeSet("المرجع غير متاح مؤقتًا", "warn");
           aiError("قراءة الصورة ظهرت، لكن مرجع الإرشادات لم يتحمّل؛ لذلك لن أظهر علاجًا الآن. جرّب اختيار الصورة مرة أخرى، أو افتح الإرشاد اليدوي.");
@@ -1065,7 +1234,7 @@
           return;
         }
         aiBadgeSet("تصنيف خارج المرجع", "bad");
-        aiRejectBook();
+        aiRejectBook(top.ar);
         openManual();
         if (window.console && console.warn) console.warn("gate refused", top.label, gate.reason, pctText);
         return;
@@ -1122,7 +1291,7 @@
       treatment: treatment,
       prevention: healthy ? (entry.prevention || []) : [],
       products: [],
-      noneNote: "",
+      noneNote: healthy ? "" : "الكتالوج الحالي لا يتضمن منتجًا مثبتًا لعلاج هذا التشخيص. لا تستخدم السماد بديلًا عن مبيد مسجل للآفة؛ استشر مهندسًا زراعيًا لتحديد علاج ملائم للمحصول والمرض.",
       notes: notes
     });
   }
@@ -1217,13 +1386,14 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261215-02", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261216-01", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
     .then(function (json) {
       data = json;
+      return loadSpecialistLabels().then(function () {
       // اربط اسم المحصول الإنجليزي بمفتاح المحصول في القائمة عشان ملاحظات المحصول
       if (data.model && data.model.labels) {
         var map = { "تفاح": "apple", "كرز": "cherry", "ذرة": "corn", "خوخ": "peach", "فراولة": "strawberry",
@@ -1236,6 +1406,10 @@
         var modelCropIds = {};
         Object.keys(data.model.labels).forEach(function (k) {
           var cropId = data.model.labels[k].crop_id;
+          if (cropId) modelCropIds[cropId] = true;
+        });
+        Object.keys(specialistLabelsInfo && specialistLabelsInfo.labels || {}).forEach(function (k) {
+          var cropId = specialistLabelsInfo.labels[k].crop_id;
           if (cropId) modelCropIds[cropId] = true;
         });
         fillSelect(photoCropSel, (data.crops || []).filter(function (crop) { return modelCropIds[crop.id]; }), "اختار المحصول");
@@ -1251,6 +1425,7 @@
       fillSelect(organSel, data.organs || [], "اختار العضو المصاب", "مش متأكد من العضو");
       fillSelect(symSel, data.symptoms || [], "اختار العرض الأساسي", "مش لاقي العرض المناسب / مش متأكد");
       setStatus("اختار المحصول والصورة، أو استخدم الإرشاد اليدوي حسب الأعراض.", false);
+      });
     })
     .catch(function () {
       setStatus("ملف بيانات التشخيص مش متاح الآن. جرّب تحديث الصفحة.", true);

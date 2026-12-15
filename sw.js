@@ -1,4 +1,4 @@
-// أجرو مون — نموذج توضيحي | service worker
+// أجرو مون | service worker
 // مهمته دلوقتي: يخلي الموقع قابل للتثبيت كتطبيق، ويخدم الصفحات من الكاش لو الشبكة وقعت.
 // مفيش push هنا: مفيش سيرفر دفع لحد ما نتفق على الخدمة اللي هنستخدمها.
 // OneSignal web push SDK — لازم يتحمّل في أول الـ worker عشان يستقبل الـ push
@@ -15,24 +15,37 @@ try {
   /* لو الملف مش متاح، فيه نص بديل تحت */
 }
 
-var CACHE = "agromoon-v5";
+var CACHE = "agromoon-v6";
 var SHELL = [
   "./",
   "./index.html",
   "./products.html",
+  "./products/am-phosphorus.html",
+  "./products/am-balanced-20-20-20-te.html",
+  "./products/am-potassium-10-10-45.html",
+  "./products/salinity-treatment.html",
   "./diagnose.html",
   "./about.html",
   "./contact.html",
-  "./assets/css/style.css?v=20261215-03",
-  "./assets/css/diagnosis.css?v=20261215-03",
+  "./assets/css/style.css?v=20261216-01",
+  "./assets/css/diagnosis.css?v=20261216-01",
   "./assets/js/site.js",
-  "./assets/js/diagnose.js?v=20261216-01",
-  "./data/diagnose.json?v=20261215-02",
+  "./assets/js/diagnose.js?v=20261216-02",
+  "./data/diagnose.json?v=20261216-01",
   "./data/book-reference.json?v=20261215-01",
-  "./data/treatment-guide.json?v=20261215-01",
-  "./assets/js/weather.js",
+  "./data/treatment-guide.json?v=20261216-01",
+  "./data/book-gate.json?v=20261216-01",
+  "./model/maize-health/labels.json?v=1",
+  "./assets/js/spray.js?v=20261216-01",
+  "./assets/js/weather.js?v=20261216-02",
   "./assets/js/pwa.js",
   "./assets/img/logo-mark.png",
+  "./assets/img/hero-agromoon.webp",
+  "./assets/img/products/am-phosphorus.jpg",
+  "./assets/img/products/am-balanced-20-20-20-te-1kg.jpg",
+  "./assets/img/products/am-balanced-20-20-20-te-25kg.jpg",
+  "./assets/img/products/am-potassium-10-10-45.jpg",
+  "./assets/img/products/salinity-treatment.jpg",
   "./assets/img/icon-192.png"
 ];
 
@@ -156,7 +169,7 @@ function weatherFetch(city) {
   var u = "https://api.open-meteo.com/v1/forecast?latitude=" + city.lat +
     "&longitude=" + city.lon +
     "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
-    "&daily=precipitation_probability_max&forecast_days=1&timezone=Africa%2FCairo";
+    "&daily=precipitation_probability_max,sunrise,sunset&forecast_days=1&timezone=Africa%2FCairo";
   return fetch(u, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
     var c = (j && j.current) || {};
     var rain = (j.daily && j.daily.precipitation_probability_max && j.daily.precipitation_probability_max[0]);
@@ -165,7 +178,9 @@ function weatherFetch(city) {
       hum: Math.round(c.relative_humidity_2m),
       wind: Math.round(c.wind_speed_10m),
       code: c.weather_code,
-      rain: typeof rain === "number" ? rain : 0
+      rain: typeof rain === "number" ? rain : 0,
+      time: typeof c.time === "string" ? c.time : "",
+      sunset: j.daily && j.daily.sunset && j.daily.sunset.length ? j.daily.sunset[0] : ""
     };
   });
 }
@@ -181,8 +196,8 @@ function weatherTick(force, city) {
     }
     return weatherFetch(useCity).then(function (w) {
       var core = self.AgroMoonSpray
-        ? self.AgroMoonSpray.notice(w.temp, w.wind, w.rain, w.code)
-        : w.temp + "° · راجع الجو قبل الرش.";
+        ? self.AgroMoonSpray.notice(w.temp, w.wind, w.rain, w.code, { currentTime: w.time, sunset: w.sunset })
+        : w.temp + "° · الرش محظور من 12 ظهرًا حتى الغروب، ويُفضّل تأجيله لبعد المغرب.";
       var body = useCity.name + " · " + core;
       var canShow = self.Notification && self.Notification.permission === "granted";
       var show = canShow

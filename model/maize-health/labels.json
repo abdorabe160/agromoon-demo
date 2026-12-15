@@ -1,0 +1,40 @@
+{
+  "classes": [
+    "Corn___Common_Rust",
+    "Corn___Gray_Leaf_Spot",
+    "Corn___Healthy",
+    "Invalid",
+    "Potato___Early_Blight",
+    "Potato___Healthy",
+    "Potato___Late_Blight",
+    "Rice___Brown_Spot",
+    "Rice___Healthy",
+    "Rice___Leaf_Blast",
+    "Wheat___Brown_Rust",
+    "Wheat___Healthy",
+    "Wheat___Yellow_Rust"
+  ],
+  "labels": {
+    "Corn___Common_Rust": {"crop_id": "corn", "crop": "ذرة", "disease": "صدأ شائع", "healthy": false},
+    "Corn___Gray_Leaf_Spot": {"crop_id": "corn", "crop": "ذرة", "disease": "تبقع رمادي", "healthy": false},
+    "Corn___Healthy": {"crop_id": "corn", "crop": "ذرة", "disease": "ورقة سليمة", "healthy": true},
+    "Invalid": {"crop_id": "", "crop": "", "disease": "", "healthy": false},
+    "Potato___Early_Blight": {"crop_id": "potato", "crop": "بطاطس", "disease": "الندوة المبكرة", "healthy": false},
+    "Potato___Healthy": {"crop_id": "potato", "crop": "بطاطس", "disease": "ورقة سليمة", "healthy": true},
+    "Potato___Late_Blight": {"crop_id": "potato", "crop": "بطاطس", "disease": "الندوة المتأخرة", "healthy": false},
+    "Rice___Brown_Spot": {"crop_id": "rice", "crop": "أرز", "disease": "تبقع بني", "healthy": false},
+    "Rice___Healthy": {"crop_id": "rice", "crop": "أرز", "disease": "ورقة سليمة", "healthy": true},
+    "Rice___Leaf_Blast": {"crop_id": "rice", "crop": "أرز", "disease": "اللفحة", "healthy": false},
+    "Wheat___Brown_Rust": {"crop_id": "wheat", "crop": "قمح", "disease": "صدأ بني", "healthy": false},
+    "Wheat___Healthy": {"crop_id": "wheat", "crop": "قمح", "disease": "ورقة سليمة", "healthy": true},
+    "Wheat___Yellow_Rust": {"crop_id": "wheat", "crop": "قمح", "disease": "صدأ أصفر", "healthy": false}
+  },
+  "preprocess": {
+    "resize": 224,
+    "mean": [0.5, 0.5, 0.5],
+    "std": [0.5, 0.5, 0.5],
+    "method": "stretch-to-224x224"
+  },
+  "source": "wambugu71/crop_leaf_diseases_vit_onnx (MIT), dynamically quantized to INT8 for this project",
+  "healthy_threshold": 0.99
+}

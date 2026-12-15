@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-مولّد موقع أجرو مون — نموذج توضيحي.
+مولّد صفحات موقع أجرو مون.
 يقرأ data/products.json وينتج كل صفحات الموقع الثابتة.
 التشغيل:  python3 build.py
 """
@@ -51,12 +51,16 @@ ONESIGNAL_SCOPE = "/agromoon-demo/"
 
 # روابط المعاينة (Open Graph / Twitter) — بتتبني من عنوان الموقع الثابت ده
 SITE_URL = "https://abdorabe160.github.io/agromoon-demo/"
-OG_DEFAULT_IMAGE = "assets/img/pack-npk-19-19-19.jpg"  # صورة منتج حقيقية من الموقع
+OG_DEFAULT_IMAGE = "assets/img/hero-agromoon.webp"
 OG_IMAGE_SIZES = {
+    "assets/img/hero-agromoon.webp": (1896, 830),
     "assets/img/logo.png": (1057, 355),
     "assets/img/logo-mark.png": (512, 512),
     "assets/img/icon-512.png": (512, 512),
 }
+
+# Photos are used directly whenever present; these badges are only fallbacks.
+BADGES = {}
 
 
 def og_size(image):
@@ -119,19 +123,6 @@ CITIES = [
     ("الأقصر", 25.6872, 32.6396),
 ]
 
-BADGES = {
-    "ammonium-nitrate-33-5": "33.5% N",
-    "urea-46": "46% N",
-    "npk-19-19-19": "19·19·19",
-    "potassium-sulfate-50": "K₂O 50%",
-    "magnesium-sulfate": "MgO 16%",
-    "humic-acid": "هيوميك 60%",
-    "calcium-boron": "Ca + B",
-    "iron-eddha-6": "Fe 6%",
-    "root-stimulant": "AA 10%",
-    "npk-12-12-36": "12·12·36",
-}
-
 NAV = [
     ("index.html", "الرئيسية"),
     ("products.html", "المنتجات"),
@@ -150,17 +141,17 @@ ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2.2a9.75
 ICON_WIND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>'
 
 WHY = [
-    ("تحليل كامل على كل عبوة",
-     "كل منتج في الكتالوج مذكور بنسب عناصره كاملة، ومعه جدول جرعات للمحاصيل اللي بيخدمها وملاحظات الاستخدام."),
-    ("جرعات مكتوبة كما في الملصق",
-     "الجداول مبنية على المعدلات المنشورة للمحصول، ولو الجرعة محتاجة تحليل تربة بنقولها بصراحة بدل رقم تقديري."),
+    ("معلومات العبوة بوضوح",
+     "نعرض أسماء المنتجات والتركيبات وأحجام العبوات الظاهرة على الملصق، ونوضح البيانات غير المتاحة."),
+    ("لا نفترض جرعات",
+     "نترك تحديد الجرعة وطريقة الاستخدام لملصق العبوة أو المهندس الزراعي؛ لا نضيف أرقامًا غير موثقة."),
     ("حالة الجو وإرشاد الرش",
      "الصفحة الرئيسية وصفحة التشخيص بتقرا الجو الحالي في المحافظة، وبتنبهك لو الوقت مش مناسب للرش."),
     ("قراءة صورة النبات على جهازك",
      "موديل تشخيص بيقرا صورة الورقة في المتصفح نفسه، والصورة مش بتترفع لأي سيرفر، والقراءة محتاجة تأكيد قبل أي علاج."),
 ]
 
-PRICE_NOTE = "الأسعار المعروضة توضيحية للنموذج، وتُحدد الأسعار الفعلية عند الطلب حسب السوق وحجم الكمية."
+PRICE_NOTE = "الأسعار غير معروضة في الكتالوج؛ تواصل معنا للاستفسار."
 
 
 def load_products():
@@ -169,7 +160,7 @@ def load_products():
 
 
 def egp(n):
-    return "{:,}".format(int(n))
+    return "{:,}".format(int(n)) if n is not None else ""
 
 
 def rel(prefix, path):
@@ -185,7 +176,7 @@ def head(title, desc, prefix, page_key, path="", image=None, og_title=None):
     )
     extra_css = ''
     if page_key == "diagnose.html":
-        extra_css = '<link rel="stylesheet" href="{p}assets/css/diagnosis.css?v=20261215-02">'.format(p=prefix)
+        extra_css = '<link rel="stylesheet" href="{p}assets/css/diagnosis.css?v=20261216-01">'.format(p=prefix)
     return """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -206,7 +197,7 @@ def head(title, desc, prefix, page_key, path="", image=None, og_title=None):
   <meta name="apple-mobile-web-app-title" content="{brand}">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261212-23">
+  <link rel="stylesheet" href="{p}assets/css/style.css?v=20261216-01">
   {extra_css}
 </head>
 <body>
@@ -236,7 +227,7 @@ def footer(prefix):
       <div>
         <div class="footer-brand"><img class="brand-mark" src="{p}assets/img/logo-mark.png" width="44" height="44" alt="" aria-hidden="true"><b>{brand}</b><span class="footer-tagline">{logoline}</span></div>
         <p style="margin:0;max-width:26em;color:#b7c4b4;font-size:.82rem">
-          أسمدة ومحسّنات تربة للمحاصيل المصرية، بتحليل مكتوب وجرعات واضحة ودعم فني قبل الزراعة.
+          مدخلات زراعية بمعلومات واضحة عن التركيب وحجم العبوة، مع إرشادات الرش وتشخيص النبات.
         </p>
       </div>
       <div>
@@ -281,7 +272,6 @@ def footer(prefix):
 </div>
     <div class="footer-bottom">
       <span class="footer-legal">© 2026 {brand} — جميع الحقوق محفوظة</span>
-      <span class="demo-badge">نموذج توضيحي</span>
     </div>
   </div>
 </footer>
@@ -297,11 +287,12 @@ def footer(prefix):
   </div>
 </div>
 <script src="{p}assets/js/audio-clips.js?v=20261212-23" defer></script>
-<script src="{p}assets/js/speak.js?v=20261212-24" defer></script>
+<script src="{p}assets/js/speak.js?v=20261216-01" defer></script>
 <script src="{p}assets/js/site.js?v=20261212-06" defer></script>
 <script src="{p}assets/js/governorates.js?v=20261212-06" defer></script>
 <script src="{p}assets/js/place.js?v=20261212-06" defer></script>
-<script src="{p}assets/js/weather.js?v=20261212-06" defer></script>
+<script src="{p}assets/js/spray.js?v=20261216-01" defer></script>
+<script src="{p}assets/js/weather.js?v=20261216-02" defer></script>
 <script src="{p}assets/js/pwa.js?v=20261212-06" defer data-sw="{p}sw.js"></script>
 </body>
 </html>
@@ -345,14 +336,15 @@ def weather_block(prefix, compact=False):
           </div>
           <div class="weather-advice" id="w-advice">{icon}<span>جارٍ تقييم ظروف الرش…</span></div>
         </div>
-        <p class="weather-note">بيانات مباشرة من Open-Meteo · إرشادات الرش تقديرية وليست ضمانًا</p>
+        <p class="weather-note">أوقات القاهرة تتغير تلقائيًا مع التوقيت الصيفي · الرش ممنوع من 12 ظهرًا حتى الغروب</p>
       </section>""".format(opts=opts, icon=ICON_SUN, city=govs[0]["capital"])
 
 
 def pack_html(p, cls="", prefix=""):
     shape = p["pack"]["shape"]
-    shot = "assets/img/pack-" + p["slug"] + ".jpg"
-    if os.path.exists(shot):
+    photos = p.get("images") or ["assets/img/pack-" + p["slug"] + ".jpg"]
+    shot = photos[0]
+    if os.path.exists(os.path.join(HERE, shot)):
         return ('<div class="pack pack-photo %s"><img src="%s%s" alt="عبوة %s" '
                 'width="900" height="1125" loading="lazy" decoding="async"></div>'
                 % (cls, prefix, shot, p["name"]))
@@ -375,20 +367,31 @@ def pack_html(p, cls="", prefix=""):
 
 
 def product_card(p, prefix):
+    price_html = (
+        '<span class="price"><span dir="ltr">{amount}</span> ج.م<small>سعر توضيحي</small></span>'.format(amount=egp(p.get("price")))
+        if not p.get("catalog_only") and p.get("price") is not None
+        else '<span class="card-pack-note">العبوة: {}</span>'.format(p["pack"]["weight"])
+    )
+    description_html = (
+        '<p class="card-description">{}</p>'.format(p.get("desc", [""])[0])
+        if p.get("catalog_only") and p.get("desc") else ""
+    )
     return """<a class="card" href="{p}products/{slug}.html">
         <div class="card-media">{pack}</div>
         <div class="card-body">
           <span class="card-kind">{tag}</span>
           <h3>{name}</h3>
           <div class="card-analysis">{analysis}</div>
+          {description_html}
           <div class="card-foot">
-            <span class="price"><span dir="ltr">{amount}</span> ج.م<small>سعر توضيحي</small></span>
+            {price_html}
             <span class="card-link">التفاصيل ←</span>
           </div>
         </div>
       </a>""".format(
         p=prefix, slug=p["slug"], tag=p["tags"][0], pack=pack_html(p, prefix=prefix),
-        name=p["name"], analysis=p["analysis"], amount=egp(p["price"]),
+        name=p["name"], analysis=p["analysis"], price_html=price_html,
+        description_html=description_html,
     )
 
 
@@ -407,19 +410,18 @@ def page_home(products):
   <section class="hero">
     <div class="wrap hero-inner">
       <span class="eyebrow"><i></i>أسمدة ومحسّنات تربة · مصر</span>
-      <h1>سماد <em>بجرعة مكتوبة</em><br>لكل محصول.</h1>
-      <p>عشرة منتجات أساسية لمزارعي الخضر والمحاصيل الحقلية والفاكهة، كل واحد بتركيب كامل وجدول جرعات وتوصية استخدام مبنية على الملصق والإرشاد الزراعي.</p>
+      <h1>مدخلات زراعية<br><em>معلوماتها واضحة</em>.</h1>
+      <p>اكتشف منتجات أجرو مون من صور العبوات ومعلومات التركيب الظاهرة، واستخدم أدوات الموقع لمتابعة الطقس وقراءة أولية لصورة النبات.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="products.html">شوف الكتالوج</a>
         <a class="btn btn-ghost" href="diagnose.html">ابدأ تشخيص نباتك</a>
         <a class="hero-link" href="https://wa.me/{wa}" target="_blank" rel="noopener">أو اسأل على واتساب ←</a>
       </div>
       <div class="hero-facts">
-        <div><b>10</b>منتجات بتركيب كامل</div>
-        <div><b>6</b>محاصيل بجدول جرعات</div>
+        <div><b>4</b>منتجات مصوّرة</div>
+        <div><b>عبوات متعددة</b>أحجام واضحة بالصور</div>
         <div><b>على جهازك</b>قراءة صورة النبات</div>
       </div>
-      <p class="hero-note">نموذج توضيحي مبني لشركة أجرو مون — الأسعار والأرقام للعرض فقط، ومفيش طلبات حقيقية.</p>
     </div>
   </section>
 
@@ -435,7 +437,7 @@ def page_home(products):
         <div>
           <span class="kicker">الكتالوج</span>
           <h2>منتجات مختارة</h2>
-          <p>أربعة منتجات من الكتالوج، وكل منتج له صفحة كاملة بالتركيب والجرعات.</p>
+          <p>صور المنتجات وأسماؤها وأحجام العبوات الظاهرة.</p>
         </div>
         <a class="link-more" href="products.html">كل المنتجات ←</a>
       </div>
@@ -475,8 +477,8 @@ def page_home(products):
   </section>
 </main>
 """.format(weather=weather_block(prefix), featured=featured, why=why, wa=WA_NUMBER)
-    return head("الرئيسية", "أجرو مون: أسمدة ومحسّنات تربة للمحاصيل المصرية بتحليل وجرعات واضحة.", prefix, "index.html",
-                og_title="أجرو مون — أسمدة ومحسّنات تربة للمحاصيل المصرية") + body + footer(prefix)
+    return head("الرئيسية", "منتجات أجرو مون الزراعية بالصور والتركيبات والأحجام الظاهرة، مع إرشادات الطقس وتشخيص النبات.", prefix, "index.html",
+                image="assets/img/hero-agromoon.webp", og_title="أجرو مون — المنتجات والإرشاد الزراعي") + body + footer(prefix)
 
 
 def page_products(products):
@@ -487,7 +489,7 @@ def page_products(products):
   <section class="page-head">
     <div class="wrap">
       <h1>المنتجات</h1>
-      <p>الكتالوج الأساسي: أسمدة نيتروجينية وبوتاسية ومركبات ذائبة ومحسّنات تربة وأسمدة ورقية. كل بطاقة توضح التحليل، وصفحة المنتج توضح الجرعات وطريقة الاستخدام.</p>
+      <p>تعرّف على المنتجات وتركيباتها وأحجام العبوات الظاهرة. للاستفسار عن السعر تواصل معنا.</p>
     </div>
   </section>
 
@@ -510,23 +512,23 @@ def page_products(products):
 {cards}
       </div>
       <p class="note-line" style="margin-top:22px">
-        صور العبوات هنا تصميم استوديو توضيحي، مش صور فوتوغرافية للعبوة المطبوعة. الجرعات المذكورة في صفحات المنتجات هي المعدلات المنشورة للمحاصيل، والجرعة النهائية تتبع ملصق العبوة وتوصية الإرشاد الزراعي في منطقتك.
+        صور المنتجات الجديدة مأخوذة من الصور المرفقة، وتفاصيل التحليل والجرعات لا تُضاف إلا إذا ظهرت على ملصق العبوة أو وردت في مصدر موثوق.
       </p>
     </div>
   </section>
 </main>
 """.format(weather=weather_block(prefix), cards=cards, count=len(products), note=PRICE_NOTE)
-    return head("المنتجات", "كتالوج أجرو مون الكامل: أسمدة ومحسّنات تربة بتحليل وجرعات لكل محصول.", prefix, "products.html", path="products.html") + body + footer(prefix)
+    return head("المنتجات", "منتجات أجرو مون وتركيباتها وأحجام العبوات الظاهرة في الصور، بلا أسعار أو جرعات غير مؤكدة.", prefix, "products.html", path="products.html", image=OG_DEFAULT_IMAGE) + body + footer(prefix)
 
 
 def page_about(products):
     prefix = ""
     values = "\n".join(
         "<li>{}</li>".format(v) for v in [
-            "التحليل قبل الوعد: كل رقم في صفحة المنتج مأخوذ من التحليل أو من توصية إرشادية منشورة.",
-            "الجرعة النهائية تتبع الملصق، وليس جدول الموقع.",
-            "لا نبيع منتجًا لا نعرف تركيبه وطريقة استخدامه.",
-            "الشكوى أو الملاحظة تُراجع مع المهندس المسؤول عن المنطقة.",
+            "نعرض التركيبة وحجم العبوة فقط عندما تظهر بوضوح في الصور المتاحة.",
+            "لا نضيف أسعارًا أو جرعات غير مؤكدة إلى صفحات المنتجات.",
+            "تُراجع تعليمات الاستخدام على ملصق العبوة قبل التطبيق.",
+            "التشخيص المصوّر إرشادي، وقد يحتاج إلى مراجعة مهندس زراعي.",
         ]
     )
     body = """
@@ -534,7 +536,7 @@ def page_about(products):
   <section class="page-head">
     <div class="wrap">
       <h1>عن الشركة</h1>
-      <p>أجرو مون شركة مدخلات زراعية تورّد أسمدة ومحسّنات تربة للمزارع المصري، وتركّز على وضوح التحليل والجرعة أكثر من أي شيء آخر.</p>
+      <p>يعرض موقع أجرو مون المنتجات الزراعية ومعلومات العبوات المتاحة، إلى جانب أدوات الطقس والتشخيص الإرشادي للنبات.</p>
     </div>
   </section>
 
@@ -542,14 +544,14 @@ def page_about(products):
     <div class="wrap split">
       <div class="panel prose">
         <h2>ما نفعله</h2>
-        <p>نوفّر مجموعة أساسية من الأسمدة النيتروجينية والبوتاسية والمركبات الذائبة ومحسّنات التربة والأسمدة الورقية، ونشرح لكل منتج تركيبه والمحاصيل التي يُستخدم فيها وطريقة إضافته وتوقيته خلال الموسم.</p>
-        <p>الفكرة بسيطة: المزارع يحتاج أن يعرف ماذا يشتري، وبأي كمية، ومتى يضيفه. لذلك كل صفحة منتج في هذا الموقع تحتوي على جدول جرعات، وطريقة استخدام خطوة بخطوة، وتحذيرات، وقابلية الخلط مع المبيدات والأسمدة الأخرى.</p>
+        <p>يضم الكتالوج المنتجات التي أُضيفت صورها، مع الاسم والتركيبة وحجم العبوة الظاهرين. وإذا لم تظهر بيانات الاستخدام أو الجرعة، نوضح ذلك بدلًا من تخمينها.</p>
+        <p>يمكن استخدام أدوات الموقع لمتابعة الطقس والحصول على قراءة أولية لصورة النبات. تُراجع تعليمات الاستخدام على الملصق، ويُستعان بمهندس زراعي عند الحاجة.</p>
 
         <h2>كيف نعمل</h2>
-        <p>نبدأ بمعرفة المحصول والمساحة ونوع التربة، ثم نراجع برنامج التسميد الحالي. إذا كان هناك تحليل تربة أو مياه، نقرأه قبل تحديد الكميات. بعد ذلك نتفق على الكمية وموعد التوريد، ونبقى متاحين لأي تعديل خلال الموسم.</p>
+        <p>للاستفسار عن منتج أو معلومات غير ظاهرة في الصور، تواصل عبر بيانات الاتصال المنشورة في الموقع.</p>
 
         <h2>ما لا نفعله</h2>
-        <p>لا نبيع منتجًا بوصفه علاجًا سحريًا، ولا ننشر أرقامًا غير مأخوذة من التحليل، ولا نوصي بخلطات غير مجرّبة. وإذا كانت الجرعة تعتمد على تحليل التربة أو مرحلة النمو، نكتب ذلك صريحًا بدلًا من وضع رقم تقديري.</p>
+        <p>لا نعرض أسعارًا غير مؤكدة ولا ننشر جرعات غير موثقة. لا تكفي صورة واحدة لتأكيد تشخيص مرض نباتي أو وصف علاج.</p>
 
         <h2>قيم نعمل بها</h2>
         <ul class="value-list">
@@ -562,7 +564,7 @@ def page_about(products):
         <div class="panel" style="margin-top:14px">
           <h3 style="margin-bottom:8px">تغطية التوريد</h3>
           <p style="font-size:.86rem;color:var(--ink-soft);margin:0">
-            التوصيل متاح داخل محافظات الدلتا والقاهرة الكبرى والصعيد حسب الكمية، ويُتفق على الموعد والتكلفة عند تأكيد الطلب.
+            للاستفسار عن التوصيل ونطاقه وموعده، يُرجى التواصل عبر الهاتف أو واتساب.
           </p>
         </div>
       </div>
@@ -637,7 +639,7 @@ def page_contact(products):
           </div>
           <button class="btn btn-primary" type="submit">إرسال الاستفسار</button>
           <p class="form-status" id="form-status" role="status"></p>
-          <p class="form-note">هذا نموذج توضيحي: لا تُرسل البيانات إلى أي جهة ولا تُحفظ.</p>
+          <p class="form-note">حاليًا لا تُرسل بيانات النموذج ولا تُحفظ.</p>
         </form>
       </div>
 
@@ -666,7 +668,64 @@ def page_contact(products):
     return head("اتصل بنا", "تواصل مع أجرو مون: واتساب، هاتف، ونموذج استفسار توضيحي.", prefix, "contact.html", path="contact.html") + body + footer(prefix)
 
 
+def page_catalog_product(p):
+    prefix = "../"
+    images = p.get("images", [])
+    labels = p.get("image_labels", [])
+    extra = []
+    for i, image in enumerate(images[1:], start=1):
+        label = labels[i] if i < len(labels) else "صورة العبوة"
+        extra.append(
+            '<figure><img src="{prefix}{image}" alt="{name} — {label}" loading="lazy" decoding="async">'
+            '<figcaption>{label}</figcaption></figure>'.format(
+                prefix=prefix, image=image, name=p["name"], label=label
+            )
+        )
+    gallery = ('<section class="product-gallery" aria-label="أحجام العبوة">' + "".join(extra) + '</section>') if extra else ""
+    desc = "\n".join("<p>{}</p>".format(item) for item in p.get("desc", []))
+    tags = "\n".join("<li>{}</li>".format(tag) for tag in p.get("tags", []))
+    body = """
+<main>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <a href="../index.html">الرئيسية</a><span>/</span><a href="../products.html">المنتجات</a><span>/</span>{name}
+    </nav>
+    <section class="product-hero">
+      <div class="product-media">{pack}<span class="photo-note">صورة المنتج المرفقة</span></div>
+      <div>
+        <ul class="chips">{tags}</ul>
+        <h1 class="product-title">{name}</h1>
+        <p class="product-lead">{lead}</p>
+        <p class="card-pack-note">العبوة الظاهرة: {weight}</p>
+        <div class="hero-actions" style="margin-top:16px">
+          <a class="btn btn-primary" href="../contact.html">استفسر عن المنتج</a>
+          <a class="btn btn-ghost" href="../products.html">العودة للكتالوج</a>
+        </div>
+      </div>
+    </section>
+    {gallery}
+    <section class="block">
+      <h2>وصف المنتج</h2>
+      {desc}
+    </section>
+    <section class="section" style="padding:6px 0 18px"><div style="max-width:470px">{weather}</div></section>
+  </div>
+</main>
+""".format(
+        name=p["name"], pack=pack_html(p, cls="product-main", prefix=prefix), tags=tags,
+        lead=p.get("lead", ""), weight=p["pack"]["weight"], gallery=gallery, desc=desc,
+        weather=weather_block(prefix),
+    )
+    return head(
+        p["name"], p.get("lead", ""), prefix, "products.html",
+        path="products/{}.html".format(p["slug"]),
+        image=images[0] if images else None,
+    ) + body + footer(prefix)
+
+
 def page_product(p, products, index):
+    if p.get("catalog_only"):
+        return page_catalog_product(p)
     prefix = "../"
     comp_rows = "\n".join(
         "<tr><td>{k}</td><td>{v}</td></tr>".format(k=k, v=v) for k, v in p["composition"]
@@ -915,11 +974,11 @@ def page_diagnose(products):
           <h3>إزاي تستخدم الصفحة</h3>
           <ol class="dx-list dx-list-num">
             <li>صوّر ورقة واضحة في ضوء النهار وخليها قريبة في أغلب الصورة.</li>
-            <li>الصورة بتتعالج على جهازك؛ أول تحميل للموديل حوالي 16 ميجا.</li>
-            <li>راجع المحصول والورقة وأكّد قبل ما تظهر الإرشادات.</li>
+            <li>الصورة بتتعالج على جهازك؛ الموديل الأساسي حوالي 16 ميجا، وبعض المحاصيل لها موديل متخصص إضافي حوالي 6.3 ميجا.</li>
+            <li>اختيار المحصول الصحيح والصورة الواضحة يقلل خلط أنواع الأوراق.</li>
             <li>لو التصنيف غير مدعوم أو الدرجة قليلة، افتح الإرشاد اليدوي.</li>
           </ol>
-          <p class="note-line">الموديل يتعرف على 28 تصنيفًا. مرجع الإرشاد يربط 14 فئة بالمحصول، منها 7 حالات مرضية فقط لها صفحة توصية محددة؛ الحالات الأخرى لا يظهر لها علاج من الصورة. درجة النموذج ليست نسبة دقة مضمونة.</p>
+          <p class="note-line">يستخدم الموقع موديلًا عامًا من 28 فئة، وموديلًا متخصصًا من 13 فئة للذرة والأرز والقمح. لا يغطي ذلك كل النباتات؛ النتيجة احتمال أولي وليست نسبة دقة مضمونة، ولا تظهر خطوات مرضية إلا عند مطابقة مرجع الإرشاد.</p>
         </aside>
       </div>
 
@@ -929,12 +988,12 @@ def page_diagnose(products):
         {weather}
       </div>
 
-      <p class="note-line dx-attrib">الموديل المستخدم في القراءة: PlantDoc EfficientNet-B0 — من إعداد MHkhan50 — رخصة CC BY 4.0، والقراءة بتحصل على جهاز الزائر.</p>
+      <p class="note-line dx-attrib">الموديل الأساسي: PlantDoc EfficientNet-B0 من إعداد MHkhan50 (CC BY 4.0). الموديل المتخصص للمحاصيل من إعداد Wambugu Kinyua (MIT). المعالجة تتم على جهازك ولا تُرفع الصورة.</p>
     </div>
   </section>
 </main>
 <script src="assets/js/diagnosis-audio-clips.js?v=20261212-24" defer></script>
-<script src="assets/js/diagnose.js?v=20261215-08" defer></script>
+<script src="assets/js/diagnose.js?v=20261216-02" defer></script>
 """.format(weather=weather_block(prefix))
     return head(
         "تشخيص النبات",
@@ -977,6 +1036,7 @@ def main():
         cut = html.find("</head>")
         if cut != -1:
             html = html[:cut + 7] + fix_percent(html[cut + 7:])
+        html = "\n".join(line.rstrip() for line in html.splitlines()) + "\n"
         full = os.path.join(out_dir, path)
         with open(full, "w", encoding="utf-8") as f:
             f.write(html)

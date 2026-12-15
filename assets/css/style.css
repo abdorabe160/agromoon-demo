@@ -339,6 +339,7 @@ strong,b{font-weight:600}
 .weather-advice svg{width:15px;height:15px;flex:0 0 15px;margin-top:4px;color:var(--lime)}
 .weather-advice.warn svg{color:var(--orange)}
 .weather-note{font-size:.68rem;color:var(--ink-3);margin:12px 0 0}
+.weather-time{font-size:.72rem;color:var(--ink-2);margin-top:4px;line-height:1.5}
 .weather-fallback{font-size:.86rem;color:var(--ink-2);padding:6px 0 2px}
 .weather-alert{
   display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
@@ -403,6 +404,8 @@ strong,b{font-weight:600}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;
 }
 .card-analysis{font-size:.76rem;color:var(--ink-3);margin-bottom:10px;line-height:1.65}
+.card-pack-note{display:block;color:var(--ink-2);font-size:.76rem;line-height:1.6;margin:0}
+.card-description{font-size:.75rem;color:var(--ink-3);line-height:1.7;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:5.1em}
 .card-foot{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   margin-top:auto;padding-top:10px;border-top:1px solid var(--line);
@@ -617,6 +620,37 @@ strong,b{font-weight:600}
 }
 .product-title{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:500;margin-bottom:8px}
 .product-lead{color:var(--ink-2);font-size:.98rem;line-height:1.85}
+.product-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:10px 0 24px}
+.product-gallery figure{margin:0;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);text-align:center}
+.product-gallery img{display:block;width:100%;height:220px;object-fit:contain;border-radius:12px}
+.product-gallery figcaption{color:var(--ink-2);font-size:.78rem;margin-top:8px}
+
+/* صورة الهيرو الجديدة: مساحة واضحة للعنوان العربي فوق الحقل */
+.hero{
+  background:
+    linear-gradient(90deg,rgba(7,12,8,.10),rgba(7,12,8,.64)),
+    url("../img/hero-agromoon.webp") 50% 48%/cover no-repeat,
+    var(--bg);
+}
+.hero-inner{display:block;max-width:1320px;margin-inline:auto}
+.hero-copy{max-width:690px}
+.hero p{color:#e2e9df}
+.hero-stage{display:none!important}
+.hero-note{display:none}
+@media(max-width:899px){.hero-inner{padding-top:clamp(40px,10vw,66px)}.hero-stage{display:none!important}}
+@media(max-width:600px){.hero{background-position:72% center}}
+@media(max-width:480px){
+  .catalog-grid,.products-strip{grid-template-columns:1fr;gap:12px}
+  .catalog-grid .card,.products-strip .card{display:grid;grid-template-columns:minmax(88px,34%) minmax(0,1fr);align-items:stretch}
+  .catalog-grid .card-media,.products-strip .card-media{height:100%;min-height:172px;padding:6px}
+  .catalog-grid .card-media .pack,.products-strip .card-media .pack,
+  .catalog-grid .card-media .pack-photo,.products-strip .card-media .pack-photo{height:100%}
+  .catalog-grid .card-media .pack-photo img,.products-strip .card-media .pack-photo img{height:100%;max-height:190px;aspect-ratio:auto;object-fit:contain}
+  .catalog-grid .card-body,.products-strip .card-body{min-width:0;padding:11px}
+  .catalog-grid .card-description,.products-strip .card-description{min-height:0;-webkit-line-clamp:2}
+  .catalog-grid .card-foot,.products-strip .card-foot{gap:5px;flex-wrap:wrap;padding-top:8px}
+  .catalog-grid .card-pack-note,.products-strip .card-pack-note{font-size:.69rem}
+}
 .price-block{display:flex;align-items:center;gap:12px;margin:16px 0 4px;flex-wrap:wrap}
 .price-block .price{font-size:1.25rem}
 .price-block .price small{font-size:.72rem;margin-top:2px}
@@ -1001,6 +1035,7 @@ body.has-install-bar .notify-card{margin-bottom:96px}
   .weather-grid b{font-size:.92rem}
   .weather-advice{margin-top:11px;font-size:.77rem;padding:10px 11px;line-height:1.65;gap:7px}
   .weather-note{font-size:.6rem;margin-top:8px;line-height:1.6}
+  .weather-time{font-size:.62rem}
   .city-select{min-height:40px;padding:6px 10px;font-size:.78rem;max-width:126px}
 
   /* --- رأس الصفحات الداخلية --- */

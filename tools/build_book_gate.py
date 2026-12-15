@@ -47,6 +47,20 @@ CLASS_MATCH = {
     "Tomato two spotted spider mites leaf": ("الطماطم", "العنكبوت الأحمر"),
     "grape leaf": ("العنب", "HEALTHY"),
     "grape leaf black rot": (None, None),
+    # Specialist ViT classes for maize, rice, and wheat.
+    "Corn___Common_Rust": (None, None),
+    "Corn___Gray_Leaf_Spot": (None, None),
+    "Corn___Healthy": ("الذرة الشامية", "HEALTHY"),
+    "Invalid": (None, None),
+    "Potato___Early_Blight": ("البطاطس", "الندوة المبكرة البدرية"),
+    "Potato___Healthy": ("البطاطس", "HEALTHY"),
+    "Potato___Late_Blight": ("البطاطس", "الندوة المتأخرة"),
+    "Rice___Brown_Spot": (None, None),
+    "Rice___Healthy": ("الأرز", "HEALTHY"),
+    "Rice___Leaf_Blast": ("الأرز", "اللفحة"),
+    "Wheat___Brown_Rust": (None, None),
+    "Wheat___Healthy": ("القمح", "HEALTHY"),
+    "Wheat___Yellow_Rust": ("القمح", "الصدأ الأصفر المخطط"),
 }
 
 
@@ -70,6 +84,9 @@ def main():
 
     labels_path = os.path.join(ROOT, "model", "plantdoc", "labels.json")
     labels = json.load(open(labels_path, encoding="utf-8"))["classes"]
+    specialist_labels_path = os.path.join(ROOT, "model", "maize-health", "labels.json")
+    specialist_labels = json.load(open(specialist_labels_path, encoding="utf-8"))["classes"]
+    labels.extend(label for label in specialist_labels if label not in labels)
 
     class_map, dropped = {}, []
     for label in labels:

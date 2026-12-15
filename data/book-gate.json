@@ -5,8 +5,8 @@
  "counts": {
   "crops": 62,
   "entries": 258,
-  "accepted_classes": 14,
-  "refused_classes": 14
+  "accepted_classes": 22,
+  "refused_classes": 19
  },
  "crops": [
   {
@@ -1852,6 +1852,71 @@
    "crop_page": 219,
    "entry_page": null
   },
-  "grape leaf black rot": null
+  "grape leaf black rot": null,
+  "Corn___Common_Rust": null,
+  "Corn___Gray_Leaf_Spot": null,
+  "Corn___Healthy": {
+   "crop_ar": "الذرة الشامية",
+   "entry_ar": null,
+   "healthy": true,
+   "crop_page": 45,
+   "entry_page": null
+  },
+  "Invalid": null,
+  "Potato___Early_Blight": {
+   "crop_ar": "البطاطس",
+   "entry_ar": "الندوة المبكرة البدرية",
+   "healthy": false,
+   "crop_page": 89,
+   "entry_page": 101,
+   "entry_type": "فطريات"
+  },
+  "Potato___Healthy": {
+   "crop_ar": "البطاطس",
+   "entry_ar": null,
+   "healthy": true,
+   "crop_page": 89,
+   "entry_page": null
+  },
+  "Potato___Late_Blight": {
+   "crop_ar": "البطاطس",
+   "entry_ar": "الندوة المتأخرة",
+   "healthy": false,
+   "crop_page": 89,
+   "entry_page": 106,
+   "entry_type": "فطريات"
+  },
+  "Rice___Brown_Spot": null,
+  "Rice___Healthy": {
+   "crop_ar": "الأرز",
+   "entry_ar": null,
+   "healthy": true,
+   "crop_page": 41,
+   "entry_page": null
+  },
+  "Rice___Leaf_Blast": {
+   "crop_ar": "الأرز",
+   "entry_ar": "اللفحة",
+   "healthy": false,
+   "crop_page": 41,
+   "entry_page": 42,
+   "entry_type": "فطريات"
+  },
+  "Wheat___Brown_Rust": null,
+  "Wheat___Healthy": {
+   "crop_ar": "القمح",
+   "entry_ar": null,
+   "healthy": true,
+   "crop_page": 3,
+   "entry_page": null
+  },
+  "Wheat___Yellow_Rust": {
+   "crop_ar": "القمح",
+   "entry_ar": "الصدأ الأصفر المخطط",
+   "healthy": false,
+   "crop_page": 3,
+   "entry_page": 5,
+   "entry_type": "فطريات"
+  }
  }
 }

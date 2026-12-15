@@ -60,6 +60,15 @@
     advice: document.getElementById("w-advice"),
     icon: document.getElementById("w-icon")
   };
+  var timeEl = null;
+  if (el.place && el.place.parentNode) {
+    timeEl = document.createElement("div");
+    timeEl.className = "weather-time";
+    timeEl.setAttribute("aria-live", "polite");
+    el.place.parentNode.appendChild(timeEl);
+  }
+  var noteEl = root.querySelector(".weather-note");
+  if (noteEl) noteEl.textContent = "بيانات مباشرة من Open-Meteo · الرش ممنوع من 12 ظهرًا حتى الغروب · أوقات القاهرة تتغير تلقائيًا مع التوقيت الصيفي.";
 
   var stored = null;
   try { stored = window.localStorage.getItem("agromoon_city"); } catch (e) {}
@@ -74,7 +83,16 @@
     el.advice.innerHTML = (warn ? ICONS.rain : ICONS.sun) + "<span>" + html + "</span>";
   }
 
-  function sprayAdvice(t, wind, rain) {
+  function sprayAdvice(t, wind, rain, timeInfo) {
+    var timing = window.AgroMoonSpray && window.AgroMoonSpray.sprayTime
+      ? window.AgroMoonSpray.sprayTime(timeInfo && timeInfo.currentTime, timeInfo && timeInfo.sunset)
+      : null;
+    if (timing && timing.forbidden) {
+      var sunsetText = timing.sunsetLabel ? " (الغروب " + timing.sunsetLabel + " بتوقيت القاهرة)" : "";
+      setAdvice("الرش محظور من 12 ظهرًا حتى غروب الشمس" + sunsetText + ". يفضّل تأجيل الرش لبعد المغرب.", true);
+      return;
+    }
+
     var reasons = [];
     var caution = [];
     var bad = false;
@@ -91,14 +109,14 @@
     else if (t < 12) { caution.push("الجو بارد نسبيًا"); }
 
     if (bad) {
-      setAdvice("الأفضل تأجيل الرش الآن: " + reasons.join("، ") + ". راجع الجو بعد ساعات.", true);
+      setAdvice("الأفضل تأجيل الرش الآن: " + reasons.join("، ") + ".", true);
       return;
     }
     if (caution.length) {
       setAdvice("الرش ممكن مع حذر: " + caution.join("، ") + ". جرّب مساحة صغيرة أولًا وراقب الورق.", true);
       return;
     }
-    setAdvice("الظروف مناسبة للرش الآن: رياح هادئة، ولا فرصة أمطار تُذكر، والحرارة معتدلة. أفضل نافذة عادة من الفجر حتى 9 صباحًا أو بعد العصر.", false);
+    setAdvice("الظروف مناسبة للرش الآن من ناحية الطقس. التزم بملصق المستحضر وتجنب فترة المنع اليومية.", false);
   }
 
   function fail() {
@@ -126,6 +144,8 @@
     if (typeof rainProb !== "number") rainProb = 0;
     var wind = typeof cur.wind_speed_10m === "number" ? cur.wind_speed_10m : 0;
     var hum = typeof cur.relative_humidity_2m === "number" ? cur.relative_humidity_2m : null;
+    var currentTime = typeof cur.time === "string" ? cur.time : "";
+    var sunset = daily.sunset && daily.sunset.length ? daily.sunset[0] : "";
 
     root.classList.remove("is-loading");
     if (el.body) el.body.style.display = "";
@@ -135,12 +155,18 @@
     el.temp.innerHTML = Math.round(t) + '<span>°</span>';
     el.cond.textContent = info[0];
     el.place.textContent = city.name;
+    if (timeEl) {
+      var cairoClock = window.AgroMoonSpray && window.AgroMoonSpray.sprayTime
+        ? window.AgroMoonSpray.sprayTime(currentTime, sunset).cairoTime
+        : "";
+      timeEl.textContent = cairoClock ? "بتوقيت القاهرة: " + cairoClock : "التوقيت المحلي للقاهرة";
+    }
     if (el.icon) el.icon.innerHTML = ICONS[info[1]];
     el.hum.innerHTML = hum === null ? "—" : '<span dir="ltr">' + Math.round(hum) + "%</span>";
     el.wind.innerHTML = '<span dir="ltr">' + Math.round(wind) + "</span> كم/س";
     el.rain.innerHTML = '<span dir="ltr">' + Math.round(rainProb) + "%</span>";
 
-    sprayAdvice(t, wind, rainProb);
+    sprayAdvice(t, wind, rainProb, { currentTime: currentTime, sunset: sunset });
   }
 
   function load(idx) {
@@ -154,7 +180,7 @@
     var url = "https://api.open-meteo.com/v1/forecast" +
       "?latitude=" + city.lat + "&longitude=" + city.lon +
       "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
-      "&daily=precipitation_probability_max&forecast_days=1&timezone=Africa%2FCairo";
+      "&daily=precipitation_probability_max,sunrise,sunset&forecast_days=1&timezone=Africa%2FCairo";
 
     fetch(url, { headers: { Accept: "application/json" } })
       .then(function (r) {
@@ -179,7 +205,7 @@
     var url = "https://api.open-meteo.com/v1/forecast" +
       "?latitude=" + place.lat + "&longitude=" + place.lon +
       "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
-      "&daily=precipitation_probability_max&forecast_days=1&timezone=Africa%2FCairo";
+      "&daily=precipitation_probability_max,sunrise,sunset&forecast_days=1&timezone=Africa%2FCairo";
     fetch(url, { headers: { Accept: "application/json" } })
       .then(function (r) { return r.json(); })
       .then(function (data) {
