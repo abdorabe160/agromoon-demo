@@ -414,6 +414,7 @@
     if (!result) return;
     document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
     result.innerHTML = "";
+    result.className = "dx-result" + (cfg.healthy ? " is-healthy" : "");
     result.hidden = false;
 
     var head = el("div", "dx-result-head");
@@ -426,6 +427,17 @@
       head.appendChild(b);
     }
     result.appendChild(head);
+
+    if (cfg.healthy) {
+      var healthySummary = el("div", "dx-health-summary");
+      healthySummary.setAttribute("role", "status");
+      healthySummary.appendChild(el("span", "dx-health-mark", "✓"));
+      var healthyCopy = el("div", "dx-health-copy");
+      healthyCopy.appendChild(el("strong", null, "الورقة تبدو سليمة"));
+      healthyCopy.appendChild(el("p", null, "الموديل ما رصدش علامة مرض واضحة في الورقة الظاهرة. ده تقييم للورقة المصوّرة فقط، ومش ضمان إن باقي النبات خالٍ من المشاكل."));
+      healthySummary.appendChild(healthyCopy);
+      result.appendChild(healthySummary);
+    }
 
     if (cfg.disclaimer) {
       var warn = el("p", "dx-disclaimer");
@@ -984,28 +996,31 @@
       return;
     }
 
-    // بوابة الكتاب: المحصول والمرض لازم يكونوا في المرجع، وإلا مفيش تشخيص خالص
-    var gate = gateCheck(top.label);
-    if (!gate.ok) {
-      aiProgress(null, "");
-      aiTopClear();
-      if (gate.reason === "gate_unavailable") {
-        aiBadgeSet("المرجع غير متاح مؤقتًا", "warn");
-        aiError("قراءة الصورة ظهرت، لكن مرجع الإرشادات لم يتحمّل؛ لذلك لن أظهر علاجًا الآن. جرّب اختيار الصورة مرة أخرى، أو افتح الإرشاد اليدوي.");
-        setStatus("مرجع الإرشادات غير متاح مؤقتًا.", true);
-        openManual();
-        return;
-      }
-      aiBadgeSet("تصنيف خارج المرجع", "bad");
-      aiRejectBook();
-      openManual();
-      if (window.console && console.warn) console.warn("gate refused", top.label, gate.reason, pctText);
-      return;
-    }
-
     var tone = top.score >= CONFIDENT ? "" : "warn";
     var badge = "درجة الموديل " + pctText;
     var healthy = Boolean(entry.healthy);
+
+    // الورقة السليمة نتيجة مستقلة ولا تحتاج إدراجًا في مرجع الأمراض أو علاجًا.
+    // تظل فئات المرض مربوطة ببوابة الكتاب قبل عرض أي إرشاد علاجي.
+    if (!healthy) {
+      var gate = gateCheck(top.label);
+      if (!gate.ok) {
+        aiProgress(null, "");
+        aiTopClear();
+        if (gate.reason === "gate_unavailable") {
+          aiBadgeSet("المرجع غير متاح مؤقتًا", "warn");
+          aiError("قراءة الصورة ظهرت، لكن مرجع الإرشادات لم يتحمّل؛ لذلك لن أظهر علاجًا الآن. جرّب اختيار الصورة مرة أخرى، أو افتح الإرشاد اليدوي.");
+          setStatus("مرجع الإرشادات غير متاح مؤقتًا.", true);
+          openManual();
+          return;
+        }
+        aiBadgeSet("تصنيف خارج المرجع", "bad");
+        aiRejectBook();
+        openManual();
+        if (window.console && console.warn) console.warn("gate refused", top.label, gate.reason, pctText);
+        return;
+      }
+    }
 
     aiBadgeSet(badge, tone, scoreParts);
     aiProgress(null, healthy
@@ -1034,22 +1049,22 @@
     }
 
     renderResult({
-      eyebrow: healthy ? "قراءة من الصورة — ورقة تبدو سليمة" : "قراءة من الصورة — احتمال مطابق",
-      title: healthy ? "الموديل شايف ورقة سليمة — " + entry.crop : "أقرب احتمال: " + entry.crop + " — " + entry.disease,
+      eyebrow: healthy ? "حالة الورقة — سليمة مبدئيًا" : "قراءة من الصورة — احتمال مطابق",
+      title: healthy ? "الورقة تبدو سليمة — " + entry.crop : "أقرب احتمال: " + entry.crop + " — " + entry.disease,
       badge: badge,
       badgeParts: scoreParts,
       badgeTone: tone,
-      disclaimer: "الصورة اتقرت على جهازك بموديل PlantDoc. الدرجة هي مخرج النموذج وليست نسبة دقة مضمونة؛ راجع اسم المحصول والصورة قبل الإرشادات. الصورة لا تُرفع لأي سيرفر، والنتيجة لا تغني عن مهندس زراعة.",
+      disclaimer: healthy
+        ? "قراءة إرشادية على جهازك، ودرجة النموذج مش نسبة دقة مضمونة. لو في أعراض على أجزاء تانية من النبات، صوّرها أو استخدم الإرشاد اليدوي. الصورة لا تُرفع لأي سيرفر."
+        : "الصورة اتقرت على جهازك بموديل PlantDoc. الدرجة هي مخرج النموذج وليست نسبة دقة مضمونة؛ راجع اسم المحصول والصورة قبل الإرشادات. الصورة لا تُرفع لأي سيرفر، والنتيجة لا تغني عن مهندس زراعة.",
       healthy: healthy,
       agronomist: healthy ? "" : "لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.",
-      confirm: {
-        clue: healthy ? "لا تظهر علامة مرض واضحة على هذه الورقة فقط." : ((entry.causes && entry.causes[0] && entry.causes[0].detail) || "قارن شكل الإصابة بمرجع موثوق قبل العلاج."),
-        line: healthy
-          ? "هل المحصول هو " + entry.crop + " والصورة لورقة واضحة منه؟"
-          : "هل المحصول هو " + entry.crop + " والعلامة الموضحة فوق ظاهرة فعلًا؟",
-        label: healthy ? "أيوه، اعرض المتابعة" : "العلامة والمحصول مطابقان، اعرض الخطوات"
+      confirm: healthy ? null : {
+        clue: (entry.causes && entry.causes[0] && entry.causes[0].detail) || "قارن شكل الإصابة بمرجع موثوق قبل العلاج.",
+        line: "هل المحصول هو " + entry.crop + " والعلامة الموضحة فوق ظاهرة فعلًا؟",
+        label: "العلامة والمحصول مطابقان، اعرض الخطوات"
       },
-      causeTitle: healthy ? "ماذا تعني القراءة؟" : "علامات تحتاج مقارنة قبل اعتبارها مرضًا",
+      causeTitle: healthy ? "اللي ظهر في الصورة" : "علامات تحتاج مقارنة قبل اعتبارها مرضًا",
       stepsTitle: healthy ? "متابعة الورقة" : "ماذا تعمل الآن؟",
       prevTitle: entry.prev_title || (healthy ? "الوقاية والمتابعة" : "ملاحظات الوقاية"),
       causes: entry.causes || [],

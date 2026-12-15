@@ -83,7 +83,48 @@
 .dx-confirm-clue{margin:0 0 10px;padding:11px 13px;border-radius:8px;background:var(--surface-2);color:var(--ink-2);font-size:.84rem}
 .dx-confirm-clue strong{color:#fff}
 
+/* النتيجة السليمة تستخدم أخضر الهوية وتظهر مباشرة بلا خطوة تأكيد. */
+.dx-result.is-healthy{
+  border-color:rgba(65,185,61,.38);
+  background:linear-gradient(160deg,rgba(65,185,61,.08),transparent 48%),var(--surface);
+}
+.dx-health-summary{
+  display:flex;align-items:flex-start;gap:12px;min-width:0;
+  margin:14px 0 0;padding:14px;border:1px solid rgba(65,185,61,.28);
+  border-radius:var(--radius-sm);background:rgba(65,185,61,.08);
+}
+.dx-health-mark{
+  display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;
+  border-radius:50%;background:var(--lime);color:#05140A;
+  font:700 1rem/1 var(--font-display);
+}
+.dx-health-copy{min-width:0}
+.dx-health-copy strong{display:block;color:var(--lime-3);line-height:1.65}
+.dx-health-copy p{margin:4px 0 0;color:var(--ink-2);font-size:.84rem;line-height:1.8;overflow-wrap:anywhere}
+.dx-result.is-healthy .dx-disclaimer{background:rgba(65,185,61,.08);border-color:rgba(65,185,61,.2);color:var(--ink-2)}
+
 @media (max-width:620px){
+  .dx-layout,.dx-layout>*,.dx-card,.dx-side,.dx-result,.dx-result-head,.dx-details{min-width:0;max-width:100%}
+  .dx-card,.dx-result{padding:14px}
+  .dx-step{align-items:flex-start}
+  .dx-step b{min-width:0;line-height:1.75;overflow-wrap:anywhere}
+  .dx-result-head h2{font-size:1.12rem;line-height:1.75;padding-block:.04em .08em;overflow-wrap:anywhere}
+  .dx-result h3,.dx-result p,.dx-result li,.dx-result a,.dx-result button{overflow-wrap:anywhere}
+  .dx-result p,.dx-result li{line-height:1.8}
+  .dx-file{min-width:0}
+  .dx-file .btn{width:100%;min-height:46px;white-space:normal;line-height:1.65;text-align:center;overflow-wrap:anywhere}
+  .dx-file-meta{flex:1 1 100%;min-width:0;overflow-wrap:anywhere;line-height:1.7}
+  .dx-manual summary{align-items:flex-start;line-height:1.75}
+  .dx-manual summary>span:not(.dx-manual-number){flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+  .dx-reference summary{line-height:1.75;overflow-wrap:anywhere}
+  .dx-ai-head,.dx-top .dx-top-row{min-width:0;flex-wrap:wrap;align-items:flex-start}
+  .dx-result-head .dx-ai-badge{max-width:100%;white-space:normal;line-height:1.6;overflow-wrap:anywhere}
+  .dx-top .dx-top-label{min-width:0;overflow-wrap:anywhere}
+  .dx-confirm-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .dx-confirm-actions .dx-btn{width:100%;min-height:46px;padding:11px 14px;white-space:normal;line-height:1.65;overflow-wrap:anywhere}
+  .dx-health-summary{gap:10px;padding:12px}
+  .dx-health-copy{flex:1 1 0}
+  .dx-health-copy strong{line-height:1.75;overflow-wrap:anywhere}
   .dx-file-btn{width:100%}
   .dx-manual summary{min-height:50px;padding:9px 12px}
   .dx-manual-body{padding:12px}
