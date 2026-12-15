@@ -216,8 +216,32 @@
     placeHint();
   }
 
+  // على الموبايل التلميح بيتثبّت تحت الهيدر جوه الصفحة نفسها، مش عايم فوق المحتوى
+  function wantsDock() {
+    return !!(window.matchMedia && window.matchMedia("(max-width:879px)").matches);
+  }
+
+  function dockHint() {
+    if (!hint) return;
+    var dock = wantsDock(), isDocked = hint.classList.contains("tts-docked");
+    if (dock === isDocked) return;
+    if (dock) {
+      hint.classList.add("tts-docked");
+      hint.style.bottom = "";
+      var anchor = document.querySelector("main") || document.querySelector(".site-header");
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(hint, anchor);
+      else document.body.insertBefore(hint, document.body.firstChild);
+    } else {
+      hint.classList.remove("tts-docked");
+      document.body.appendChild(hint);
+      placeHint();
+    }
+  }
+
   function placeHint() {
     if (!hint || hint.hidden) return;
+    dockHint();
+    if (hint.classList.contains("tts-docked")) return;
     var bar = document.getElementById("install-bar"), bottom = 12;
     if (bar && !bar.hidden && bar.offsetHeight) bottom = bar.offsetHeight + 20;
     hint.style.bottom = bottom + "px";
@@ -249,6 +273,7 @@
       '<button type="button" class="tts-hint-x" aria-label="إخفاء التلميح">×</button>';
     document.body.appendChild(hint);
     hintText = hint.querySelector(".tts-hint-text");
+    dockHint();
     hint.querySelector(".tts-hint-x").addEventListener("click", function (e) {
       e.stopPropagation();
       hideHint(true);
