@@ -109,11 +109,13 @@
 
   // رسالة الرفض بكلام المالك نفسه (سطرين)، والأرقام بتفضل في سطر الفحص فوق
   var REJECT_LINES = ["انت بتهزر صح 😅", "دى مش صورة نبات، ابعت بقا صورة النبات الحقيقي"];
-  function aiReject() {
+  // رسالة المرجع: صورة نبات عدّت الفحص، بس المحصول أو المرض مش في كتاب التوصيات
+  var REJECT_BOOK_LINES = ["المحصول ده مش في المرجع، فمش هقدر أشخصه.", "جرّب محصول تاني أو اختار من الاختيارات اللي تحت."];
+  function aiRejectLines(lines) {
     if (!aiMsg) return;
     aiMsg.className = "dx-ai-msg error";
     aiMsg.innerHTML = "";
-    REJECT_LINES.forEach(function (line, i) {
+    lines.forEach(function (line, i) {
       var sp = document.createElement("span");
       sp.textContent = line;
       if (i) sp.style.display = "block";
@@ -121,6 +123,8 @@
     });
     if (aiBarWrap) aiBarWrap.hidden = true;
   }
+  function aiReject() { aiRejectLines(REJECT_LINES); }
+  function aiRejectBook() { aiRejectLines(REJECT_BOOK_LINES); }
 
   function aiBadgeSet(text, tone, parts) {
     if (!aiBadge) return;
@@ -743,8 +747,7 @@
       aiProgress(null, "");
       aiBadgeSet("");
       aiTopClear();
-      aiReject();
-      setStatus("مفيش تشخيص: الصورة مش من المحاصيل والأمراض اللي في المرجع. اختار صورة تانية، أو استخدم الاختيارات تحت.", true);
+      aiRejectBook();
       if (window.console && console.warn) console.warn("gate refused", top.label, gate.reason, pctText);
       return;
     }
