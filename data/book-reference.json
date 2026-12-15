@@ -1,0 +1,3536 @@
+{
+ "title_ar": "التوصيات المعتمدة لمكافحة الآفات الزراعية 2025 - لجنة مبيدات الآفات الزراعية، وزارة الزراعة واستصلاح الأراضى، جمهورية مصر العربية",
+ "edition": "2025 (ISBN 978-977-94-2226-8)",
+ "source_note": "Built from the text layer of the five PDFs the owner supplied (405 pages). Page numbers are the printed book page numbers. Every entry keeps the raw text-layer string it was read from, because that layer is corrupted for some letters.",
+ "built_for": "AgroMoon image-diagnosis reference gate",
+ "sections": [
+  {
+   "kind": "pest",
+   "crop_ar": "القمح",
+   "crop_en": "Wheat",
+   "page": 3,
+   "group": "آفات المحاصيل الحقلية الشتويةأ",
+   "pdf_locator": "part1 p16",
+   "entries": [
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 3,
+     "pdf_locator": "part1 p16",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "التفحم السائب فى القمح",
+     "type_ar": "فطريات",
+     "page": 4,
+     "pdf_locator": "part1 p17",
+     "note": null,
+     "raw_text_layer": "التفحم السائب فى القمح"
+    },
+    {
+     "name_ar": "البياض الدقيقى فى القمح",
+     "type_ar": "فطريات",
+     "page": 5,
+     "pdf_locator": "part1 p18",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى فى القمح"
+    },
+    {
+     "name_ar": "الصدأ الأصفر المخطط",
+     "type_ar": "فطريات",
+     "page": 5,
+     "pdf_locator": "part1 p18",
+     "note": null,
+     "raw_text_layer": "الصدأ الأصفر المخطط"
+    },
+    {
+     "name_ar": "أمراض الفيوزاريوم فى القمح",
+     "type_ar": "فطريات",
+     "page": 7,
+     "pdf_locator": "part1 p20",
+     "note": null,
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 7,
+     "pdf_locator": "part1 p20",
+     "note": null,
+     "raw_text_layer": null
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الفول البلدى",
+   "crop_en": "Faba bean",
+   "page": 8,
+   "group": "آفات المحاصيل الحقلية الشتويةأ",
+   "pdf_locator": "part1 p21",
+   "entries": [
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 8,
+     "pdf_locator": "part1 p21",
+     "note": null,
+     "raw_text_layer": "المنالمن"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 9,
+     "pdf_locator": "part1 p22",
+     "note": null,
+     "raw_text_layer": "العنكبوت االحمر"
+    },
+    {
+     "name_ar": "التبقع البنى",
+     "type_ar": "فطريات",
+     "page": 9,
+     "pdf_locator": "part1 p22",
+     "note": null,
+     "raw_text_layer": "التبقع البنى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "البصل",
+   "crop_en": "Onion",
+   "page": 10,
+   "group": "آفات المحاصيل الحقلية الشتويةأ",
+   "pdf_locator": "part1 p23",
+   "entries": [
+    {
+     "name_ar": "التربس",
+     "type_ar": "حشرات",
+     "page": 10,
+     "pdf_locator": "part1 p23",
+     "note": "name_from_running_footer",
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 11,
+     "pdf_locator": "part1 p24",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    },
+    {
+     "name_ar": "العفن الأبيض",
+     "type_ar": "فطريات",
+     "page": 13,
+     "pdf_locator": "part1 p26",
+     "note": null,
+     "raw_text_layer": "البصل العفن الأبيض"
+    },
+    {
+     "name_ar": "اللطعة الأرجوانية",
+     "type_ar": "فطريات",
+     "page": 14,
+     "pdf_locator": "part1 p27",
+     "note": null,
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "مرض الجذر القرنفلى",
+     "type_ar": "فطريات",
+     "page": 15,
+     "pdf_locator": "part1 p28",
+     "note": null,
+     "raw_text_layer": null
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الثوم",
+   "crop_en": "Garlic",
+   "page": 16,
+   "group": "آفات المحاصيل الحقلية الشتويةأ",
+   "pdf_locator": "part1 p29",
+   "entries": [
+    {
+     "name_ar": "التربس",
+     "type_ar": "حشرات",
+     "page": 16,
+     "pdf_locator": "part1 p29",
+     "note": "name_from_running_footer",
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "أكاروس جفاف رؤوس الثوم",
+     "type_ar": "أكاروسات",
+     "page": 17,
+     "pdf_locator": "part1 p30",
+     "note": null,
+     "raw_text_layer": "اكاروس جفاف رؤوس الثوم"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 17,
+     "pdf_locator": "part1 p30",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    },
+    {
+     "name_ar": "مرض الصدأ فى الثوم",
+     "type_ar": "فطريات",
+     "page": 19,
+     "pdf_locator": "part1 p32",
+     "note": null,
+     "raw_text_layer": "مرض الصدأ فى الثوم"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "بنجر السكر",
+   "crop_en": "Sugar beet",
+   "page": 20,
+   "group": "آفات المحاصيل الحقلية الشتويةأ",
+   "pdf_locator": "part1 p33",
+   "entries": [
+    {
+     "name_ar": "خنفساء البنجر السلحفائية",
+     "type_ar": "حشرات",
+     "page": 20,
+     "pdf_locator": "part1 p33",
+     "note": null,
+     "raw_text_layer": "خنفساء البنجر السلحفائية"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 21,
+     "pdf_locator": "part1 p34",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "صانعات الأنفاق",
+     "type_ar": "حشرات",
+     "page": 24,
+     "pdf_locator": "part1 p37",
+     "note": null,
+     "raw_text_layer": "صانعات االنفاق"
+    },
+    {
+     "name_ar": "ذبابة أوراق البنجر",
+     "type_ar": "حشرات",
+     "page": 25,
+     "pdf_locator": "part1 p38",
+     "note": null,
+     "raw_text_layer": "ذبابة أوراق البنجر"
+    },
+    {
+     "name_ar": "تبقع الأوراق",
+     "type_ar": "فطريات",
+     "page": 26,
+     "pdf_locator": "part1 p39",
+     "note": null,
+     "raw_text_layer": "تبقع ا لأوراق"
+    },
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 29,
+     "pdf_locator": "part1 p42",
+     "note": null,
+     "raw_text_layer": null
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "البرسيم",
+   "crop_en": "",
+   "page": 30,
+   "group": "آفات المحاصيل الحقلية الشتويةأ",
+   "pdf_locator": "part1 p43",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 30,
+     "pdf_locator": "part1 p43",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "القطن",
+   "crop_en": "Cotton",
+   "page": 31,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p44",
+   "entries": [
+    {
+     "name_ar": "الحفار",
+     "type_ar": "حشرات",
+     "page": 31,
+     "pdf_locator": "part1 p44",
+     "note": null,
+     "raw_text_layer": "الحفار"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 32,
+     "pdf_locator": "part1 p45",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 32,
+     "pdf_locator": "part1 p45",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "دودة ورق القطن فقس حديث",
+     "type_ar": "حشرات",
+     "page": 33,
+     "pdf_locator": "part1 p46",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن فقس حديث"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 33,
+     "pdf_locator": "part1 p46",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "ديدان اللوز",
+     "type_ar": "حشرات",
+     "page": 35,
+     "pdf_locator": "part1 p48",
+     "note": null,
+     "raw_text_layer": "ديدان اللوز"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 38,
+     "pdf_locator": "part1 p51",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 39,
+     "pdf_locator": "part1 p52",
+     "note": null,
+     "raw_text_layer": "اعفان الجذور وموت البادرات"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الكركدية",
+   "crop_en": "Roselle",
+   "page": 40,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p53",
+   "entries": [
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 40,
+     "pdf_locator": "part1 p53",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الأرز",
+   "crop_en": "Rice",
+   "page": 41,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p54",
+   "entries": [
+    {
+     "name_ar": "الديدان الدموية فى الأرز (الشتل)",
+     "type_ar": "حشرات",
+     "page": 41,
+     "pdf_locator": "part1 p54",
+     "note": null,
+     "raw_text_layer": "الديدان الدموية فى الأرز الشتل"
+    },
+    {
+     "name_ar": "اللفحة",
+     "type_ar": "فطريات",
+     "page": 42,
+     "pdf_locator": "part1 p55",
+     "note": null,
+     "raw_text_layer": "اللفحة"
+    },
+    {
+     "name_ar": "التفحم الكاذب",
+     "type_ar": "فطريات",
+     "page": 42,
+     "pdf_locator": "part1 p55",
+     "note": null,
+     "raw_text_layer": "التفحم الكاذب"
+    },
+    {
+     "name_ar": "عفن القدم واستطالة البادرات",
+     "type_ar": "فطريات",
+     "page": 43,
+     "pdf_locator": "part1 p56",
+     "note": null,
+     "raw_text_layer": "عفن القدم واستطالة البادرات البكاناعفن القدم واستطالة البادرات البكانا"
+    },
+    {
+     "name_ar": "ابيضاض القمة النيماتودى",
+     "type_ar": "نيماتودا",
+     "page": 44,
+     "pdf_locator": "part1 p57",
+     "note": null,
+     "raw_text_layer": "ابيضاض القمه النيماتودي"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الذرة الشامية",
+   "crop_en": "Maize (corn)",
+   "page": 45,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p58",
+   "entries": [
+    {
+     "name_ar": "الدودة القارضة",
+     "type_ar": "حشرات",
+     "page": 45,
+     "pdf_locator": "part1 p58",
+     "note": null,
+     "raw_text_layer": "الدودة القارضة"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 46,
+     "pdf_locator": "part1 p59",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "دودة الحشد الخريفية",
+     "type_ar": "حشرات",
+     "page": 46,
+     "pdf_locator": "part1 p59",
+     "note": null,
+     "raw_text_layer": "دودة الحشد الخريفية"
+    },
+    {
+     "name_ar": "ثاقبات الذرة",
+     "type_ar": "حشرات",
+     "page": 48,
+     "pdf_locator": "part1 p61",
+     "note": null,
+     "raw_text_layer": "ثاقبات الذرة"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 48,
+     "pdf_locator": "part1 p61",
+     "note": null,
+     "raw_text_layer": "اعفان الجذور وموت البادرات"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "قصب السكر",
+   "crop_en": "Sugarcane",
+   "page": 50,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p63",
+   "entries": [
+    {
+     "name_ar": "الحشرة القشرية الرخوة",
+     "type_ar": "حشرات",
+     "page": 50,
+     "pdf_locator": "part1 p63",
+     "note": null,
+     "raw_text_layer": "الحشرة القشرية الرخوة"
+    },
+    {
+     "name_ar": "دودة القصب الكبرى",
+     "type_ar": "حشرات",
+     "page": 51,
+     "pdf_locator": "part1 p64",
+     "note": null,
+     "raw_text_layer": "دودة القصب الكربى"
+    },
+    {
+     "name_ar": "التفحم السوطى",
+     "type_ar": "فطريات",
+     "page": 52,
+     "pdf_locator": "part1 p65",
+     "note": null,
+     "raw_text_layer": "التفحم السوطى"
+    },
+    {
+     "name_ar": "عفن الجذور فى قصب السكر",
+     "type_ar": "فطريات",
+     "page": 53,
+     "pdf_locator": "part1 p66",
+     "note": null,
+     "raw_text_layer": "عفن الجذور فى قصب السكر"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الفول السودانى",
+   "crop_en": "Groundnut (peanut)",
+   "page": 54,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p67",
+   "entries": [
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 54,
+     "pdf_locator": "part1 p67",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 54,
+     "pdf_locator": "part1 p67",
+     "note": null,
+     "raw_text_layer": "اعفان الجذور وموت البادرات"
+    },
+    {
+     "name_ar": "تبقع الأوراق",
+     "type_ar": "فطريات",
+     "page": 55,
+     "pdf_locator": "part1 p68",
+     "note": null,
+     "raw_text_layer": "تبقع الأوراق"
+    },
+    {
+     "name_ar": "أعفان الثمار",
+     "type_ar": "فطريات",
+     "page": 56,
+     "pdf_locator": "part1 p69",
+     "note": null,
+     "raw_text_layer": "أعفان الثمار"
+    },
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 56,
+     "pdf_locator": "part1 p69",
+     "note": null,
+     "raw_text_layer": "نيماتودا تعقد الجذور"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "السمسم",
+   "crop_en": "Sesame",
+   "page": 57,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p70",
+   "entries": [
+    {
+     "name_ar": "العفن الفحمى",
+     "type_ar": "فطريات",
+     "page": 57,
+     "pdf_locator": "part1 p70",
+     "note": null,
+     "raw_text_layer": "العفن الفحمي"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 58,
+     "pdf_locator": "part1 p71",
+     "note": null,
+     "raw_text_layer": "أعفان الجذور وموت البادرات"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "دوار الشمس",
+   "crop_en": "Sunflower",
+   "page": 59,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p72",
+   "entries": [
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 59,
+     "pdf_locator": "part1 p72",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 59,
+     "pdf_locator": "part1 p72",
+     "note": null,
+     "raw_text_layer": "أعفان الجذور وموت البادرات"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "فول الصويا",
+   "crop_en": "Soybean",
+   "page": 60,
+   "group": "آفات المحاصيل الحقلية الصيفيةب",
+   "pdf_locator": "part1 p73",
+   "entries": [
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 60,
+     "pdf_locator": "part1 p73",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الطماطم",
+   "crop_en": "Tomato",
+   "page": 61,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part1 p74",
+   "entries": [
+    {
+     "name_ar": "الدودة القارضة",
+     "type_ar": "حشرات",
+     "page": 61,
+     "pdf_locator": "part1 p74",
+     "note": null,
+     "raw_text_layer": "الدودة القارضة"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 62,
+     "pdf_locator": "part1 p75",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 66,
+     "pdf_locator": "part1 p79",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "حشرة توتا أبسليوتا",
+     "type_ar": "حشرات",
+     "page": 67,
+     "pdf_locator": "part1 p80",
+     "note": null,
+     "raw_text_layer": "حشرة توتا ابسليوتا"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 69,
+     "pdf_locator": "part1 p82",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "دودة اللوز الأمريكية",
+     "type_ar": "حشرات",
+     "page": 72,
+     "pdf_locator": "part1 p85",
+     "note": null,
+     "raw_text_layer": "دودة اللوز الأمريكية"
+    },
+    {
+     "name_ar": "ديدان ثمار الطماطم",
+     "type_ar": "حشرات",
+     "page": 73,
+     "pdf_locator": "part1 p86",
+     "note": null,
+     "raw_text_layer": "ديدان ثمار الطماطم"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 74,
+     "pdf_locator": "part1 p87",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "صانعات الأنفاق جنس لريومايزا",
+     "type_ar": "حشرات",
+     "page": 74,
+     "pdf_locator": "part1 p87",
+     "note": null,
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "أعفان الثمار",
+     "type_ar": "فطريات",
+     "page": 77,
+     "pdf_locator": "part1 p90",
+     "note": null,
+     "raw_text_layer": "اعفان الثمار"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 78,
+     "pdf_locator": "part1 p91",
+     "note": null,
+     "raw_text_layer": "اعفان الجذور وموت البادرات"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 79,
+     "pdf_locator": "part1 p92",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "الندوة المبكرة البدرية",
+     "type_ar": "فطريات",
+     "page": 81,
+     "pdf_locator": "part1 p94",
+     "note": null,
+     "raw_text_layer": "الندوة المبكرة البدرية"
+    },
+    {
+     "name_ar": "الندوة المتأخرة",
+     "type_ar": "فطريات",
+     "page": 84,
+     "pdf_locator": "part1 p97",
+     "note": null,
+     "raw_text_layer": "الندوة المتأخرة"
+    },
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 87,
+     "pdf_locator": "part1 p100",
+     "note": null,
+     "raw_text_layer": "نيماتودا تعقد الجذور"
+    },
+    {
+     "name_ar": "(اسم غير مقروء من طبقة النص)",
+     "type_ar": "فطريات",
+     "page": 87,
+     "pdf_locator": "part1 p100",
+     "note": "name_lost_text_layer",
+     "raw_text_layer": null
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "البطاطس",
+   "crop_en": "Potato",
+   "page": 89,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p1",
+   "entries": [
+    {
+     "name_ar": "الدودة القارضة",
+     "type_ar": "حشرات",
+     "page": 89,
+     "pdf_locator": "part2 p1",
+     "note": null,
+     "raw_text_layer": "الدودة القارضة"
+    },
+    {
+     "name_ar": "الحفار",
+     "type_ar": "حشرات",
+     "page": 90,
+     "pdf_locator": "part2 p2",
+     "note": null,
+     "raw_text_layer": "الحفار"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 91,
+     "pdf_locator": "part2 p3",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 91,
+     "pdf_locator": "part2 p3",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "دودة درنات البطاطس فى الحقل",
+     "type_ar": "حشرات",
+     "page": 93,
+     "pdf_locator": "part2 p5",
+     "note": null,
+     "raw_text_layer": "دودة درنات البطاطس فى الحقل"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 95,
+     "pdf_locator": "part2 p7",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 96,
+     "pdf_locator": "part2 p8",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "القشرة السوداء",
+     "type_ar": "فطريات",
+     "page": 97,
+     "pdf_locator": "part2 p9",
+     "note": "name_from_running_footer",
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 98,
+     "pdf_locator": "part2 p10",
+     "note": null,
+     "raw_text_layer": "البطاطس اعفان الجذور وموت البادرات"
+    },
+    {
+     "name_ar": "الذبول الفيوزاريومى",
+     "type_ar": "فطريات",
+     "page": 99,
+     "pdf_locator": "part2 p11",
+     "note": null,
+     "raw_text_layer": "البطاطس الذبول الفيوزاريومي"
+    },
+    {
+     "name_ar": "العفن الأبيض الأسكلروتينى",
+     "type_ar": "فطريات",
+     "page": 100,
+     "pdf_locator": "part2 p12",
+     "note": null,
+     "raw_text_layer": "البطاطس العفن البيض السكلروتيني"
+    },
+    {
+     "name_ar": "العفن الجاف",
+     "type_ar": "فطريات",
+     "page": 101,
+     "pdf_locator": "part2 p13",
+     "note": null,
+     "raw_text_layer": "العفن الجاف"
+    },
+    {
+     "name_ar": "الندوة المبكرة البدرية",
+     "type_ar": "فطريات",
+     "page": 101,
+     "pdf_locator": "part2 p13",
+     "note": null,
+     "raw_text_layer": "الندوة المبكرة البدرية"
+    },
+    {
+     "name_ar": "الندوة المتأخرة",
+     "type_ar": "فطريات",
+     "page": 106,
+     "pdf_locator": "part2 p18",
+     "note": null,
+     "raw_text_layer": "الندوة المتأخرة"
+    },
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 111,
+     "pdf_locator": "part2 p23",
+     "note": null,
+     "raw_text_layer": "البطاطس نيماتودا تعقد الجذور"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "البطاطا",
+   "crop_en": "Sweet potato",
+   "page": 112,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p24",
+   "entries": [
+    {
+     "name_ar": "نيماتودا التقرح",
+     "type_ar": "نيماتودا",
+     "page": 112,
+     "pdf_locator": "part2 p24",
+     "note": null,
+     "raw_text_layer": "نيماتودا التقرح"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 112,
+     "pdf_locator": "part2 p24",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 113,
+     "pdf_locator": "part2 p25",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 114,
+     "pdf_locator": "part2 p26",
+     "note": null,
+     "raw_text_layer": "العنكبوت الحمر"
+    },
+    {
+     "name_ar": "أعفان الجذور",
+     "type_ar": "فطريات",
+     "page": 115,
+     "pdf_locator": "part2 p27",
+     "note": null,
+     "raw_text_layer": "اعفان الجذور"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الجزر",
+   "crop_en": "Carrot",
+   "page": 116,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p28",
+   "entries": [
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 116,
+     "pdf_locator": "part2 p28",
+     "note": null,
+     "raw_text_layer": "العنكبوت الحمر"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 116,
+     "pdf_locator": "part2 p28",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "اللفت",
+   "crop_en": "Turnip",
+   "page": 117,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p29",
+   "entries": [
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 117,
+     "pdf_locator": "part2 p29",
+     "note": null,
+     "raw_text_layer": "نيماتودا تعقد الجذور"
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 117,
+     "pdf_locator": "part2 p29",
+     "note": null,
+     "raw_text_layer": "المن"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الفلفل",
+   "crop_en": "Pepper",
+   "page": 118,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p30",
+   "entries": [
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 118,
+     "pdf_locator": "part2 p30",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "التربس",
+     "type_ar": "حشرات",
+     "page": 118,
+     "pdf_locator": "part2 p30",
+     "note": "name_from_running_footer",
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 119,
+     "pdf_locator": "part2 p31",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 120,
+     "pdf_locator": "part2 p32",
+     "note": null,
+     "raw_text_layer": "دورة ورق القطن"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 120,
+     "pdf_locator": "part2 p32",
+     "note": null,
+     "raw_text_layer": "العنكبوت الحمر"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 121,
+     "pdf_locator": "part2 p33",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الباذنجان",
+   "crop_en": "",
+   "page": 122,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p34",
+   "entries": [
+    {
+     "name_ar": "العفن الرمادى",
+     "type_ar": "فطريات",
+     "page": 122,
+     "pdf_locator": "part2 p34",
+     "note": null,
+     "raw_text_layer": "الفلفل العفن الرمادى"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 122,
+     "pdf_locator": "part2 p34",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 123,
+     "pdf_locator": "part2 p35",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الخيار",
+   "crop_en": "Cucumber",
+   "page": 124,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p36",
+   "entries": [
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 124,
+     "pdf_locator": "part2 p36",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 126,
+     "pdf_locator": "part2 p38",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "صانعات الأنفاق",
+     "type_ar": "حشرات",
+     "page": 128,
+     "pdf_locator": "part2 p40",
+     "note": null,
+     "raw_text_layer": "صانعات الأنفاق"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 128,
+     "pdf_locator": "part2 p40",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 129,
+     "pdf_locator": "part2 p41",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "أعفان الثمار",
+     "type_ar": "فطريات",
+     "page": 131,
+     "pdf_locator": "part2 p43",
+     "note": null,
+     "raw_text_layer": "اعفان الثمار"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 131,
+     "pdf_locator": "part2 p43",
+     "note": null,
+     "raw_text_layer": "اعفان الجذور وموت البادرات"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 134,
+     "pdf_locator": "part2 p46",
+     "note": null,
+     "raw_text_layer": "الخيار البياض الدقيقى"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 136,
+     "pdf_locator": "part2 p48",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    },
+    {
+     "name_ar": "لفحة الساق الصمغية",
+     "type_ar": "فطريات",
+     "page": 139,
+     "pdf_locator": "part2 p51",
+     "note": null,
+     "raw_text_layer": "لفحة الساق الصمغية"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الكوسة",
+   "crop_en": "Courgette (zucchini)",
+   "page": 140,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p52",
+   "entries": [
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 140,
+     "pdf_locator": "part2 p52",
+     "note": null,
+     "raw_text_layer": "نيماتودا تعقد الجذور"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 140,
+     "pdf_locator": "part2 p52",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 141,
+     "pdf_locator": "part2 p53",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "القرع العسلى",
+   "crop_en": "Pumpkin",
+   "page": 142,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p54",
+   "entries": [
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 142,
+     "pdf_locator": "part2 p54",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 142,
+     "pdf_locator": "part2 p54",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "كوسة اللب",
+   "crop_en": "Summer squash",
+   "page": 143,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p55",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 143,
+     "pdf_locator": "part2 p55",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "البطيخ",
+   "crop_en": "Watermelon",
+   "page": 144,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p56",
+   "entries": [
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 144,
+     "pdf_locator": "part2 p56",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 146,
+     "pdf_locator": "part2 p58",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 147,
+     "pdf_locator": "part2 p59",
+     "note": null,
+     "raw_text_layer": "البياض الزغبي"
+    },
+    {
+     "name_ar": "لفحة الساق الصمغية",
+     "type_ar": "فطريات",
+     "page": 148,
+     "pdf_locator": "part2 p60",
+     "note": null,
+     "raw_text_layer": "لفحة الساق الصمغية"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "بطيخ اللب",
+   "crop_en": "Melon (seeded)",
+   "page": 149,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p61",
+   "entries": [
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 149,
+     "pdf_locator": "part2 p61",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 149,
+     "pdf_locator": "part2 p61",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 150,
+     "pdf_locator": "part2 p62",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 150,
+     "pdf_locator": "part2 p62",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 151,
+     "pdf_locator": "part2 p63",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "لفحة الساق الصمغية",
+     "type_ar": "فطريات",
+     "page": 151,
+     "pdf_locator": "part2 p63",
+     "note": null,
+     "raw_text_layer": "لفحة الساق الصمغية"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 152,
+     "pdf_locator": "part2 p64",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الشمام",
+   "crop_en": "Muskmelon",
+   "page": 153,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p65",
+   "entries": [
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 153,
+     "pdf_locator": "part2 p65",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "لفحة الساق الصمغية",
+     "type_ar": "فطريات",
+     "page": 154,
+     "pdf_locator": "part2 p66",
+     "note": null,
+     "raw_text_layer": "لفحة الساق الصمغية"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الكانتالوب",
+   "crop_en": "Cantaloupe",
+   "page": 155,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p67",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 155,
+     "pdf_locator": "part2 p67",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 156,
+     "pdf_locator": "part2 p68",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "ذباب المقات",
+     "type_ar": "حشرات",
+     "page": 156,
+     "pdf_locator": "part2 p68",
+     "note": null,
+     "raw_text_layer": "ذباب المقات"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 157,
+     "pdf_locator": "part2 p69",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 157,
+     "pdf_locator": "part2 p69",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 158,
+     "pdf_locator": "part2 p70",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 159,
+     "pdf_locator": "part2 p71",
+     "note": null,
+     "raw_text_layer": "أعفان الجذور وموت البادرات"
+    },
+    {
+     "name_ar": "لفحة الساق الصمغية",
+     "type_ar": "فطريات",
+     "page": 160,
+     "pdf_locator": "part2 p72",
+     "note": null,
+     "raw_text_layer": "لفحة الساق الصمغية"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الشهد",
+   "crop_en": "Shahd melon",
+   "page": 161,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p73",
+   "entries": [
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 161,
+     "pdf_locator": "part2 p73",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 161,
+     "pdf_locator": "part2 p73",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 162,
+     "pdf_locator": "part2 p74",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الفاصوليا",
+   "crop_en": "Common bean",
+   "page": 163,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p75",
+   "entries": [
+    {
+     "name_ar": "صانعات الأنفاق",
+     "type_ar": "حشرات",
+     "page": 163,
+     "pdf_locator": "part2 p75",
+     "note": null,
+     "raw_text_layer": "صانعات النفاق"
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 164,
+     "pdf_locator": "part2 p76",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 165,
+     "pdf_locator": "part2 p77",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "الصدأ",
+     "type_ar": "فطريات",
+     "page": 166,
+     "pdf_locator": "part2 p78",
+     "note": null,
+     "raw_text_layer": "الصدأ"
+    },
+    {
+     "name_ar": "تبقع الأوراق",
+     "type_ar": "فطريات",
+     "page": 167,
+     "pdf_locator": "part2 p79",
+     "note": null,
+     "raw_text_layer": "تبقع الأوراق"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 167,
+     "pdf_locator": "part2 p79",
+     "note": null,
+     "raw_text_layer": "أعفان الجذور وموت البادرات"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "اللوبيا",
+   "crop_en": "Cowpea",
+   "page": 168,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p80",
+   "entries": [
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 168,
+     "pdf_locator": "part2 p80",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "دودة قرون اللوبيا",
+     "type_ar": "حشرات",
+     "page": 168,
+     "pdf_locator": "part2 p80",
+     "note": null,
+     "raw_text_layer": "دودة قرون اللوبيا"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 169,
+     "pdf_locator": "part2 p81",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "البسلة",
+   "crop_en": "Pea",
+   "page": 170,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p82",
+   "entries": [
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 170,
+     "pdf_locator": "part2 p82",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 170,
+     "pdf_locator": "part2 p82",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 171,
+     "pdf_locator": "part2 p83",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "الصدأ",
+     "type_ar": "فطريات",
+     "page": 171,
+     "pdf_locator": "part2 p83",
+     "note": null,
+     "raw_text_layer": "الصدأ"
+    },
+    {
+     "name_ar": "لفحة الأسكوكيتا",
+     "type_ar": "فطريات",
+     "page": 172,
+     "pdf_locator": "part2 p84",
+     "note": null,
+     "raw_text_layer": "لفحة الأسكوكيتا"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "البامية",
+   "crop_en": "Okra",
+   "page": 173,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p85",
+   "entries": [
+    {
+     "name_ar": "دودة اللوز الشوكية",
+     "type_ar": "حشرات",
+     "page": 173,
+     "pdf_locator": "part2 p85",
+     "note": null,
+     "raw_text_layer": "دودة اللوز الشوكية"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 174,
+     "pdf_locator": "part2 p86",
+     "note": null,
+     "raw_text_layer": "البامية دودة ورق القطن"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 175,
+     "pdf_locator": "part2 p87",
+     "note": null,
+     "raw_text_layer": "البامية الذبابة البيضاء"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 176,
+     "pdf_locator": "part2 p88",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 177,
+     "pdf_locator": "part2 p89",
+     "note": null,
+     "raw_text_layer": "نيماتودا تعقد الجذور"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الكرنب",
+   "crop_en": "Cabbage",
+   "page": 178,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p90",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 178,
+     "pdf_locator": "part2 p90",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 178,
+     "pdf_locator": "part2 p90",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 179,
+     "pdf_locator": "part2 p91",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "أبو دقيق الكرنب",
+     "type_ar": "حشرات",
+     "page": 179,
+     "pdf_locator": "part2 p91",
+     "note": null,
+     "raw_text_layer": "ابو دقيق الكرنب"
+    },
+    {
+     "name_ar": "الفراشة ذات الظهر الماسى",
+     "type_ar": "حشرات",
+     "page": 180,
+     "pdf_locator": "part2 p92",
+     "note": null,
+     "raw_text_layer": "الفراشه ذات الظهر الماسى"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 181,
+     "pdf_locator": "part2 p93",
+     "note": null,
+     "raw_text_layer": "العنكبوت الحمر"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 181,
+     "pdf_locator": "part2 p93",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 182,
+     "pdf_locator": "part2 p94",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "أعفان الجذور وموت البادرات",
+     "type_ar": "فطريات",
+     "page": 182,
+     "pdf_locator": "part2 p94",
+     "note": null,
+     "raw_text_layer": "اعفان الجذور وموت البادرات"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "البروكلى",
+   "crop_en": "",
+   "page": 183,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p95",
+   "entries": [
+    {
+     "name_ar": "أبو دقيق الكرنب",
+     "type_ar": "حشرات",
+     "page": 183,
+     "pdf_locator": "part2 p95",
+     "note": null,
+     "raw_text_layer": "ابو دقيق الكرنب"
+    },
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 183,
+     "pdf_locator": "part2 p95",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "القرنبيط",
+   "crop_en": "Cauliflower",
+   "page": 184,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p96",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 184,
+     "pdf_locator": "part2 p96",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "الذبابة البيضاء",
+     "type_ar": "حشرات",
+     "page": 185,
+     "pdf_locator": "part2 p97",
+     "note": null,
+     "raw_text_layer": "الذبابة البيضاء"
+    },
+    {
+     "name_ar": "العفن الأبيض الأسكلروتينى",
+     "type_ar": "فطريات",
+     "page": 186,
+     "pdf_locator": "part2 p98",
+     "note": null,
+     "raw_text_layer": "العفن االبيض االسكلروتينى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الخرشوف",
+   "crop_en": "Artichoke",
+   "page": 187,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p99",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 187,
+     "pdf_locator": "part2 p99",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الخس",
+   "crop_en": "Lettuce",
+   "page": 188,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p100",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 188,
+     "pdf_locator": "part2 p100",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "السبانخ",
+   "crop_en": "Spinach",
+   "page": 189,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part2 p101",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 189,
+     "pdf_locator": "part2 p101",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الفراولة",
+   "crop_en": "Strawberry",
+   "page": 190,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part3 p1",
+   "entries": [
+    {
+     "name_ar": "دودة ورق القطن",
+     "type_ar": "حشرات",
+     "page": 190,
+     "pdf_locator": "part3 p1",
+     "note": null,
+     "raw_text_layer": "دودة ورق القطن"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 190,
+     "pdf_locator": "part3 p1",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "أعفان الثمار",
+     "type_ar": "فطريات",
+     "page": 192,
+     "pdf_locator": "part3 p3",
+     "note": null,
+     "raw_text_layer": "اعفان الثمار"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 193,
+     "pdf_locator": "part3 p4",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "مرض عفن الجذور",
+     "type_ar": "فطريات",
+     "page": 194,
+     "pdf_locator": "part3 p5",
+     "note": null,
+     "raw_text_layer": "مرض عفن الجذور"
+    },
+    {
+     "name_ar": "تبقع الأوراق",
+     "type_ar": "فطريات",
+     "page": 195,
+     "pdf_locator": "part3 p6",
+     "note": null,
+     "raw_text_layer": "تبقع الأوراق"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الزراعات المحمية",
+   "crop_en": "Protected cultivation (greenhouse crops)",
+   "page": 196,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part3 p7",
+   "entries": [
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 196,
+     "pdf_locator": "part3 p7",
+     "note": "name_lost_text_layer",
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "نيماتودا (نوع ثانٍ غير محدد)",
+     "type_ar": "نيماتودا",
+     "page": 197,
+     "pdf_locator": "part3 p8",
+     "note": "name_lost_text_layer",
+     "raw_text_layer": null
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "المسطحات الخضراء",
+   "crop_en": "Turf / lawns",
+   "page": 197,
+   "group": "ثانياً آفات حماصيل الخضر",
+   "pdf_locator": "part3 p8",
+   "entries": [
+    {
+     "name_ar": "آفات المسطحات الخضراء",
+     "type_ar": "حشرات",
+     "page": 197,
+     "pdf_locator": "part3 p8",
+     "note": null,
+     "raw_text_layer": "آفات المسطحات الخضراء"
+    },
+    {
+     "name_ar": "تبقع أوراق",
+     "type_ar": "فطريات",
+     "page": 198,
+     "pdf_locator": "part3 p9",
+     "note": null,
+     "raw_text_layer": "تبقع أوراق"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الموالح",
+   "crop_en": "Citrus",
+   "page": 199,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p10",
+   "entries": [
+    {
+     "name_ar": "الحشرات القشرية",
+     "type_ar": "حشرات",
+     "page": 199,
+     "pdf_locator": "part3 p10",
+     "note": null,
+     "raw_text_layer": "الحشرات القشرية"
+    },
+    {
+     "name_ar": "ذباب الفاكهة",
+     "type_ar": "حشرات",
+     "page": 201,
+     "pdf_locator": "part3 p12",
+     "note": null,
+     "raw_text_layer": "ذباب الفاكهة"
+    },
+    {
+     "name_ar": "صانعات الأنفاق",
+     "type_ar": "حشرات",
+     "page": 203,
+     "pdf_locator": "part3 p14",
+     "note": null,
+     "raw_text_layer": "صانعات الأنفاق"
+    },
+    {
+     "name_ar": "أكاروس الموالح البنى",
+     "type_ar": "أكاروسات",
+     "page": 203,
+     "pdf_locator": "part3 p14",
+     "note": null,
+     "raw_text_layer": "اكاروس الموالح البنى"
+    },
+    {
+     "name_ar": "أكاروس الموالح الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 205,
+     "pdf_locator": "part3 p16",
+     "note": null,
+     "raw_text_layer": "اكاروس الموالح الحمر"
+    },
+    {
+     "name_ar": "أكاروس صدأ الموالح",
+     "type_ar": "أكاروسات",
+     "page": 205,
+     "pdf_locator": "part3 p16",
+     "note": null,
+     "raw_text_layer": "اكاروس صدأ الموالح"
+    },
+    {
+     "name_ar": "الأشنة",
+     "type_ar": "فطريات",
+     "page": 207,
+     "pdf_locator": "part3 p18",
+     "note": null,
+     "raw_text_layer": "الأشنة"
+    },
+    {
+     "name_ar": "التصمغ",
+     "type_ar": "فطريات",
+     "page": 208,
+     "pdf_locator": "part3 p19",
+     "note": null,
+     "raw_text_layer": "التصمغ"
+    },
+    {
+     "name_ar": "أعفان الثمار بعد الجمع",
+     "type_ar": "فطريات",
+     "page": 209,
+     "pdf_locator": "part3 p20",
+     "note": null,
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "نيماتودا التدهور البطئ فى الأشجار المثمرة",
+     "type_ar": "نيماتودا",
+     "page": 210,
+     "pdf_locator": "part3 p21",
+     "note": null,
+     "raw_text_layer": "نيماتودا التدهور البطئ فى الأشجار المثمرة"
+    },
+    {
+     "name_ar": "نيماتودا التدهور البطئ فى الغرس الحديث",
+     "type_ar": "نيماتودا",
+     "page": 211,
+     "pdf_locator": "part3 p22",
+     "note": null,
+     "raw_text_layer": "نيماتودا التدهور البطئ فى الغرس الحديث"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الموالح (البرتقال)",
+   "crop_en": "",
+   "page": 212,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p23",
+   "entries": [
+    {
+     "name_ar": "عفن السرة",
+     "type_ar": "فطريات",
+     "page": 212,
+     "pdf_locator": "part3 p23",
+     "note": null,
+     "raw_text_layer": "عفن السرة"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الماجنو",
+   "crop_en": "",
+   "page": 213,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p24",
+   "entries": [
+    {
+     "name_ar": "البق الدقيقى",
+     "type_ar": "حشرات",
+     "page": 213,
+     "pdf_locator": "part3 p24",
+     "note": null,
+     "raw_text_layer": "البق الدقيقى"
+    },
+    {
+     "name_ar": "الحشرات القشرية",
+     "type_ar": "حشرات",
+     "page": 213,
+     "pdf_locator": "part3 p24",
+     "note": null,
+     "raw_text_layer": "الحشرات القشرية"
+    },
+    {
+     "name_ar": "ذباب الفاكهة",
+     "type_ar": "حشرات",
+     "page": 214,
+     "pdf_locator": "part3 p25",
+     "note": null,
+     "raw_text_layer": "ذباب الفاكهة"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 215,
+     "pdf_locator": "part3 p26",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "لفحة الأزهار الأنثراكنوز",
+     "type_ar": "فطريات",
+     "page": 217,
+     "pdf_locator": "part3 p28",
+     "note": null,
+     "raw_text_layer": "لفحة الأزهار الأنرثاكنوز"
+    },
+    {
+     "name_ar": "العفن الهبابى",
+     "type_ar": "فطريات",
+     "page": 218,
+     "pdf_locator": "part3 p29",
+     "note": null,
+     "raw_text_layer": "الماجنو العفن الهبابى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "العنب",
+   "crop_en": "Grape",
+   "page": 219,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p30",
+   "entries": [
+    {
+     "name_ar": "البق الدقيقى",
+     "type_ar": "حشرات",
+     "page": 219,
+     "pdf_locator": "part3 p30",
+     "note": null,
+     "raw_text_layer": "البق الدقيقى"
+    },
+    {
+     "name_ar": "ذباب الفاكهة",
+     "type_ar": "حشرات",
+     "page": 220,
+     "pdf_locator": "part3 p31",
+     "note": null,
+     "raw_text_layer": "ذباب الفاكهة"
+    },
+    {
+     "name_ar": "التربس",
+     "type_ar": "حشرات",
+     "page": 220,
+     "pdf_locator": "part3 p31",
+     "note": "name_from_running_footer",
+     "raw_text_layer": null
+    },
+    {
+     "name_ar": "دودة ثمار العنب",
+     "type_ar": "حشرات",
+     "page": 221,
+     "pdf_locator": "part3 p32",
+     "note": null,
+     "raw_text_layer": "دودة ثمار العنب"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 223,
+     "pdf_locator": "part3 p34",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "أعفان الثمار",
+     "type_ar": "فطريات",
+     "page": 224,
+     "pdf_locator": "part3 p35",
+     "note": null,
+     "raw_text_layer": "اعفان الثمار"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 226,
+     "pdf_locator": "part3 p37",
+     "note": null,
+     "raw_text_layer": "العنب البياض الدقيقى"
+    },
+    {
+     "name_ar": "البياض الزغبى",
+     "type_ar": "فطريات",
+     "page": 231,
+     "pdf_locator": "part3 p42",
+     "note": null,
+     "raw_text_layer": "البياض الزغبى"
+    },
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 236,
+     "pdf_locator": "part3 p47",
+     "note": null,
+     "raw_text_layer": "نيماتودا تعقد الجذور"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "النخيل",
+   "crop_en": "Date palm",
+   "page": 237,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p48",
+   "entries": [
+    {
+     "name_ar": "سوسة النخيل الحمراء",
+     "type_ar": "حشرات",
+     "page": 237,
+     "pdf_locator": "part3 p48",
+     "note": null,
+     "raw_text_layer": "سة النخيل الحمراءسو"
+    },
+    {
+     "name_ar": "أكاروس غبار النخيل",
+     "type_ar": "أكاروسات",
+     "page": 237,
+     "pdf_locator": "part3 p48",
+     "note": null,
+     "raw_text_layer": "س غبار النخيلأكارو"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "نخيل السايكس",
+   "crop_en": "Cycas palm",
+   "page": 238,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p49",
+   "entries": [
+    {
+     "name_ar": "أبو دقيق السايكس",
+     "type_ar": "حشرات",
+     "page": 238,
+     "pdf_locator": "part3 p49",
+     "note": null,
+     "raw_text_layer": "ابو دقيق السايكس"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الزيتون",
+   "crop_en": "Olive",
+   "page": 239,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p50",
+   "entries": [
+    {
+     "name_ar": "الحشرات القشرية",
+     "type_ar": "حشرات",
+     "page": 239,
+     "pdf_locator": "part3 p50",
+     "note": null,
+     "raw_text_layer": "الحشرات القشرية"
+    },
+    {
+     "name_ar": "دودة أوراق الزيتون",
+     "type_ar": "حشرات",
+     "page": 240,
+     "pdf_locator": "part3 p51",
+     "note": null,
+     "raw_text_layer": "دودة أوراق الزيتون"
+    },
+    {
+     "name_ar": "تبقع الأوراق",
+     "type_ar": "فطريات",
+     "page": 240,
+     "pdf_locator": "part3 p51",
+     "note": null,
+     "raw_text_layer": "تبقع الأوراق"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الجوافة",
+   "crop_en": "Guava",
+   "page": 241,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p52",
+   "entries": [
+    {
+     "name_ar": "الحشرة القشرية الرخوة البولفيناريا",
+     "type_ar": "حشرات",
+     "page": 241,
+     "pdf_locator": "part3 p52",
+     "note": null,
+     "raw_text_layer": "الحشرة القشرية الرخوة البولفيناريا"
+    },
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 242,
+     "pdf_locator": "part3 p53",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "حلم صدأ أوراق الجوافة",
+     "type_ar": "أكاروسات",
+     "page": 242,
+     "pdf_locator": "part3 p53",
+     "note": null,
+     "raw_text_layer": "حلم صدأ أوراق الجوافة"
+    },
+    {
+     "name_ar": "الحلم المبطط على ثمار الجوافة",
+     "type_ar": "أكاروسات",
+     "page": 243,
+     "pdf_locator": "part3 p54",
+     "note": null,
+     "raw_text_layer": "الحلم المبطط على ثمار الجوافة"
+    },
+    {
+     "name_ar": "تبقع الأوراق",
+     "type_ar": "فطريات",
+     "page": 243,
+     "pdf_locator": "part3 p54",
+     "note": null,
+     "raw_text_layer": "تبقع الأوراق"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الرمان",
+   "crop_en": "Pomegranate",
+   "page": 244,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p55",
+   "entries": [
+    {
+     "name_ar": "المن",
+     "type_ar": "حشرات",
+     "page": 244,
+     "pdf_locator": "part3 p55",
+     "note": null,
+     "raw_text_layer": "المن"
+    },
+    {
+     "name_ar": "البق الدقيقى",
+     "type_ar": "حشرات",
+     "page": 244,
+     "pdf_locator": "part3 p55",
+     "note": null,
+     "raw_text_layer": "البق الدقيقى"
+    },
+    {
+     "name_ar": "أبو دقيق الرمان",
+     "type_ar": "حشرات",
+     "page": 245,
+     "pdf_locator": "part3 p56",
+     "note": null,
+     "raw_text_layer": null
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "التفاح",
+   "crop_en": "Apple",
+   "page": 245,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p56",
+   "entries": [
+    {
+     "name_ar": "حفار ساق التفاح",
+     "type_ar": "حشرات",
+     "page": 245,
+     "pdf_locator": "part3 p56",
+     "note": null,
+     "raw_text_layer": "حفار ساق التفاح"
+    },
+    {
+     "name_ar": "من التفاح الصوفى",
+     "type_ar": "حشرات",
+     "page": 246,
+     "pdf_locator": "part3 p57",
+     "note": null,
+     "raw_text_layer": "من التفاح الصوفى"
+    },
+    {
+     "name_ar": "الأكاروس الأحمر الأوروبى - البيض الشتوى",
+     "type_ar": "أكاروسات",
+     "page": 247,
+     "pdf_locator": "part3 p58",
+     "note": null,
+     "raw_text_layer": "الأكاروس الأحمر الأوروبى البيض الشتوى"
+    },
+    {
+     "name_ar": "الأكاروس الأحمر الأوروبى - الطور المتحرك",
+     "type_ar": "أكاروسات",
+     "page": 247,
+     "pdf_locator": "part3 p58",
+     "note": null,
+     "raw_text_layer": "الأكاروس الأحمر الأوروبي الطوار المتحركة"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 248,
+     "pdf_locator": "part3 p59",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 250,
+     "pdf_locator": "part3 p61",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "الجرب",
+     "type_ar": "فطريات",
+     "page": 252,
+     "pdf_locator": "part3 p63",
+     "note": null,
+     "raw_text_layer": "الجرب"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الكمثرى",
+   "crop_en": "",
+   "page": 253,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p64",
+   "entries": [
+    {
+     "name_ar": "الحشرات القشرية",
+     "type_ar": "حشرات",
+     "page": 253,
+     "pdf_locator": "part3 p64",
+     "note": null,
+     "raw_text_layer": "الحشرات القشرية"
+    },
+    {
+     "name_ar": "الأشنة",
+     "type_ar": "فطريات",
+     "page": 254,
+     "pdf_locator": "part3 p65",
+     "note": null,
+     "raw_text_layer": "الأشنة"
+    },
+    {
+     "name_ar": "اللفحة النارية",
+     "type_ar": "بكتيريا",
+     "page": 255,
+     "pdf_locator": "part3 p66",
+     "note": null,
+     "raw_text_layer": "اللفحة النارية"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الخوخ",
+   "crop_en": "Peach",
+   "page": 256,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p67",
+   "entries": [
+    {
+     "name_ar": "ذباب الفاكهة",
+     "type_ar": "حشرات",
+     "page": 256,
+     "pdf_locator": "part3 p67",
+     "note": null,
+     "raw_text_layer": "ذباب الفاكهة"
+    },
+    {
+     "name_ar": "العنكبوت الأحمر",
+     "type_ar": "أكاروسات",
+     "page": 256,
+     "pdf_locator": "part3 p67",
+     "note": null,
+     "raw_text_layer": "العنكبوت الأحمر"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 257,
+     "pdf_locator": "part3 p68",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    },
+    {
+     "name_ar": "العفن البنى",
+     "type_ar": "فطريات",
+     "page": 258,
+     "pdf_locator": "part3 p69",
+     "note": null,
+     "raw_text_layer": "العفن البنى"
+    },
+    {
+     "name_ar": "صدأ الخوخ",
+     "type_ar": "فطريات",
+     "page": 259,
+     "pdf_locator": "part3 p70",
+     "note": null,
+     "raw_text_layer": "صدأ الخوخ"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "المشمش",
+   "crop_en": "Apricot",
+   "page": 260,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p71",
+   "entries": [
+    {
+     "name_ar": "تجعد أوراق الخوخ",
+     "type_ar": "فطريات",
+     "page": 260,
+     "pdf_locator": "part3 p71",
+     "note": null,
+     "raw_text_layer": "جتعد أوراق الخوخ"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 260,
+     "pdf_locator": "part3 p71",
+     "note": null,
+     "raw_text_layer": "البياض الدقيقى"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الموز",
+   "crop_en": "Banana",
+   "page": 261,
+   "group": "ثالثاً آفات حماصيل الفاكهة",
+   "pdf_locator": "part3 p72",
+   "entries": [
+    {
+     "name_ar": "نيماتودا تعقد الجذور",
+     "type_ar": "نيماتودا",
+     "page": 261,
+     "pdf_locator": "part3 p72",
+     "note": null,
+     "raw_text_layer": "نيماتودا تعقد الجذور"
+    },
+    {
+     "name_ar": "البياض الدقيقى",
+     "type_ar": "فطريات",
+     "page": 261,
+     "pdf_locator": "part3 p72",
+     "note": null,
+     "raw_text_layer": null
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الحاصلات الزراعية المخزونة",
+   "crop_en": "",
+   "page": 263,
+   "group": "رابعاً آفات حماصيل متنوعه",
+   "pdf_locator": "part3 p74",
+   "entries": [
+    {
+     "name_ar": "حشرات الحبوب المخزونة",
+     "type_ar": "حشرات",
+     "page": 263,
+     "pdf_locator": "part3 p74",
+     "note": null,
+     "raw_text_layer": "حشرات الحبوب المخزونة"
+    },
+    {
+     "name_ar": "حشرات التمور المخزونة",
+     "type_ar": "حشرات",
+     "page": 264,
+     "pdf_locator": "part3 p75",
+     "note": null,
+     "raw_text_layer": "حشرات التمور المخزونة"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "المبانى فى الريف والخضر",
+   "crop_en": "",
+   "page": 265,
+   "group": "رابعاً آفات حماصيل متنوعه",
+   "pdf_locator": "part3 p76",
+   "entries": []
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "الحقول والمزارع وحدائق الفاكهة",
+   "crop_en": "",
+   "page": 265,
+   "group": "رابعاً آفات حماصيل متنوعه",
+   "pdf_locator": "part3 p76",
+   "entries": [
+    {
+     "name_ar": "النمل الأبيض",
+     "type_ar": "حشرات",
+     "page": 265,
+     "pdf_locator": "part3 p76",
+     "note": null,
+     "raw_text_layer": "النمل الأبيض"
+    },
+    {
+     "name_ar": "الفئران",
+     "type_ar": "فقاريات",
+     "page": 265,
+     "pdf_locator": "part3 p76",
+     "note": null,
+     "raw_text_layer": "الفئران"
+    }
+   ]
+  },
+  {
+   "kind": "pest",
+   "crop_ar": "القواقع",
+   "crop_en": "Snails and slugs",
+   "page": 266,
+   "group": "رابعاً آفات حماصيل متنوعه",
+   "pdf_locator": "part3 p77",
+   "entries": [
+    {
+     "name_ar": "القواقع",
+     "type_ar": "لافقاريات",
+     "page": 266,
+     "pdf_locator": "part3 p77",
+     "note": null,
+     "raw_text_layer": "القواقع"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "القمح",
+   "crop_en": "Wheat",
+   "page": 269,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p80",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 269,
+     "pdf_locator": "part3 p80",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    },
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 271,
+     "pdf_locator": "part3 p82",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    },
+    {
+     "name_ar": "حشيشة الصامة",
+     "name_en": "الصامة grass",
+     "page": 271,
+     "pdf_locator": "part3 p82",
+     "raw_text_layer": "حشيشة الصامة"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 274,
+     "pdf_locator": "part3 p85",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الشعير",
+   "crop_en": "",
+   "page": 275,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p86",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 275,
+     "pdf_locator": "part3 p86",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الكتان",
+   "crop_en": "Flax",
+   "page": 276,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p87",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 276,
+     "pdf_locator": "part3 p87",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "البصل الفتيل",
+   "crop_en": "Onion (seedling/transplant)",
+   "page": 277,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p88",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 277,
+     "pdf_locator": "part3 p88",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 277,
+     "pdf_locator": "part3 p88",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 279,
+     "pdf_locator": "part3 p90",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الثوم",
+   "crop_en": "Garlic",
+   "page": 280,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p91",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 280,
+     "pdf_locator": "part3 p91",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 281,
+     "pdf_locator": "part3 p92",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    },
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 282,
+     "pdf_locator": "part3 p93",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "بنجر السكر",
+   "crop_en": "Sugar beet",
+   "page": 283,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p94",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 283,
+     "pdf_locator": "part3 p94",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 284,
+     "pdf_locator": "part3 p95",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    },
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 286,
+     "pdf_locator": "part3 p97",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الحمص",
+   "crop_en": "Chickpea",
+   "page": 288,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p99",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 288,
+     "pdf_locator": "part3 p99",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "البرسيم المصرى",
+   "crop_en": "",
+   "page": 289,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p100",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 289,
+     "pdf_locator": "part3 p100",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "القطن",
+   "crop_en": "Cotton",
+   "page": 290,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p101",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 290,
+     "pdf_locator": "part3 p101",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "دوار الشمس",
+   "crop_en": "Sunflower",
+   "page": 291,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p1",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 291,
+     "pdf_locator": "part4 p1",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 291,
+     "pdf_locator": "part4 p1",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "حشيشة الأرانب",
+     "name_en": "wild oat (حشيشة الأرانب)",
+     "page": 291,
+     "pdf_locator": "part4 p1",
+     "raw_text_layer": "حشيشة الرانب"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الأرز",
+   "crop_en": "Rice",
+   "page": 292,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p2",
+   "entries": [
+    {
+     "name_ar": "حشائش الأرز (الشتل)",
+     "name_en": "rice-field weeds",
+     "page": 294,
+     "pdf_locator": "part4 p4",
+     "raw_text_layer": "حشائش الأرز الشتل"
+    },
+    {
+     "name_ar": "حشائش الأرز (البدار)",
+     "name_en": "rice-field weeds",
+     "page": 296,
+     "pdf_locator": "part4 p6",
+     "raw_text_layer": "حشائش الأرز البدار"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الذرة الشامية",
+   "crop_en": "Maize (corn)",
+   "page": 302,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p12",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 302,
+     "pdf_locator": "part4 p12",
+     "raw_text_layer": "الحشائش عريضة الأوراق"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 303,
+     "pdf_locator": "part4 p13",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "حشيشة السعد",
+     "name_en": "nutgrass (Cyperus rotundus)",
+     "page": 305,
+     "pdf_locator": "part4 p15",
+     "raw_text_layer": "حشيشة السعد"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الذرة الصفراء",
+   "crop_en": "Yellow maize",
+   "page": 306,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p16",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 306,
+     "pdf_locator": "part4 p16",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "حشيشة الأرانب",
+     "name_en": "wild oat (حشيشة الأرانب)",
+     "page": 306,
+     "pdf_locator": "part4 p16",
+     "raw_text_layer": "حشيشة الأرانب"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "قصب السكر",
+   "crop_en": "Sugarcane",
+   "page": 307,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p17",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 307,
+     "pdf_locator": "part4 p17",
+     "raw_text_layer": "الحشائش عريضة الأوراق"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 308,
+     "pdf_locator": "part4 p18",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الفول السودانى",
+   "crop_en": "Groundnut (peanut)",
+   "page": 309,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p19",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 309,
+     "pdf_locator": "part4 p19",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    },
+    {
+     "name_ar": "حشيشة الأرانب",
+     "name_en": "wild oat (حشيشة الأرانب)",
+     "page": 310,
+     "pdf_locator": "part4 p20",
+     "raw_text_layer": "حشيشة الأرانب"
+    },
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 310,
+     "pdf_locator": "part4 p20",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 311,
+     "pdf_locator": "part4 p21",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "حشيشة السعد",
+     "name_en": "nutgrass (Cyperus rotundus)",
+     "page": 312,
+     "pdf_locator": "part4 p22",
+     "raw_text_layer": "حشيشة السعد"
+    },
+    {
+     "name_ar": "الحشائش النجيلية الحولية والمعمرة",
+     "name_en": "grassy annual and perennial weeds",
+     "page": 313,
+     "pdf_locator": "part4 p23",
+     "raw_text_layer": "الحشائش النجيلية الحولية والمعمرة"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "فول الصويا",
+   "crop_en": "Soybean",
+   "page": 314,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p24",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 314,
+     "pdf_locator": "part4 p24",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الطماطم",
+   "crop_en": "Tomato",
+   "page": 315,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p25",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 315,
+     "pdf_locator": "part4 p25",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    },
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 316,
+     "pdf_locator": "part4 p26",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 317,
+     "pdf_locator": "part4 p27",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش النجيلية الحولية والمعمرة",
+     "name_en": "grassy annual and perennial weeds",
+     "page": 318,
+     "pdf_locator": "part4 p28",
+     "raw_text_layer": "الحشائش النجيلية الحولية والمعمرة"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "البطاطس",
+   "crop_en": "Potato",
+   "page": 319,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p29",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 319,
+     "pdf_locator": "part4 p29",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش النجيلية الحولية والمعمرة",
+     "name_en": "grassy annual and perennial weeds",
+     "page": 320,
+     "pdf_locator": "part4 p30",
+     "raw_text_layer": "الحشائش النجيلية الحولية والمعمرة"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 320,
+     "pdf_locator": "part4 p30",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    },
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 321,
+     "pdf_locator": "part4 p31",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "البطاطا",
+   "crop_en": "Sweet potato",
+   "page": 323,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p33",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 323,
+     "pdf_locator": "part4 p33",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "حشيشة السعد",
+     "name_en": "nutgrass (Cyperus rotundus)",
+     "page": 323,
+     "pdf_locator": "part4 p33",
+     "raw_text_layer": "حشيشة السعد"
+    },
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 324,
+     "pdf_locator": "part4 p34",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "البسلة",
+   "crop_en": "Pea",
+   "page": 325,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p35",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 325,
+     "pdf_locator": "part4 p35",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 326,
+     "pdf_locator": "part4 p36",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الفاصوليا",
+   "crop_en": "Common bean",
+   "page": 327,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p37",
+   "entries": [
+    {
+     "name_ar": "الحشائش النجيلية الحولية والمعمرة",
+     "name_en": "grassy annual and perennial weeds",
+     "page": 327,
+     "pdf_locator": "part4 p37",
+     "raw_text_layer": "الحشائش النجيلية الحولية والمعمرة"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 327,
+     "pdf_locator": "part4 p37",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "اللوبيا",
+   "crop_en": "Cowpea",
+   "page": 328,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p38",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 328,
+     "pdf_locator": "part4 p38",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "بطيخ اللب",
+   "crop_en": "Melon (seeded)",
+   "page": 329,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p39",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 329,
+     "pdf_locator": "part4 p39",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الباذنجان",
+   "crop_en": "",
+   "page": 330,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p40",
+   "entries": [
+    {
+     "name_ar": "حشيشة الأرانب",
+     "name_en": "wild oat (حشيشة الأرانب)",
+     "page": 330,
+     "pdf_locator": "part4 p40",
+     "raw_text_layer": "حشيشة الرانب"
+    },
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 330,
+     "pdf_locator": "part4 p40",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    },
+    {
+     "name_ar": "حشيشة السعد",
+     "name_en": "nutgrass (Cyperus rotundus)",
+     "page": 331,
+     "pdf_locator": "part4 p41",
+     "raw_text_layer": "حشيشة السعد"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الكرنب",
+   "crop_en": "Cabbage",
+   "page": 332,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p42",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية النجيلية",
+     "name_en": "grassy (narrow-leaf) annual weeds",
+     "page": 332,
+     "pdf_locator": "part4 p42",
+     "raw_text_layer": "الحشائش الحولية النجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 333,
+     "pdf_locator": "part4 p43",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الجزر",
+   "crop_en": "Carrot",
+   "page": 334,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p44",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 334,
+     "pdf_locator": "part4 p44",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الموالح",
+   "crop_en": "Citrus",
+   "page": 335,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p45",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية والمعمرة",
+     "name_en": "annual and perennial weeds",
+     "page": 335,
+     "pdf_locator": "part4 p45",
+     "raw_text_layer": "الحشائش الحولية والمعمرة"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 338,
+     "pdf_locator": "part4 p48",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش النجيلية الحولية والمعمرة",
+     "name_en": "grassy annual and perennial weeds",
+     "page": 339,
+     "pdf_locator": "part4 p49",
+     "raw_text_layer": "الحشائش النجيلية الحولية والمعمرة"
+    },
+    {
+     "name_ar": "حشيشة الأرانب",
+     "name_en": "wild oat (حشيشة الأرانب)",
+     "page": 339,
+     "pdf_locator": "part4 p49",
+     "raw_text_layer": "حشيشة الأرانب"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 340,
+     "pdf_locator": "part4 p50",
+     "raw_text_layer": "الحشائش الحولية عريضة الوراق"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "العنب",
+   "crop_en": "Grape",
+   "page": 341,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part4 p51",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية والمعمرة",
+     "name_en": "annual and perennial weeds",
+     "page": 341,
+     "pdf_locator": "part4 p51",
+     "raw_text_layer": "الحشائش الحولية والمعمرة"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 342,
+     "pdf_locator": "part5 p1",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش النجيلية الحولية والمعمرة",
+     "name_en": "grassy annual and perennial weeds",
+     "page": 343,
+     "pdf_locator": "part5 p2",
+     "raw_text_layer": "الحشائش النجيلية الحولية والمعمرة"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "حدائق الفاكهة الحلويات وذات النواه الحجرية",
+   "crop_en": "Deciduous fruit orchards (pome and stone fruit)",
+   "page": 344,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part5 p3",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية والمعمرة",
+     "name_en": "annual and perennial weeds",
+     "page": 344,
+     "pdf_locator": "part5 p3",
+     "raw_text_layer": "الحشائش الحولية والمعمرة"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 346,
+     "pdf_locator": "part5 p5",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق والنجيلية"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق",
+     "name_en": "broadleaf annual weeds",
+     "page": 347,
+     "pdf_locator": "part5 p6",
+     "raw_text_layer": "الحشائش الحولية عريضة الأوراق"
+    },
+    {
+     "name_ar": "حشيشة السعد",
+     "name_en": "nutgrass (Cyperus rotundus)",
+     "page": 348,
+     "pdf_locator": "part5 p7",
+     "raw_text_layer": "حشيشة السعد"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "المسطحات الخضراء",
+   "crop_en": "Turf / lawns",
+   "page": 349,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part5 p8",
+   "entries": [
+    {
+     "name_ar": "الحشائش النجيلية الحولية والمعمرة",
+     "name_en": "grassy annual and perennial weeds",
+     "page": 349,
+     "pdf_locator": "part5 p8",
+     "raw_text_layer": "الحشائش النجيلية الحولية والمعمرة"
+    },
+    {
+     "name_ar": "الحشائش الحولية عريضة الأوراق والنجيلية",
+     "name_en": "broadleaf and grassy annual weeds",
+     "page": 349,
+     "pdf_locator": "part5 p8",
+     "raw_text_layer": "الحشائش الحولية الصيفية عريضة الأوراق والنجيلية"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "جوانب الجسور والمصارف",
+   "crop_en": "",
+   "page": 350,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part5 p9",
+   "entries": [
+    {
+     "name_ar": "الحشائش الحولية والمعمرة",
+     "name_en": "annual and perennial weeds",
+     "page": 350,
+     "pdf_locator": "part5 p9",
+     "raw_text_layer": "الحشائش الحولية والمعمرة"
+    }
+   ]
+  },
+  {
+   "kind": "weed",
+   "crop_ar": "الفول البلدى",
+   "crop_en": "Faba bean",
+   "page": 277,
+   "group": "الباب الثانى - مكافحة الحشائش",
+   "pdf_locator": "part3 p88",
+   "entries": [],
+   "note_ar": "قسم الحشائش للفول البلدى على ص277 لا يحمل عنوان مجموعة حشائش واضح فى طبقة النص؛ يظهر فيه اسم منتج واحد فقط."
+  }
+ ]
+}

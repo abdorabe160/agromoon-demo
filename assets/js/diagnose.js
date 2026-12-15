@@ -10,6 +10,9 @@
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   var MODEL_URL = "model/plantdoc/plantdoc_efnb0_seed0.onnx?v=1";
   var LABELS_URL = "model/plantdoc/labels.json?v=1";
+  // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
+  // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
+  var GATE_URL = "data/book-gate.json?v=1";
   var RESIZE = 288;
   var CROP = 256;
   var MEAN = [0.485, 0.456, 0.406];
@@ -53,6 +56,8 @@
   var session = null;
   var modelPromise = null;
   var labelsInfo = null;
+  var gateInfo = null;
+  var gatePromise = null;
   var ortRef = null;
   var inputName = null;
   var outputName = null;
@@ -485,6 +490,40 @@
     });
   }
 
+  // ---------- بوابة المرجع ----------
+  // القراءة بتتقبل بس لو المحصول والمرض الاتنين موجودين في الكتاب. أي حاجة بره الكتاب
+  // بترجع رسالة الرفض نفسها، مش تشخيص. الأسماء هنا مفيش ولا اسم منها في الكود: كلها في data/book-gate.json.
+  function loadGate() {
+    if (gateInfo) return Promise.resolve(gateInfo);
+    if (gatePromise) return gatePromise;
+    gatePromise = fetch(GATE_URL, { headers: { Accept: "application/json" } })
+      .then(function (r) {
+        if (!r.ok) throw new Error("gate " + r.status);
+        return r.json();
+      })
+      .then(function (json) { gateInfo = json; return gateInfo; })
+      .catch(function (err) {
+        gatePromise = null;
+        if (window.console && console.warn) console.warn("gate load error", err);
+        return null;
+      });
+    return gatePromise;
+  }
+
+  function gateCheck(label) {
+    if (!gateInfo) return { ok: false, reason: "gate_unavailable" };
+    var hit = gateInfo.class_map ? gateInfo.class_map[label] : null;
+    if (!hit) return { ok: false, reason: "class_not_in_book" };
+    var crop = null;
+    (gateInfo.crops || []).forEach(function (c) { if (c.ar === hit.crop_ar) crop = c; });
+    if (!crop) return { ok: false, reason: "crop_not_in_book" };
+    if (hit.healthy) return { ok: true, crop: crop.ar, entry: null, page: crop.page };
+    var e = null;
+    (crop.entries || []).forEach(function (x) { if (x.ar === hit.entry_ar) e = x; });
+    if (!e) return { ok: false, reason: "entry_not_in_book" };
+    return { ok: true, crop: crop.ar, entry: e.ar, page: e.page };
+  }
+
   // ---------- قراءة الصورة ----------
   function loadModel() {
     if (session) return Promise.resolve(session);
@@ -637,7 +676,7 @@
           rejectImage(check);
           return null;
         }
-        return loadModel()
+        return Promise.all([loadModel(), loadGate()])
           .then(function () {
             if (token !== runToken) return null;
             aiProgress(100, "الموديل جاهز، جاري تحليل الصورة…");
@@ -695,6 +734,18 @@
     if (top.score < ANSWER_MIN) {
       aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pctText, "bad", ["القراءة مش واثقة، درجة الموديل", pctText]);
       aiError("درجة الموديل " + pctText + " أقل من الحد اللي بنعرض عنده تشخيص (" + Math.round(ANSWER_MIN * 100) + "%)، فمفيش تشخيص ظاهر. أفضل حاجة: اختار المحصول والعضو والعرض اللي شايفه بعينك من الاختيارات تحت، وهتلاقي التشخيص الكامل. أقرب احتمال: " + top.ar + (entry.crop ? " (المحصول الأقرب: " + entry.crop + ")" : "") + ".");
+      return;
+    }
+
+    // بوابة الكتاب: المحصول والمرض لازم يكونوا في المرجع، وإلا مفيش تشخيص خالص
+    var gate = gateCheck(top.label);
+    if (!gate.ok) {
+      aiProgress(null, "");
+      aiBadgeSet("");
+      aiTopClear();
+      aiReject();
+      setStatus("مفيش تشخيص: الصورة مش من المحاصيل والأمراض اللي في المرجع. اختار صورة تانية، أو استخدم الاختيارات تحت.", true);
+      if (window.console && console.warn) console.warn("gate refused", top.label, gate.reason, pctText);
       return;
     }
 
