@@ -473,6 +473,8 @@
     result.innerHTML = "";
     result.className = "dx-result" + (cfg.healthy ? " is-healthy" : "");
     result.hidden = false;
+    // نوع النتيجة: الإرشاد اليدوي بيفضل على الشاشة لو قراءة صورة بعدها فشلت
+    result.dataset.kind = cfg.kind === "manual" ? "manual" : "ai";
 
     var head = el("div", "dx-result-head");
     head.appendChild(el("span", "eyebrow", cfg.eyebrow || "نتيجة إرشادية"));
@@ -614,10 +616,11 @@
       host.appendChild(prevBox);
     }
 
+    // القسم بيظهر بس لما يبقى فيه محتوى فعلي؛ العنوان لوحده بيوعد بحاجة مش موجودة.
     var prods = cfg.products || [];
-    if (!cfg.healthy || prods.length || cfg.noneNote) {
+    if (prods.length || cfg.noneNote) {
       var prodBox = el("section", "dx-block");
-      if (!cfg.healthy) prodBox.appendChild(el("h3", null, "من كتالوج أجرو مون"));
+      if (prods.length) prodBox.appendChild(el("h3", null, "من كتالوج أجرو مون"));
       if (prods.length) {
         var grid = el("div", "dx-products");
         prods.forEach(function (p) {
@@ -648,9 +651,40 @@
 
     if (details) result.appendChild(details);
     result.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.dispatchEvent(new Event("agromoon:diagnosis-complete"));
   }
 
   var MANUAL_DISCLAIMER = "دي احتمالات عامة من اختياراتك وليست تشخيصًا أو وصفة علاج. العرض الواحد ممكن ينتج عن مرض أو حشرة أو إجهاد ري/جو/رش.";
+
+  // الدرجة أقل من حد العرض: مفيش تشخيص، لكن في إرشاد يدوي مفيد على طول.
+  function lowScoreGuidance(top, entry, pctText) {
+    var cropLabel = "";
+    if (photoCropSel && photoCropSel.options && photoCropSel.selectedIndex >= 0) {
+      cropLabel = photoCropSel.options[photoCropSel.selectedIndex].textContent;
+    }
+    if (cropSel && photoCropSel && photoCropSel.value && !cropSel.value) cropSel.value = photoCropSel.value;
+    renderResult({
+      kind: "manual",
+      eyebrow: "قراءة غير مؤكدة",
+      title: "الموديل مش واثق كفاية — نكمل بالإرشاد اليدوي",
+      badge: "درجة الموديل " + pctText,
+      badgeTone: "warn",
+      disclaimer: "الدرجة دي أقل من حد العرض (" + Math.round(ANSWER_MIN * 100) + "%)، فمش هنعرض تشخيصًا ولا علاجًا. الصورة اتقرت على جهازك ومش بتترفع لأي سيرفر.",
+      causeTitle: "اللي ظهر في القراءة",
+      causes: [{
+        title: "أقرب فئة: " + top.ar + (entry.crop ? " (" + entry.crop + ")" : ""),
+        detail: "الدرجة هي مخرج الموديل وليست نسبة دقة. صورة قريبة للورقة في ضوء طبيعي، من غير خلفية أو إيد، بتقلل الخلط."
+      }],
+      stepsTitle: "خطوات آمنة دلوقتي",
+      steps: manualSafeSteps(""),
+      products: [],
+      noneNote: "",
+      notes: [cropLabel
+        ? "المحصول المختار: " + cropLabel + ". كمّل العضو والعرض في الإرشاد اليدوي تحت عشان تظهر احتمالات خاصة بمحصولك."
+        : "اختار المحصول والعضو والعرض في الإرشاد اليدوي تحت عشان تظهر احتمالات خاصة بمحصولك."]
+    });
+    openManual();
+  }
 
   function manualContextNotes() {
     var notes = [];
@@ -677,7 +711,7 @@
     var common = [
       "صوّر النبات كاملًا والورقة من الوجهين، وصوّر ورقة سليمة للمقارنة.",
       "سجّل تاريخ بداية العرض، وعدد النباتات المتأثرة، وأي تغيير في الري أو الرش أو التسميد.",
-      "ما ترشش وما تضيفش سمادًا علاجيًا اعتمادًا على العرض وحده؛ خُد تأكيدًا لو الحالة بتنتشر."
+      "متضيفش سمادًا علاجيًا أو مبيدًا اعتمادًا على العرض وحده؛ اطلب تأكيدًا لو الحالة بتنتشر."
     ];
     var check = {
       "interveinal": "قارن الورق الحديث بالقديم، واطلب تحليل تربة أو مياه قبل إضافة عنصر غذائي.",
@@ -707,6 +741,7 @@
     if (cropId === "__unknown__" || organId === "__unknown__" || symId === "__unknown__") {
       setStatus("الاختيارات غير كافية لتحديد احتمال خاص بمحصولك؛ دي خطوات جمع معلومات آمنة.", false);
       renderResult({
+        kind: "manual",
         eyebrow: "معلومات غير كافية",
         title: "مش هخمن اسم مرض أو علاج",
         disclaimer: MANUAL_DISCLAIMER,
@@ -738,9 +773,14 @@
     if (data.organ_notes && data.organ_notes[organId]) notes.push(data.organ_notes[organId]);
 
     var possibleCauses = (sym.causes || []).map(function (cause) {
-      return { title: "احتمال: " + cause.title, detail: cause.detail };
+      var alt = /^أو\s+/.test(cause.title);
+      return {
+        title: (alt ? "احتمال بديل: " : "احتمال: ") + (alt ? cause.title.replace(/^أو\s+/, "") : cause.title),
+        detail: cause.detail
+      };
     });
     renderResult({
+      kind: "manual",
       eyebrow: "فرز أولي حسب الأعراض",
       title: sym.label + " — " + crop.label + " / " + organ.label,
       titleParts: [sym.label, crop.label, organ.label],
@@ -843,7 +883,7 @@
         loaded += step.value.length;
         var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 165000));
         aiProgress(pct, "بنحمّل موديل القراءة أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
-          (total ? (total / 1048576).toFixed(1) : "16") + " ميجا (" + pct + "%). المرة الجاية بيفتح من الكاش على طول.");
+          (total ? (total / 1048576).toFixed(1) : "16") + " ميجا (" + pct + "%). المرة الجاية بيفتح أسرع من الكاش.");
       }
       aiProgress(99, "بنجهّز الموديل على جهازك…");
       var buf = new Uint8Array(loaded);
@@ -882,7 +922,7 @@
         loaded += step.value.length;
         var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 65000));
         aiProgress(pct, "بنحمّل الموديل المتخصص أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
-          (total ? (total / 1048576).toFixed(1) : "6.3") + " ميجا (" + pct + "%). المرة الجاية بيفتح من الكاش.");
+          (total ? (total / 1048576).toFixed(1) : "6.3") + " ميجا (" + pct + "%). المرة الجاية بيفتح أسرع من الكاش.");
       }
       aiProgress(99, "بنجهّز موديل المحصول على جهازك…");
       var buf = new Uint8Array(loaded);
@@ -1101,7 +1141,8 @@
     aiTopClear();
     guardSet(null);
     aiProgress(1, "بنفحص الصورة الأول: هل فيها نبات؟");
-    if (result) result.hidden = true;
+    // نتيجة الإرشاد اليدوي تفضل مكانها لو قراءة الصورة فشلت — مش تختفي وتضيع.
+    if (result && result.dataset.kind !== "manual") result.hidden = true;
     setStatus("", false);
 
     loadImage()
@@ -1130,7 +1171,7 @@
         if (token !== runToken) return;
         if (err && err.code === "image") {
           aiBadgeSet("الصورة مش مقروءة", "bad");
-          aiError("مش قادر أفتح الصورة دي. جرّب صورة واضحة بصيغة JPG أو PNG أو WebP.");
+          aiError("مش قادر أفتح الصورة دي. جرّب صورة واضحة بصيغة JPG أو PNG أو WebP أو GIF.");
           setStatus("الصورة مش مقروءة، فمفيش تشخيص اتعمل. جرّب صورة تانية.", true);
           return;
         }
@@ -1210,9 +1251,11 @@
     }
 
     if (top.score < ANSWER_MIN) {
-      aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pctText, "bad", ["القراءة مش واثقة، درجة الموديل", pctText]);
-      aiError("درجة النموذج " + pctText + " أقل من حد العرض (" + Math.round(ANSWER_MIN * 100) + "%). مش هعرض تشخيصًا أو علاجًا؛ الدرجة نفسها مش ضمان دقة. أقرب فئة فقط: " + top.ar + (entry.crop ? " (المحصول الأقرب: " + entry.crop + ")" : "") + ". راجع الصورة أو استخدم الفرز اليدوي.");
-      openManual();
+      // الحاجز ثابت: مفيش تشخيص ولا علاج تحت حد العرض. بس المستخدم لازم يطلع
+      // بخطوات مفيدة وخطوات جمع معلومات، مش بشاشة واقفة.
+      aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pctText, "warn", ["القراءة مش واثقة، درجة الموديل", pctText]);
+      aiProgress(null, "الدرجة أقل من حد العرض (" + Math.round(ANSWER_MIN * 100) + "%)، فمفيش تشخيص. تحت في خطوات آمنة تجمع بيها معلومات لحد ما الصورة تبقى أوضح.");
+      lowScoreGuidance(top, entry, pctText);
       return;
     }
 
@@ -1291,7 +1334,7 @@
       treatment: treatment,
       prevention: healthy ? (entry.prevention || []) : [],
       products: [],
-      noneNote: healthy ? "" : "الكتالوج الحالي لا يتضمن منتجًا مثبتًا لعلاج هذا التشخيص. لا تستخدم السماد بديلًا عن مبيد مسجل للآفة؛ استشر مهندسًا زراعيًا لتحديد علاج ملائم للمحصول والمرض.",
+      noneNote: healthy ? "" : "الكتالوج الحالي لا يتضمن منتجًا مثبتًا لعلاج هذا التشخيص؛ استشر مهندسًا زراعيًا قبل أي تسميد علاجي أو رش.",
       notes: notes
     });
   }
@@ -1303,7 +1346,7 @@
       clearPreview();
       if (!f) return;
       if (f.type && !/^image\//.test(f.type)) {
-        setStatus("الملف المختار مش صورة. اختار صورة بصيغة JPG أو PNG أو WebP.", true);
+        setStatus("الملف المختار مش صورة. اختار صورة بصيغة JPG أو PNG أو WebP أو GIF.", true);
         return;
       }
       if (!f.size || f.size > MAX_IMAGE_BYTES) {
@@ -1316,7 +1359,7 @@
       if (preview) preview.src = previewUrl;
       if (previewWrap) previewWrap.hidden = false;
       if (fileMeta) {
-        fileMeta.textContent = f.name + " · " + Math.round(f.size / 1024) + " كيلوبايت";
+        fileMeta.textContent = f.name + " · " + (f.size < 1024 ? "أقل من ١ كيلوبايت" : Math.round(f.size / 1024) + " كيلوبايت");
       }
       if (!photoCropSel || !photoCropSel.value) {
         if (result) result.hidden = true;
@@ -1348,6 +1391,33 @@
       } else if (photoCropSel.value) {
         setStatus("المحصول اتحدد. اختار صورته عشان تبدأ القراءة.", false);
       }
+    });
+  }
+
+  // الإطار المتقطع بيوحي بالسحب والإفلات، فنخليه شغال فعلًا.
+  var dropZone = fileInput ? fileInput.closest(".dx-file") : null;
+  if (dropZone && fileInput) {
+    ["dragenter", "dragover"].forEach(function (type) {
+      dropZone.addEventListener(type, function (e) {
+        e.preventDefault();
+        dropZone.classList.add("is-drop");
+      });
+    });
+    ["dragleave", "dragend"].forEach(function (type) {
+      dropZone.addEventListener(type, function () { dropZone.classList.remove("is-drop"); });
+    });
+    dropZone.addEventListener("drop", function (e) {
+      e.preventDefault();
+      dropZone.classList.remove("is-drop");
+      var dt = e.dataTransfer;
+      if (!dt || !dt.files || !dt.files.length) return;
+      try {
+        fileInput.files = dt.files;
+      } catch (err) {
+        setStatus("مش قادر أستقبل الملف بالسحب. استخدم زرار اختيار الصورة.", true);
+        return;
+      }
+      fileInput.dispatchEvent(new Event("change", { bubbles: true }));
     });
   }
 
