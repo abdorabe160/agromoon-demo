@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdorabe160.github.io/agromoon-demo/sitemap.xml
