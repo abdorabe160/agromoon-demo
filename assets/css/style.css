@@ -930,9 +930,10 @@ body.has-install-bar .notify-card{margin-bottom:96px}
 /* الجمل اللي ليها تسجيل بس بتتسطّر — الباقي نص عادي */
 ::highlight(tts-ready){
   text-decoration:underline;
-  text-decoration-color:rgba(65,185,61,.5);
+  text-decoration-style:dotted;
+  text-decoration-color:rgba(65,185,61,.32);
   text-decoration-thickness:1px;
-  text-underline-offset:3px;
+  text-underline-offset:4px;
 }
 @media (hover:hover) and (pointer:fine){
   .tts-tappable:hover{
