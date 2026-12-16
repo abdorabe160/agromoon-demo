@@ -789,8 +789,8 @@
       causeTitle: "احتمالات أولية تحتاج تحقق",
       stepsTitle: "خطوات آمنة قبل العلاج",
       causes: possibleCauses,
-      steps: manualSafeSteps(sym.id),
-      prevention: [],
+      steps: (sym.steps && sym.steps.length) ? sym.steps : manualSafeSteps(sym.id),
+      prevention: sym.prevention || [],
       products: [],
       noneNote: "",
       notes: notes.concat(contextNotes)
@@ -1456,7 +1456,7 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261216-01", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261216-04", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
