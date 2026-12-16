@@ -774,6 +774,7 @@ td small{display:block;color:var(--ink-3);font-weight:400;font-size:.74rem}
   padding:18px;background:rgba(65,185,61,.04);
 }
 .dx-file .btn{display:inline-flex;align-items:center;cursor:pointer}
+.dx-file.is-drop{border-color:var(--lime);background:rgba(65,185,61,.12)}
 #dx-photo{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;opacity:0}
 .dx-file-meta{font-size:.8rem;color:var(--ink-3);overflow-wrap:anywhere}
 .dx-preview{
@@ -897,6 +898,9 @@ td small{display:block;color:var(--ink-3);font-weight:400;font-size:.74rem}
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
 }
 .install-bar[hidden]{display:none}
+/* الشريط ثابت تحت، فبنسيب مساحة في آخر الصفحة عشان ما يغطيش المحتوى */
+body.has-install-bar main{padding-bottom:112px}
+@media (max-width:520px){body.has-install-bar main{padding-bottom:150px}}
 .install-bar img{width:40px;height:40px;border-radius:10px;flex:0 0 40px}
 .install-text{flex:1 1 180px;min-width:0}
 .install-text b{display:block;font-size:.88rem;color:#fff;line-height:1.5;font-weight:600}
@@ -923,6 +927,13 @@ body.has-install-bar .notify-card{margin-bottom:96px}
 
 /* ---------- قراءة الجمل بالصوت ---------- */
 .tts-tappable{cursor:pointer}
+/* الجمل اللي ليها تسجيل بس بتتسطّر — الباقي نص عادي */
+::highlight(tts-ready){
+  text-decoration:underline;
+  text-decoration-color:rgba(65,185,61,.5);
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+}
 @media (hover:hover) and (pointer:fine){
   .tts-tappable:hover{
     text-decoration:underline;text-decoration-style:dotted;

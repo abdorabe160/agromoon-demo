@@ -120,9 +120,11 @@
     var list = splitSentences(map.text);
     if (!list.length) return null;
     for (var i = 0; i < list.length; i++) {
-      if (offset >= list[i].s && offset <= list[i].e) return list[i];
+      if (offset >= list[i].s && offset <= list[i].e) {
+        return { s: list[i].s, e: list[i].e, i: i };
+      }
     }
-    return list[0];
+    return { s: list[0].s, e: list[0].e, i: 0 };
   }
 
   function rangeFor(map, s, e) {
@@ -256,7 +258,7 @@
 
   function setHintState(playing) {
     if (!hintText) return;
-    hintText.textContent = playing ? "بيقرا… اضغط تاني عشان يوقف" : "اضغط على أي جملة تسمعها";
+    hintText.textContent = playing ? "بيقرا… اضغط تاني عشان يوقف" : "اضغط على الجملة المسطّرة تسمعها";
   }
 
   function buildUI() {
@@ -269,7 +271,7 @@
     hint.className = "tts-hint tts-ui";
     hint.setAttribute("role", "note");
     hint.hidden = true;
-    hint.innerHTML = speaker + '<span class="tts-hint-text">اضغط على أي جملة تسمعها</span>' +
+    hint.innerHTML = speaker + '<span class="tts-hint-text">اضغط على الجملة المسطّرة تسمعها</span>' +
       '<button type="button" class="tts-hint-x" aria-label="إخفاء التلميح">×</button>';
     document.body.appendChild(hint);
     hintText = hint.querySelector(".tts-hint-text");
@@ -334,7 +336,22 @@
     try { synth.speak(utter); } catch (err) { stop(); }
   }
 
-  function clipSequence(el, text) {
+  // المقاطع مربوطة بالـ id في الـ HTML نفسه: data-clip="index-17" أو
+  // data-clip="index-17,index-18" — مدخل لكل جملة بترتيبها، والفاضي معناه
+  // الجملة دي ملهاش تسجيل. كده تعديل الكلام مش بيكسر الصوت بصمت.
+  // مطابقة النص لسه موجودة كـ fallback للنصوص الديناميكية في التشخيص.
+  function declaredClips(el) {
+    var raw = el.getAttribute("data-clip");
+    if (raw === null) return null;
+    return raw.split(",").map(function (part) { return part.trim() || null; });
+  }
+
+  function clipSequence(el, text, index) {
+    var declared = declaredClips(el);
+    if (declared) {
+      var id = declared[index];
+      return id ? [id] : [];
+    }
     var exact = clipFor(text);
     if (exact) return [exact];
     if (el.dataset.audioParts) {
@@ -350,9 +367,9 @@
     return !!el.closest("#dx-result,#dx-ai,#dx-status");
   }
 
-  function play(el, range, text, s, epos) {
+  function play(el, range, text, s, epos, index) {
     stop();
-    var ids = clipSequence(el, text);
+    var ids = clipSequence(el, text, index);
     if (!ids.length) {
       // النصوص الديناميكية في التشخيص قد لا يكون لها تسجيل سابق؛ استخدم الصوت العربي المحلي إن توفر.
       if (onDiagnosis(el) && arabicVoice()) {
@@ -420,7 +437,7 @@
     caret = (typeof e.clientX === "number" && (e.clientX || e.clientY)) ? caretAt(e.clientX, e.clientY) : null;
     off = caret ? globalOffset(map, caret.node, caret.offset) : null;
 
-    sen = off === null ? splitSentences(map.text)[0] : sentenceAt(map, off);
+    sen = sentenceAt(map, off === null ? 0 : off);
     if (!sen) return;
     s = sen.s;
     epos = sen.e;
@@ -430,7 +447,9 @@
 
     range = visibleRanges(map, s, epos);
     text = norm(map.text.slice(s, epos));
-    play(el, range, text, s, epos);
+    // جملة ملهاش تسجيل: مفيش زرار بيسكت — الجملة دي مش مسطّرة أصلًا فمفيش إيحاء إنها بتتسمع.
+    if (!clipSequence(el, text, sen.i).length && !(onDiagnosis(el) && arabicVoice())) return;
+    play(el, range, text, s, epos, sen.i);
   }, true);
 
   // نسكت لما الصفحة تتقفل أو تروح في الخلفية
@@ -442,17 +461,41 @@
     if (state.el && onDiagnosis(state.el)) stop();
   });
 
-  // علامة صغيرة إن النص بيتضغط — من غير أي إزاحة في الشكل
-  function markTappable(scope) {
-    var els = (scope || document).querySelectorAll(TAP_SEL), i, el;
+  // بيسطّر الجمل اللي ليها تسجيل بس: الشكل بيقول الحقيقة، والجملة من غير تسجيل
+  // بتفضل نص عادي مش زرار بيسكت.
+  function voicedRanges() {
+    var ranges = [], els = document.querySelectorAll(TAP_SEL), i, el;
     for (i = 0; i < els.length; i++) {
       el = els[i];
       if (excluded(el) || el.tagName === "TH") continue;
       var map = buildMap(el);
-      el.classList.toggle("tts-tappable", splitSentences(map.text).some(function (r) {
-        return clipSequence(el, norm(map.text.slice(r.s, r.e))).length > 0 || (onDiagnosis(el) && !!arabicVoice());
-      }));
+      splitSentences(map.text).forEach(function (r, idx) {
+        if (!clipSequence(el, norm(map.text.slice(r.s, r.e)), idx).length) return;
+        visibleRanges(map, r.s, r.e).forEach(function (rg) { ranges.push(rg); });
+      });
     }
+    return ranges;
+  }
+
+  function markTappable() {
+    var els = document.querySelectorAll(TAP_SEL), i, el, any = false;
+    for (i = 0; i < els.length; i++) {
+      el = els[i];
+      if (excluded(el) || el.tagName === "TH") continue;
+      var map = buildMap(el);
+      var voiced = splitSentences(map.text).some(function (r, idx) {
+        return clipSequence(el, norm(map.text.slice(r.s, r.e)), idx).length > 0 ||
+          (onDiagnosis(el) && !!arabicVoice());
+      });
+      el.classList.toggle("tts-tappable", voiced);
+      if (voiced) any = true;
+    }
+    if (!any || !canHighlightRange()) return;
+    try {
+      var hl = new window.Highlight();
+      voicedRanges().forEach(function (r) { hl.add(r); });
+      CSS.highlights.set("tts-ready", hl);
+    } catch (e) { /* لو المتصفح رفض، الكلاس لوحده كفاية */ }
   }
 
   function watchDiagnosis() {
