@@ -29,7 +29,7 @@
       var msg = (form.querySelector("#f-msg") || {}).value || "";
 
       if (!name.trim() || !phone.trim() || !msg.trim()) {
-        status.textContent = "اكمل الاسم ورقم الموبايل والرسالة أولًا.";
+        status.textContent = "اكتب الاسم ورقم الموبايل والرسالة الأول.";
         status.style.background = "#fbf1e2";
         status.style.color = "#6b4a1c";
         status.style.borderColor = "#f0e2c8";
