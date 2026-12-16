@@ -47,14 +47,22 @@
     return number.format(hour12) + ":" + number.format(minute) + (hour < 12 ? " صباحًا" : " مساءً");
   }
 
-  function sprayTime(currentTime, sunsetTime) {
+  // منع الرش من الظهر للغروب مش قاعدة مطلقة: مشكلته الحرارة والتبخر،
+  // فبيتطبق بس لما الحرارة تعدي الحد. في الشتا الظهر مش سبب لتأجيل الرش.
+  var MIDDAY_HOT = 30;
+
+  function sprayTime(currentTime, sunsetTime, temperature) {
     var now = clockMinutes(currentTime);
     if (now === null) now = cairoMinutesNow();
     var sunset = clockMinutes(sunsetTime);
+    var midday = now !== null && now >= 12 * 60 && (sunset === null || now < sunset);
+    var hot = typeof temperature === "number" && temperature > MIDDAY_HOT;
     return {
       current: now,
       sunset: sunset,
-      forbidden: now !== null && now >= 12 * 60 && (sunset === null || now < sunset),
+      midday: midday,
+      hot: hot,
+      forbidden: midday && hot,
       cairoTime: formatClock(now),
       sunsetLabel: formatClock(sunset)
     };
@@ -74,13 +82,13 @@
 
   function notice(t, wind, rain, code, timeInfo) {
     var c = classify(t, wind, rain);
-    var timing = sprayTime(timeInfo && timeInfo.currentTime, timeInfo && timeInfo.sunset);
+    var timing = sprayTime(timeInfo && timeInfo.currentTime, timeInfo && timeInfo.sunset, t);
     var head = Math.round(t) + "° " + conditionText(code);
     var tail;
     if (timing.forbidden) {
-      tail = "الرش محظور من 12 ظهرًا حتى غروب الشمس" +
-        (timing.sunsetLabel ? " (" + timing.sunsetLabel + " بتوقيت القاهرة)" : "") +
-        ". يفضّل تأجيل الرش لبعد المغرب.";
+      tail = "الحرارة " + Math.round(t) + "° في وقت الظهيرة، والرش هيتطاير ويتحرق" +
+        (timing.sunsetLabel ? " قبل الغروب (" + timing.sunsetLabel + " بتوقيت القاهرة)" : "") +
+        ". يفضّل تأجيل الرش لبعد المغرب أو لبكرة الصبح.";
     } else if (c.level === "ok") {
       tail = "الجو مناسب للرش دلوقتي، الريح هادية ومفيش مطر متوقع.";
     } else if (c.level === "bad") {

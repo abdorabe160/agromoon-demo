@@ -34,18 +34,46 @@
     document.body.classList.remove("has-install-bar");
   }
 
+  var VISIT_KEY = "agromoon_visits";
+  var ENGAGED_KEY = "agromoon_engaged";
+
+  function engagedBefore() {
+    try { return window.localStorage.getItem(ENGAGED_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function rememberVisit() {
+    try {
+      var n = (Number(window.localStorage.getItem(VISIT_KEY)) || 0) + 1;
+      window.localStorage.setItem(VISIT_KEY, String(n));
+      if (n > 1) window.localStorage.setItem(ENGAGED_KEY, "1");
+    } catch (e) {}
+  }
+
+  // الشريط بيغطي المحتوى على الموبايل، فمش بيظهر في أول ثانية:
+  // بيستنى تفاعل حقيقي — زيارة تانية، أو تشخيص كامل، أو تمرير ووقت كفاية.
+  var interacted = engagedBefore();
+
+  function ready() {
+    return interacted || engagedBefore();
+  }
+
+  function maybeShow() {
+    if (ready()) show();
+  }
+
   function show() {
-    if (!bar || dismissedRecently()) return;
+    if (!bar || dismissedRecently() || !ready()) return;
     bar.hidden = false;
     document.body.classList.add("has-install-bar");
   }
+
+  rememberVisit();
 
   // كروم/أندرويد: بيبعت الحدث لما الموقع يبقى قابل للتثبيت
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferred = e;
-    // مش على طول عند التحميل — بنستنى شوية والمستخدم يبقى اتفرج على الصفحة
-    window.setTimeout(show, 6000);
+    maybeShow();
   });
 
   if (goBtn) {
@@ -73,6 +101,27 @@
     hide();
   });
 
+  // تفاعل حقيقي: تمرير للنص + وقت كفاية، أو نتيجة تشخيص اكتملت
+  var scrolledDeep = false, stayed = false;
+
+  function checkEngagement() {
+    if (scrolledDeep && stayed) { interacted = true; maybeShow(); }
+  }
+
+  window.addEventListener("scroll", function () {
+    var doc = document.documentElement;
+    var max = (doc.scrollHeight || 0) - window.innerHeight;
+    if (max > 0 && (window.scrollY || doc.scrollTop || 0) / max > 0.6) {
+      scrolledDeep = true;
+      checkEngagement();
+    }
+  }, { passive: true });
+  window.setTimeout(function () { stayed = true; checkEngagement(); }, 20000);
+  document.addEventListener("agromoon:diagnosis-complete", function () {
+    interacted = true;
+    maybeShow();
+  });
+
   // آيفون/آيباد: مفيش beforeinstallprompt، فبنشرح خطوات المشاركة بهدوء
   var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
     window.navigator.standalone === true;
@@ -81,7 +130,7 @@
     var line = bar.querySelector(".install-text span");
     if (line) line.textContent = "على الآيفون: زرار المشاركة ← إضافة إلى الشاشة الرئيسية.";
     if (goBtn) goBtn.hidden = true;
-    window.setTimeout(show, 6000);
+    maybeShow();
   }
 })();
 

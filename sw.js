@@ -15,7 +15,7 @@ try {
   /* لو الملف مش متاح، فيه نص بديل تحت */
 }
 
-var CACHE = "agromoon-v6";
+var CACHE = "agromoon-v7";
 var SHELL = [
   "./",
   "./index.html",
@@ -27,17 +27,18 @@ var SHELL = [
   "./diagnose.html",
   "./about.html",
   "./contact.html",
-  "./assets/css/style.css?v=20261216-01",
-  "./assets/css/diagnosis.css?v=20261216-01",
+  "./privacy.html",
+  "./assets/css/style.css?v=20261216-03",
+  "./assets/css/diagnosis.css?v=20261216-03",
   "./assets/js/site.js",
-  "./assets/js/diagnose.js?v=20261216-02",
+  "./assets/js/diagnose.js?v=20261216-03",
   "./data/diagnose.json?v=20261216-01",
   "./data/book-reference.json?v=20261215-01",
   "./data/treatment-guide.json?v=20261216-01",
   "./data/book-gate.json?v=20261216-01",
   "./model/maize-health/labels.json?v=1",
-  "./assets/js/spray.js?v=20261216-01",
-  "./assets/js/weather.js?v=20261216-02",
+  "./assets/js/spray.js?v=20261216-03",
+  "./assets/js/weather.js?v=20261216-03",
   "./assets/js/pwa.js",
   "./assets/img/logo-mark.png",
   "./assets/img/hero-agromoon.webp",
@@ -69,14 +70,41 @@ self.addEventListener("activate", function (event) {
   );
 });
 
-// شبكة أولًا، ولو الشبكة وقعت نرجع للكاش — عشان أي تحديث يوصل على طول
+// الموديل ومحرك التشغيل ملفات ثابتة كبيرة: من الكاش الأول عشان الفتح التاني
+// ما ينزّلش 28 ميجا تاني، وباقي الموقع شبكة أولًا عشان أي تحديث يوصل على طول.
+var HEAVY_HOST = "cdn.jsdelivr.net";
+
+function isHeavy(url) {
+  return /\.(onnx|wasm)$/.test(url.pathname) || /\/model\//.test(url.pathname);
+}
+
+function cacheFirst(req) {
+  return caches.match(req).then(function (hit) {
+    if (hit) return hit;
+    return fetch(req).then(function (res) {
+      if (res && res.ok) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+      }
+      return res;
+    });
+  });
+}
+
 self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  var sameOrigin = url.origin === self.location.origin;
+  // محرك التشغيل بييجي من jsdelivr — بنكاشه هو كمان، بس مش بنخدم أي أصل تاني برّه الموقع.
+  if (!sameOrigin && url.hostname !== HEAVY_HOST) return;
   // اترك طلبات الصوت للمتصفح مباشرة عشان طلبات Range ترجع 206 صح.
   if (req.destination === "audio" || /\/assets\/audio\//.test(url.pathname)) return;
+
+  if (isHeavy(url)) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
 
   event.respondWith(
     fetch(req).then(function (res) {

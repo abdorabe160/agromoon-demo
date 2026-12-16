@@ -68,7 +68,7 @@
     el.place.parentNode.appendChild(timeEl);
   }
   var noteEl = root.querySelector(".weather-note");
-  if (noteEl) noteEl.textContent = "بيانات مباشرة من Open-Meteo · الرش ممنوع من 12 ظهرًا حتى الغروب · أوقات القاهرة تتغير تلقائيًا مع التوقيت الصيفي.";
+  if (noteEl) noteEl.textContent = "بيانات مباشرة من Open-Meteo · التوقيت بتوقيت القاهرة · تجنّب الرش وقت الظهيرة والحر الشديد.";
 
   var stored = null;
   try { stored = window.localStorage.getItem("agromoon_city"); } catch (e) {}
@@ -85,11 +85,12 @@
 
   function sprayAdvice(t, wind, rain, timeInfo) {
     var timing = window.AgroMoonSpray && window.AgroMoonSpray.sprayTime
-      ? window.AgroMoonSpray.sprayTime(timeInfo && timeInfo.currentTime, timeInfo && timeInfo.sunset)
+      ? window.AgroMoonSpray.sprayTime(timeInfo && timeInfo.currentTime, timeInfo && timeInfo.sunset, t)
       : null;
     if (timing && timing.forbidden) {
       var sunsetText = timing.sunsetLabel ? " (الغروب " + timing.sunsetLabel + " بتوقيت القاهرة)" : "";
-      setAdvice("الرش محظور من 12 ظهرًا حتى غروب الشمس" + sunsetText + ". يفضّل تأجيل الرش لبعد المغرب.", true);
+      setAdvice("الحرارة " + Math.round(t) + "° في وقت الظهيرة، والرش هيتطاير ويتحرق" + sunsetText +
+        ". يفضّل تأجيل الرش لبعد المغرب أو لبكرة الصبح.", true);
       return;
     }
 

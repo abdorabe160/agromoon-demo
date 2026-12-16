@@ -4,6 +4,13 @@
   "use strict";
 
   var CAIRO = { name: "القاهرة", lat: 30.06263, lon: 31.24967 };
+  // الموقع بيخدم محافظات مصر بس: أي مكان برّه البلد (أو على VPN) بيرجع للقاهرة.
+  var EGYPT = { minLat: 22, maxLat: 31.7, minLon: 24.6, maxLon: 36.9 };
+
+  function inEgypt(lat, lon) {
+    return typeof lat === "number" && typeof lon === "number" &&
+      lat >= EGYPT.minLat && lat <= EGYPT.maxLat && lon >= EGYPT.minLon && lon <= EGYPT.maxLon;
+  }
   // 27 محافظة — من data/governorates.json (مولَّد في assets/js/governorates.js)
   var GOVERNORATES = (root.AGRO_GOVERNORATES || []).map(function (g) {
     return { name: g.gov, capital: g.capital, lat: g.lat, lon: g.lon };
@@ -63,10 +70,11 @@
 
   // 1) IP — بدون مفتاح وبدون إذن
   function byIp() {
-    return withTimeout("https://ipwho.is/?fields=success,city,region,country,latitude,longitude", 4500)
+    return withTimeout("https://ipwho.is/?fields=success,city,region,country,country_code,latitude,longitude", 4500)
       .then(function (j) {
         if (!j || j.success === false) throw new Error("ip failed");
         if (typeof j.latitude !== "number" || typeof j.longitude !== "number") throw new Error("no coords");
+        if (j.country_code !== "EG" || !inEgypt(j.latitude, j.longitude)) throw new Error("not egypt");
         return {
           name: j.city || j.region || "موقعك",
           lat: j.latitude,
@@ -82,6 +90,7 @@
       if (!root.navigator || !root.navigator.geolocation) return reject(new Error("no geolocation"));
       root.navigator.geolocation.getCurrentPosition(function (pos) {
         var lat = pos.coords.latitude, lon = pos.coords.longitude;
+        if (!inEgypt(lat, lon)) return reject(new Error("not egypt"));
         withTimeout("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat +
           "&longitude=" + lon + "&localityLanguage=ar", 4500)
           .then(function (j) {
@@ -130,6 +139,7 @@
     },
     governorates: GOVERNORATES,
     cities: GOVERNORATES,
-    cairo: CAIRO
+    cairo: CAIRO,
+    inEgypt: inEgypt
   };
 })(typeof self !== "undefined" ? self : this);
