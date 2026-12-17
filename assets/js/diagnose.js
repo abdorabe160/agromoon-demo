@@ -1170,6 +1170,10 @@
 
   function warmUp(cropId) {
     if (!netAllowsWarm()) return;
+    if (!warmShown && modelBytesPromise && !modelBytesDone && !session) {
+      warmShown = true;
+      modelNote(null, "بنكمّل تحميل موديل القراءة على جهازك…");
+    }
     warmShown = true;
     var quiet = function (err) { if (window.console && console.warn) console.warn("warm-up skipped", err); };
     if (cropId === "rice" || cropId === "wheat") { loadSpecialistModel().catch(quiet); return; }
@@ -1394,6 +1398,7 @@
   // التحميل نفسه منفصل عن تجهيز الجلسة: لما الكارت يظهر بنحمّل الملف بس (من غير شغل تقيل على الصفحة)،
   // والجلسة بتتجهز لما الزائر يختار محصول أو صورة.
   var modelBytesPromise = null;
+  var modelBytesDone = false;
   function fetchModelBytes() {
     if (modelBytesPromise) return modelBytesPromise;
     modelBytesPromise = (async function () {
@@ -1412,6 +1417,13 @@
       modelNote(1, "بنبدأ تحميل الموديل العام أول مرة (حوالي 22 ميجا)…");
       var resp = await fetch(MODEL_URL, { signal: modelAbort.signal });
       if (!resp.ok) throw new Error("model " + resp.status);
+      // تحميل ساكت (محدش مستني): الملف كله مرة واحدة من غير شغل على الصفحة لكل جزء.
+      if (!warmShown && modelWaits === 0) {
+        var whole = new Uint8Array(await resp.arrayBuffer());
+        modelBytesDone = true;
+        warmDone("موديل القراءة اتحمّل على جهازك.");
+        return whole;
+      }
       var total = Number(resp.headers.get("content-length") || 0);
       var chunks = [];
       var loaded = 0;
@@ -1432,6 +1444,7 @@
       var buf = new Uint8Array(loaded);
       var off = 0;
       for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
+      modelBytesDone = true;
       warmDone("موديل القراءة اتحمّل على جهازك.");
       return buf;
     })().catch(function (err) {
@@ -1599,6 +1612,7 @@
 
   // قراءة كاملة بالموديل العام: متوسط الاحتمالات على النوافذ، ومعاها بصمة الصورة وخرايط الانتباه والتشابه لو الملف فيه المخرجات دي.
   function readPlantDoc(img) {
+    if (modelWaits === 0 && modelBytesPromise && !modelBytesDone && !session) aiProgress(null, "بنكمّل تحميل موديل القراءة على جهازك…");
     modelWaits += 1;
     return loadModel().then(function (sess) {
       modelWaits -= 1;
