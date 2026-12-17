@@ -45,7 +45,7 @@
   <meta name="apple-mobile-web-app-title" content="أجرو مون">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261217-02">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261217-03">
   <link rel="stylesheet" href="assets/css/diagnosis.css?v=20261216-03">
 </head>
 <body>
@@ -93,14 +93,16 @@
               <label class="btn btn-primary btn-sm dx-file-btn" for="dx-photo" id="dx-photo-btn" role="button" tabindex="0">اختار صورة أو صوّر النبات</label>
               <span class="dx-file-meta" id="dx-file-meta">مفيش صورة مختارة</span>
             </div>
-            <p data-clip="diagnose-20,diagnose-21,diagnose-22" class="form-note">صوّر ورقة واضحة في ضوء طبيعي، وخلي الورقة تملأ أغلب الصورة. الفحص الأولي لوني وتقريبي؛ الورقة الصفراء أو البنية ممكن تحتاج تجاوز الفحص بزر المتابعة. الموديل بيشتغل على جهازك، والصورة لا تُرفع لأي سيرفر.</p>
+            <p data-clip="diagnose-20,,diagnose-22" class="form-note">صوّر ورقة واضحة في ضوء طبيعي، وخلي الورقة تملأ أغلب الصورة. الصفحة بتفحص وضوح الصورة وإضاءتها الأول، وبعدين الموديل بيتأكد إنها شبه أوراق النبات اللي اتعلّم عليها. الموديل بيشتغل على جهازك، والصورة لا تُرفع لأي سيرفر.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
             <img id="dx-preview" alt="معاينة صورة النبات المختارة">
             <div class="dx-preview-foot">
               <span id="dx-preview-name">الصورة على جهازك فقط — مش بتترفع لأي سيرفر</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="dx-heat-toggle" aria-pressed="false" hidden>وري الموديل ركّز فين</button>
               <button type="button" class="btn btn-ghost btn-sm" id="dx-photo-clear">امسح الصورة</button>
             </div>
+            <p class="dx-heat-note" id="dx-heat-note" aria-live="polite" hidden></p>
           </div>
 
           <div class="dx-ai" id="dx-ai" hidden>
@@ -109,6 +111,7 @@
               <span class="dx-ai-badge" id="dx-ai-badge" hidden></span>
             </div>
             <p class="dx-guard" id="dx-guard" hidden></p>
+            <ul class="dx-quality" id="dx-quality" aria-live="polite" hidden></ul>
             <button class="btn btn-ghost btn-sm dx-guard-continue" id="dx-guard-continue" type="button" hidden>الصورة لورقة نبات؛ كمّل مع التنبيه</button>
             <div class="dx-bar" id="dx-ai-bar-wrap" hidden><span id="dx-ai-bar"></span></div>
             <p class="dx-ai-msg" id="dx-ai-msg" aria-live="polite"></p>
@@ -265,7 +268,7 @@
   </section>
 </main>
 <script src="assets/js/diagnosis-audio-clips.js?v=20261216-05" defer></script>
-<script src="assets/js/diagnose.js?v=20261217-01" defer></script>
+<script src="assets/js/diagnose.js?v=20261217-02" defer></script>
 
 <footer class="site-footer">
   <div class="wrap">

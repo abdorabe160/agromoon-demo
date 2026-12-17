@@ -9,8 +9,8 @@
   var ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.wasm.min.mjs";
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   // الموديل القديم (EfficientNet-B0) لسه في model/plantdoc/ للرجوع: غيّر الرابطين دول بس، والمعالجة وحد العرض بيتقروا من labels.json.
-  var MODEL_URL = "model/plantdoc-dinov2s/plantdoc_dinov2s14_224_int8_pc.onnx?v=1";
-  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=1";
+  var MODEL_URL = "model/plantdoc-dinov2s/plantdoc_dinov2s14_224_int8_pc.onnx?v=2";
+  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=2";
   var SPECIALIST_MODEL_URL = "model/maize-health/corn-rice-wheat-vit-int8.onnx?v=1";
   var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
@@ -41,6 +41,23 @@
   var GUARD_MIN_GREEN = 0.10;
   var GUARD_MIN_TEXTURE = 1.5;
 
+  // فحص جودة الصورة قبل الموديل، على نفس مقاس قراءة الموديل (الضلع الصغير 256 والمربع اللي في النص 224).
+  // الحدود اتختارت على عينة التحقق من صور التدريب ونسخ منها اتعملها هز وتضليم وحرق إضاءة صناعيًا، مش على صور الاختبار.
+  // الصور السليمة في عينة التحقق ما وقعش منها ولا صورة تحت أي حد من دول.
+  var Q_RESIZE = 256;
+  var Q_CROP = 224;
+  var Q_BLUR_HARD = 4;     // الحدة أقل من كده = تفاصيل الورقة ضاعت (هزة قوية). اتقاست على نسخ JPEG زي صور الموبايل
+  var Q_BLUR_WARN = 15;
+  var Q_DARK_HARD = 10;    // متوسط الإضاءة من 255
+  var Q_DARK_WARN = 40;
+  var Q_CLIP_HARD = 0.95;  // نسبة البكسلات المحروقة من النور
+  var Q_CLIP_WARN = 0.80;
+
+  // فحص "هل دي ورقة نبات الموديل يعرفها؟": تشابه بصمة الصورة مع نماذج من صور التدريب. القيم الفعلية من labels.json → ood.
+  var OOD_MIN = 0.45;
+  var oodProtos = null;
+  var SMALL_LEAF_MAX_BOX = 0.4;
+
   var cropSel = document.getElementById("dx-crop");
   var organSel = document.getElementById("dx-organ");
   var symSel = document.getElementById("dx-symptom");
@@ -63,6 +80,9 @@
   var aiTop = document.getElementById("dx-ai-top");
   var guardLine = document.getElementById("dx-guard");
   var guardContinueBtn = document.getElementById("dx-guard-continue");
+  var qualityList = document.getElementById("dx-quality");
+  var heatBtn = document.getElementById("dx-heat-toggle");
+  var heatNote = document.getElementById("dx-heat-note");
   var patternSel = document.getElementById("dx-pattern");
   var recentChangeSel = document.getElementById("dx-recent-change");
   var progressionSel = document.getElementById("dx-progression");
@@ -94,6 +114,9 @@
   var outputName = null;
   var modelAbort = null;
   var runToken = 0;
+  var heatUrl = null;
+  var heatOn = false;
+  var GUARD_BTN_TEXT = guardContinueBtn ? guardContinueBtn.textContent : "";
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -281,7 +304,8 @@
     var minTex = GUARD_MIN_TEXTURE.toFixed(1);
     var tex = (Math.floor(check.texture * 10) / 10).toFixed(1);
     aiProgress(null, "");
-    if (guardContinueBtn) guardContinueBtn.hidden = check.reason === "unreadable";
+    if (check.reason !== "unreadable") showContinue();
+    else if (guardContinueBtn) guardContinueBtn.hidden = true;
     aiBadgeSet("فحص الصورة غير حاسم", "warn");
     if (check.reason === "unreadable") {
       aiError("مش قادر أقرا الصورة دي. جرّب صورة تانية بصيغة JPG أو PNG.");
@@ -297,6 +321,262 @@
     aiReject();
     setStatus("الفحص التقريبي ما أكدش وجود ورقة نبات. لو الصورة لنبات مصاب، تقدر تكمل مع التنبيه أو تختار صورة أوضح.", true);
     openManual();
+  }
+
+  // ---------- فحص جودة الصورة ----------
+  // نفس الحسبة في /home/a/agromoon-train/out/smart-images/scripts/quality.py اللي اتختارت بيها الحدود:
+  // الحدة = المئين 90 لتباين لابلاسيان على شبكة 8×8 (عشان خلفية مموّهة ورا ورقة واضحة ما تتحسبش هزة)،
+  // ومضبوطة على الإضاءة عشان الصورة الضلمة ما تتحسبش مهزوزة.
+  function photoQuality(img) {
+    var w = img.naturalWidth || img.width;
+    var h = img.naturalHeight || img.height;
+    var nw, nh;
+    if (w < h) { nw = Q_RESIZE; nh = Math.round(h * Q_RESIZE / w); }
+    else { nh = Q_RESIZE; nw = Math.round(w * Q_RESIZE / h); }
+    var cv = document.createElement("canvas");
+    cv.width = nw; cv.height = nh;
+    var cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.drawImage(img, 0, 0, nw, nh);
+    var C = Q_CROP;
+    var d = cx.getImageData(Math.floor((nw - C) / 2), Math.floor((nh - C) / 2), C, C).data;
+    var Y = new Float32Array(C * C);
+    var sum = 0, dark = 0, clip = 0;
+    for (var i = 0; i < C * C; i++) {
+      var r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+      var y = 0.299 * r + 0.587 * g + 0.114 * b;
+      Y[i] = y; sum += y;
+      if (y < 30) dark += 1;
+      if (Math.max(r, g, b) >= 250) clip += 1;
+    }
+    var L = C - 2;
+    var n = Math.floor(L / 8);
+    var tiles = [];
+    for (var ty = 0; ty < 8; ty++) {
+      for (var tx = 0; tx < 8; tx++) {
+        var s1 = 0, s2 = 0, cnt = 0;
+        for (var yy = ty * n; yy < (ty + 1) * n; yy++) {
+          for (var xx = tx * n; xx < (tx + 1) * n; xx++) {
+            var p = (yy + 1) * C + (xx + 1);
+            var lap = Y[p - C] + Y[p + C] + Y[p - 1] + Y[p + 1] - 4 * Y[p];
+            s1 += lap; s2 += lap * lap; cnt += 1;
+          }
+        }
+        var m = s1 / cnt;
+        tiles.push(s2 / cnt - m * m);
+      }
+    }
+    tiles.sort(function (a, b) { return a - b; });
+    var k = 0.9 * (tiles.length - 1);
+    var lo = Math.floor(k);
+    var sharp = tiles[lo] + (k - lo) * (tiles[Math.min(lo + 1, tiles.length - 1)] - tiles[lo]);
+    var mean = sum / (C * C);
+    var norm = 128 / Math.max(mean, 10);
+    return { sharp: sharp * norm * norm, mean: mean, dark: dark / (C * C), clip: clip / (C * C) };
+  }
+
+  var Q_MSG = {
+    blurHard: "الصورة مهزوزة جدًا وتفاصيل الورقة مش باينة. ثبّت الموبايل وقرّب من الورقة، واستنى الكاميرا تظبط الفوكس قبل ما تصوّر.",
+    blurWarn: "الصورة فيها هزة خفيفة أو الفوكس مش مظبوط. ثبّت الموبايل وقرّب من الورقة لو النتيجة طلعت مش واثقة.",
+    darkHard: "الصورة ضلمة جدًا ومش باين فيها لون الورقة. صوّر في ضوء النهار أو قدّام شباك.",
+    darkWarn: "الإضاءة ضعيفة، وألوان البقع ممكن ما تبانش صح. صوّر في ضوء طبيعي لو تقدر.",
+    clipHard: "الصورة محروقة من النور ومش باين فيها لون الورقة. ابعد عن الشمس المباشرة أو اعمل ضل بإيدك على الورقة.",
+    clipWarn: "في نور زيادة في الصورة. خلي الورقة في ضل خفيف عشان البقع والألوان تبان.",
+    small: "الورقة صغيرة في الصورة. قرّب الموبايل لحد ما الورقة تملأ أغلب الصورة."
+  };
+
+  function qualityIssues(q) {
+    var hard = [], warn = [];
+    if (q.sharp < Q_BLUR_HARD) hard.push(Q_MSG.blurHard);
+    else if (q.sharp < Q_BLUR_WARN) warn.push(Q_MSG.blurWarn);
+    if (q.mean < Q_DARK_HARD) hard.push(Q_MSG.darkHard);
+    else if (q.mean < Q_DARK_WARN) warn.push(Q_MSG.darkWarn);
+    if (q.clip > Q_CLIP_HARD) hard.push(Q_MSG.clipHard);
+    else if (q.clip > Q_CLIP_WARN) warn.push(Q_MSG.clipWarn);
+    return { hard: hard, warn: warn };
+  }
+
+  function qualitySet(lines) {
+    if (!qualityList) return;
+    qualityList.innerHTML = "";
+    (lines || []).forEach(function (t) { qualityList.appendChild(el("li", null, t)); });
+    qualityList.hidden = !(lines && lines.length);
+  }
+
+  function qualityAdd(line) {
+    if (!qualityList) return;
+    qualityList.appendChild(el("li", null, line));
+    qualityList.hidden = false;
+  }
+
+  function showContinue(text) {
+    if (!guardContinueBtn) return;
+    guardContinueBtn.textContent = text || GUARD_BTN_TEXT;
+    guardContinueBtn.hidden = false;
+  }
+
+  // صورة مش صالحة بوضوح: مفيش قراءة، والسبب مكتوب بخطوة عملية. المستخدم يقدر يكمّل على مسؤوليته.
+  function rejectQuality(hard) {
+    aiProgress(null, "");
+    aiBadgeSet("الصورة محتاجة تتعاد", "warn");
+    aiRejectLines(hard.concat(["صوّر تاني، أو كمّل بالصورة دي مع التنبيه."]));
+    qualitySet([]);
+    showContinue("كمّل بالصورة دي مع التنبيه");
+    setStatus("الصورة ما اتقرتش لأن جودتها مش كفاية. جرّب صورة تانية.", true);
+  }
+
+  // ---------- فحص "هل دي ورقة الموديل يعرفها؟" ----------
+  function loadOodProtos() {
+    if (oodProtos || !labelsInfo || !labelsInfo.ood || !labelsInfo.ood.b64) return oodProtos;
+    var o = labelsInfo.ood;
+    var bin = atob(o.b64);
+    var P = new Float32Array(o.n * o.dim);
+    for (var r = 0; r < o.n; r++) {
+      var ss = 0;
+      for (var c = 0; c < o.dim; c++) {
+        var v = bin.charCodeAt(r * o.dim + c);
+        v = v > 127 ? v - 256 : v;
+        P[r * o.dim + c] = v;
+        ss += v * v;
+      }
+      var inv = 1 / Math.sqrt(ss || 1);
+      for (var c2 = 0; c2 < o.dim; c2++) P[r * o.dim + c2] *= inv;
+    }
+    if (o.min_cos) OOD_MIN = o.min_cos;
+    oodProtos = { P: P, n: o.n, dim: o.dim };
+    return oodProtos;
+  }
+
+  function oodScore(emb) {
+    var pr = loadOodProtos();
+    if (!pr || !emb || emb.length !== pr.dim) return null;
+    var ss = 0, i;
+    for (i = 0; i < emb.length; i++) ss += emb[i] * emb[i];
+    var inv = 1 / Math.sqrt(ss || 1);
+    var best = -1;
+    for (var r = 0; r < pr.n; r++) {
+      var dot = 0;
+      for (i = 0; i < pr.dim; i++) dot += emb[i] * pr.P[r * pr.dim + i];
+      if (dot * inv > best) best = dot * inv;
+    }
+    return best;
+  }
+
+  function modelGuardSet(score, pass, overridden, colour) {
+    if (!guardLine) return;
+    var pts = Math.round(score * 100);
+    var min = Math.round(OOD_MIN * 100);
+    guardLine.hidden = false;
+    guardLine.className = "dx-guard" + (pass ? " ok" : (overridden ? " warn" : " bad"));
+    if (overridden && !pass) {
+      guardLine.textContent = "فحص الموديل ما لقاش الصورة شبه أوراق النبات اللي اتعلّم عليها. اخترت المتابعة؛ لذلك اعتبر أي نتيجة تخمينًا أوليًا ولا تعتمد عليها للعلاج.";
+    } else if (pass && score < OOD_MIN && colour && colour.ok) {
+      guardLine.textContent = "فحص أولي للصورة: لون ورق أخضر وتفاصيل ورق موجودة — الصورة عدّت الفحص (درجة الشبه بالموديل " + pts + " من 100).";
+    } else if (pass) {
+      guardLine.textContent = "فحص الصورة بالموديل: شبه أوراق النبات اللي اتعلّم عليها (درجة الشبه " + pts + " من 100، والحد الأدنى " + min + ") — الصورة عدّت الفحص.";
+    } else {
+      guardLine.textContent = "فحص الصورة بالموديل: درجة الشبه بأوراق النبات " + pts + " من 100، والحد الأدنى " + min + " — الفحص وقف.";
+    }
+  }
+
+  // لو في مشكلة جودة، غالبًا هي السبب: نقولها هي بدل "مش ورقة".
+  function rejectModelGuard(warn) {
+    aiProgress(null, "");
+    if (warn && warn.length) {
+      aiBadgeSet("الصورة مش واضحة كفاية", "warn");
+      qualitySet([]);
+      aiRejectLines(["الموديل مش قادر يتأكد إن دي ورقة نبات، وغالبًا السبب جودة الصورة:"].concat(warn,
+        ["صوّر تاني، أو كمّل مع التنبيه لو متأكد إنها ورقة."]));
+    } else {
+      aiBadgeSet("الصورة مش شبه ورقة نبات", "warn");
+      aiRejectLines([
+        "الصورة دي مش شبه صور أوراق النبات اللي الموديل اتعلّم عليها.",
+        "لو دي ورقة فعلًا، صوّرها لوحدها من قريب في ضوء طبيعي، أو كمّل مع التنبيه."
+      ]);
+    }
+    showContinue();
+    setStatus("الفحص ما أكدش إن الصورة لورقة نبات، فمفيش تشخيص اتعمل.", true);
+    openManual();
+  }
+
+  // الورقة صغيرة في الكادر: مربع الخلايا اللي شبه بصمة الصورة (sim) أقل من 40% من مربع القراءة.
+  function smallLeaf(sim) {
+    if (!sim || sim.length !== 256) return false;
+    var mn = Infinity, mx = -Infinity, i;
+    for (i = 0; i < 256; i++) { if (sim[i] < mn) mn = sim[i]; if (sim[i] > mx) mx = sim[i]; }
+    var cut = mn + 0.5 * (mx - mn);
+    var x0 = 16, y0 = 16, x1 = -1, y1 = -1;
+    for (i = 0; i < 256; i++) {
+      if (sim[i] < cut) continue;
+      var x = i % 16, y = Math.floor(i / 16);
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    if (x1 < 0) return false;
+    return (x1 - x0 + 1) * (y1 - y0 + 1) / 256 < SMALL_LEAF_MAX_BOX;
+  }
+
+  // ---------- الموديل بص فين ----------
+  // خريطة انتباه آخر طبقة (من رمز الصورة لكل مربع 14×14) مرسومة على الجزء اللي الموديل قراه بس.
+  function heatClear() {
+    heatOn = false;
+    if (heatUrl) { URL.revokeObjectURL(heatUrl); heatUrl = null; }
+    if (heatBtn) { heatBtn.hidden = true; heatBtn.setAttribute("aria-pressed", "false"); heatBtn.textContent = "وري الموديل ركّز فين"; }
+    if (heatNote) { heatNote.hidden = true; heatNote.textContent = ""; }
+    if (preview && previewUrl && preview.src !== previewUrl) preview.src = previewUrl;
+  }
+
+  function heatPrepare(img, attn, token) {
+    if (!attn || attn.length !== 256 || !heatBtn) return;
+    var w = img.naturalWidth, h = img.naturalHeight;
+    var sc = Math.min(1, 900 / Math.max(w, h));
+    var W = Math.round(w * sc), H = Math.round(h * sc);
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var cx = cv.getContext("2d");
+    cx.drawImage(img, 0, 0, W, H);
+    // مربع القراءة: نفس قص drawToTensor بمقاس الصورة المعروضة
+    var side = Math.min(W, H) * CROP / RESIZE;
+    var left = (W - side) / 2, top = (H - side) / 2;
+    cx.fillStyle = "rgba(0,0,0,.45)";
+    cx.fillRect(0, 0, W, top); cx.fillRect(0, top + side, W, H - top - side);
+    cx.fillRect(0, top, left, side); cx.fillRect(left + side, top, W - left - side, side);
+    // التطبيع بين الوسيط والمئين 97 عشان مربع واحد عالي جدًا ما يطفيش باقي الخريطة.
+    var sorted = Array.prototype.slice.call(attn).sort(function (a, b) { return a - b; });
+    var mn = sorted[128], mx = sorted[248], i;
+    var small = document.createElement("canvas");
+    small.width = 16; small.height = 16;
+    var sx = small.getContext("2d");
+    var id = sx.createImageData(16, 16);
+    for (i = 0; i < 256; i++) {
+      var v = mx > mn ? Math.max(0, Math.min(1, (attn[i] - mn) / (mx - mn))) : 0;
+      id.data[i * 4] = 255;
+      id.data[i * 4 + 1] = Math.round(230 - 170 * v);
+      id.data[i * 4 + 2] = Math.round(40 * (1 - v));
+      id.data[i * 4 + 3] = Math.round(185 * v);
+    }
+    sx.putImageData(id, 0, 0);
+    cx.imageSmoothingEnabled = true;
+    cx.drawImage(small, left, top, side, side);
+    cx.strokeStyle = "rgba(255,255,255,.7)";
+    cx.lineWidth = Math.max(1, Math.round(W / 300));
+    cx.strokeRect(left, top, side, side);
+    cv.toBlob(function (blob) {
+      if (!blob || token !== runToken) return;
+      if (heatUrl) URL.revokeObjectURL(heatUrl);
+      heatUrl = URL.createObjectURL(blob);
+      heatBtn.hidden = false;
+    }, "image/jpeg", 0.86);
+  }
+
+  function heatToggle() {
+    if (!heatUrl || !preview) return;
+    heatOn = !heatOn;
+    preview.src = heatOn ? heatUrl : previewUrl;
+    heatBtn.setAttribute("aria-pressed", heatOn ? "true" : "false");
+    heatBtn.textContent = heatOn ? "اخفي خريطة التركيز" : "وري الموديل ركّز فين";
+    if (heatNote) {
+      heatNote.hidden = !heatOn;
+      heatNote.textContent = heatOn ? "الأماكن البرتقالي هي اللي الموديل ركّز عليها أكتر جوه المربع اللي قراه. ده توضيح تقريبي، مش تحديد لمكان المرض." : "";
+    }
   }
 
   function aiTopRender(list) {
@@ -331,6 +611,8 @@
     if (fileMeta) fileMeta.textContent = "مفيش صورة مختارة";
     if (fileInput) fileInput.value = "";
     selectedPhoto = null;
+    heatClear();
+    qualitySet([]);
     aiShow(false);
     aiBadgeSet("");
     aiTopClear();
@@ -854,6 +1136,8 @@
       var ort = mod && mod.env ? mod : mod["default"];
       ort.env.wasm.wasmPaths = ORT_WASM;
       ort.env.wasm.numThreads = 1;
+      // تحذيرات onnxruntime الداخلية (زي نوع المعالج) مش أخطاء للزائر.
+      ort.env.logLevel = "error";
       ortRef = ort;
       return ortRef;
     }).catch(function (err) {
@@ -902,7 +1186,8 @@
       for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
       session = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
       inputName = session.inputNames[0];
-      outputName = session.outputNames[0];
+      outputName = session.outputNames.indexOf("logits") >= 0 ? "logits" : session.outputNames[0];
+      loadOodProtos();
       return session;
     })().catch(function (err) {
       modelPromise = null;
@@ -1041,9 +1326,11 @@
     return ex.map(function (e) { return e / sum; });
   }
 
-  function classifyPlantDoc(img, cropId) {
+  // قراءة كاملة بالموديل العام: متوسط الاحتمالات على النوافذ، ومعاها بصمة الصورة وخرايط الانتباه والتشابه لو الملف فيه المخرجات دي.
+  function readPlantDoc(img) {
     return loadModel().then(function (sess) {
-      var acc = null;
+      var names = sess.outputNames;
+      var acc = null, emb = null, attn = null, sim = null;
       var chain = Promise.resolve();
       TTA_VIEWS.forEach(function (view) {
         chain = chain.then(function () {
@@ -1051,25 +1338,41 @@
           feeds[inputName] = drawToTensor(img, view);
           return sess.run(feeds).then(function (out) {
             var p = softmaxOf(out);
-            if (!acc) acc = p;
-            else acc = acc.map(function (a, i) { return a + p[i]; });
+            acc = acc ? acc.map(function (a, i) { return a + p[i]; }) : p;
+            var flip = view && view[2];
+            if (names.indexOf("emb") >= 0) {
+              var e = out.emb.data;
+              if (!emb) emb = new Float32Array(e.length);
+              for (var i = 0; i < e.length; i++) emb[i] += e[i];
+            }
+            [["attn", 0], ["sim", 1]].forEach(function (pair) {
+              if (names.indexOf(pair[0]) < 0) return;
+              var m = out[pair[0]].data;
+              var dst = pair[1] ? (sim = sim || new Float32Array(256)) : (attn = attn || new Float32Array(256));
+              for (var j = 0; j < 256; j++) {
+                var src = flip ? (Math.floor(j / 16) * 16 + 15 - (j % 16)) : j;
+                dst[j] += m[src] / TTA_VIEWS.length;
+              }
+            });
           });
         });
       });
       return chain.then(function () {
-        return acc.map(function (a) { return a / TTA_VIEWS.length; });
+        return { probs: acc.map(function (a) { return a / TTA_VIEWS.length; }), emb: emb, attn: attn, sim: sim };
       });
-    }).then(function (probs) {
-      var idx = probs.map(function (p, i) { return [p, i]; })
-        .filter(function (pair) {
-          var item = data && data.model && data.model.labels ? data.model.labels[labelsInfo.classes[pair[1]]] : null;
-          return item && item.crop_id === cropId;
-        })
-        .sort(function (a, b) { return b[0] - a[0]; })
-        .slice(0, 1);
-      return idx.map(function (pair) {
-        return { label: labelsInfo.classes[pair[1]], score: pair[0], min: ANSWER_MIN };
-      });
+    });
+  }
+
+  function pickPlantDoc(probs, cropId) {
+    var idx = probs.map(function (p, i) { return [p, i]; })
+      .filter(function (pair) {
+        var item = data && data.model && data.model.labels ? data.model.labels[labelsInfo.classes[pair[1]]] : null;
+        return item && item.crop_id === cropId;
+      })
+      .sort(function (a, b) { return b[0] - a[0]; })
+      .slice(0, 1);
+    return idx.map(function (pair) {
+      return { label: labelsInfo.classes[pair[1]], score: pair[0], min: ANSWER_MIN };
     });
   }
 
@@ -1109,7 +1412,9 @@
     });
   }
 
-  function classifyForCrop(img, cropId) {
+  // full = نتيجة readPlantDoc لنفس الصورة (الرز والقمح ما بيستخدموش الموديل العام).
+  function classifyForCrop(img, cropId, full) {
+    var general = function () { return { predictions: full ? pickPlantDoc(full.probs, cropId) : [] }; };
     if (cropId === "corn") {
       return classifySpecialist(img, cropId).then(function (specialist) {
         var top = specialist[0];
@@ -1117,16 +1422,16 @@
           if (top.score >= CORN_HEALTHY_MIN) return { predictions: specialist };
           return { healthUncertain: top };
         }
-        return classifyPlantDoc(img, cropId).then(function (predictions) { return { predictions: predictions }; });
+        return general();
       }, function (err) {
         if (window.console && console.warn) console.warn("corn specialist unavailable; using crop-filtered fallback", err);
-        return classifyPlantDoc(img, cropId).then(function (predictions) { return { predictions: predictions }; });
+        return general();
       });
     }
     if (cropId === "rice" || cropId === "wheat") {
       return classifySpecialist(img, cropId).then(function (predictions) { return { predictions: predictions }; });
     }
-    return classifyPlantDoc(img, cropId).then(function (predictions) { return { predictions: predictions }; });
+    return Promise.resolve(general());
   }
 
   function handleUncertainCornHealth(item) {
@@ -1152,7 +1457,9 @@
     aiBadgeSet("");
     aiTopClear();
     guardSet(null);
-    aiProgress(1, "بنفحص الصورة الأول: هل فيها نبات؟");
+    qualitySet([]);
+    heatClear();
+    aiProgress(1, "بنفحص جودة الصورة الأول…");
     // نتيجة الإرشاد اليدوي تفضل مكانها لو قراءة الصورة فشلت — مش تختفي وتضيع.
     if (result && result.dataset.kind !== "manual") result.hidden = true;
     setStatus("", false);
@@ -1160,18 +1467,45 @@
     loadImage()
       .then(function (img) {
         if (token !== runToken) return null;
-        var check = plantCheck(img);
-        guardSet(check, !!overrideGuard);
-        if (!check.ok && !overrideGuard) {
-          rejectImage(check);
+        // 1) جودة الصورة: بتوقف بس لو الصورة مش صالحة بوضوح، وغير كده تحذير والقراءة تكمل.
+        var issues = qualityIssues(photoQuality(img));
+        if (issues.hard.length && !overrideGuard) {
+          rejectQuality(issues.hard);
           return null;
         }
+        qualitySet(issues.warn.concat(overrideGuard ? issues.hard : []));
         var cropId = photoCropSel.value;
-        return Promise.all([loadGate(), loadTreatmentGuide()])
-          .then(function () {
+        // الرز والقمح بيتقروا بالموديل المتخصص بس، فبيفضل لهم الفحص اللوني القديم (مفيش صور رز أو قمح نقيس عليها فحص الموديل).
+        if (cropId === "rice" || cropId === "wheat") {
+          var check = plantCheck(img);
+          guardSet(check, !!overrideGuard);
+          if (!check.ok && !overrideGuard) {
+            rejectImage(check);
+            return null;
+          }
+        }
+        var general = cropId !== "rice" && cropId !== "wheat";
+        aiProgress(1, general ? "بنقرا الصورة بالموديل…" : "بنحلل الصورة بموديل المحصول المختار…");
+        return Promise.all([loadGate(), loadTreatmentGuide(), general ? readPlantDoc(img) : null])
+          .then(function (res) {
             if (token !== runToken) return null;
+            var full = res[2];
+            if (full) {
+              // 2) هل دي ورقة شبه اللي الموديل اتعلّم عليه؟ الذرة السليمة مش في صور التدريب، فللذرة يكفي إن الفحص اللوني يعدّي.
+              var score = oodScore(full.emb);
+              var colour = (cropId === "corn" || score === null) ? plantCheck(img) : null;
+              var pass = (score !== null && score >= OOD_MIN) || Boolean(colour && colour.ok);
+              if (score === null) guardSet(colour, !!overrideGuard);
+              else modelGuardSet(score, pass, !!overrideGuard, colour);
+              heatPrepare(img, full.attn, token);
+              if (!pass && !overrideGuard) {
+                if (score === null) rejectImage(colour); else rejectModelGuard(issues.warn);
+                return null;
+              }
+              if (smallLeaf(full.sim)) qualityAdd(Q_MSG.small);
+            }
             aiProgress(1, "بنحلل الصورة بموديل المحصول المختار…");
-            return classifyForCrop(img, cropId);
+            return classifyForCrop(img, cropId, full);
           })
           .then(function (out) {
             if (!out || token !== runToken) return;
@@ -1383,6 +1717,8 @@
       analyse(f);
     });
   }
+
+  if (heatBtn) heatBtn.addEventListener("click", heatToggle);
 
   if (guardContinueBtn && fileInput) {
     guardContinueBtn.addEventListener("click", function () {
