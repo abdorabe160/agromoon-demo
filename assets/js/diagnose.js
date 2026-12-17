@@ -1,5 +1,5 @@
 // أجرو مون — صفحة تشخيص النبات
-// القراءة بتحصل على جهاز الزائر: موديل PlantDoc EfficientNet-B0 (ONNX) بيشتغل جوه المتصفح بـ onnxruntime-web، والصورة عمرها ما بتترفع لأي سيرفر.
+// القراءة بتحصل على جهاز الزائر: موديل DINOv2 ViT-S متدرّب على PlantDoc (ONNX int8) بيشتغل جوه المتصفح بـ onnxruntime-web، والصورة عمرها ما بتترفع لأي سيرفر.
 (function () {
   "use strict";
 
@@ -8,20 +8,24 @@
 
   var ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.wasm.min.mjs";
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
-  var MODEL_URL = "model/plantdoc/plantdoc_efnb0_seed0.onnx?v=1";
-  var LABELS_URL = "model/plantdoc/labels.json?v=1";
+  // الموديل القديم (EfficientNet-B0) لسه في model/plantdoc/ للرجوع: غيّر الرابطين دول بس، والمعالجة وحد العرض بيتقروا من labels.json.
+  var MODEL_URL = "model/plantdoc-dinov2s/plantdoc_dinov2s14_224_int8_pc.onnx?v=1";
+  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=1";
   var SPECIALIST_MODEL_URL = "model/maize-health/corn-rice-wheat-vit-int8.onnx?v=1";
   var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
   // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
   var GATE_URL = "data/book-gate.json?v=20261216-01";
+  // القيم دي احتياطية بس؛ القيم الفعلية بتيجي من labels.json → preprocess و answer_min بعد تحميله.
   var RESIZE = 288;
   var CROP = 256;
   var MEAN = [0.485, 0.456, 0.406];
   var STD = [0.229, 0.224, 0.225];
-  // أعلى حد موجود في بطاقة الموديل يقارب 0.597؛ نقرّبه لأعلى. الدرجة ليست ضمان دقة.
   var CONFIDENT = 0.60;
+  // حد العرض للموديل العام: labels.json → answer_min (0.82 = نقطة دقة 95% على عينة التحقق). الدرجة ليست ضمان دقة.
   var ANSWER_MIN = 0.60;
+  // موديل الذرة والقمح والأرز المتخصص له حده القديم.
+  var SPECIALIST_ANSWER_MIN = 0.60;
   var CORN_HEALTHY_MIN = 0.99;
   var MIN_IMAGE_EDGE = 160;
   var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -669,7 +673,7 @@
       title: "الموديل مش واثق كفاية — نكمل بالإرشاد اليدوي",
       badge: "درجة الموديل " + pctText,
       badgeTone: "warn",
-      disclaimer: "الدرجة دي أقل من حد العرض (" + Math.round(ANSWER_MIN * 100) + "%)، فمش هنعرض تشخيصًا ولا علاجًا. الصورة اتقرت على جهازك ومش بتترفع لأي سيرفر.",
+      disclaimer: "الدرجة دي أقل من حد العرض (" + Math.round(top.min * 100) + "%)، فمش هنعرض تشخيصًا ولا علاجًا. الصورة اتقرت على جهازك ومش بتترفع لأي سيرفر.",
       causeTitle: "اللي ظهر في القراءة",
       causes: [{
         title: "أقرب فئة: " + top.ar + (entry.crop ? " (" + entry.crop + ")" : ""),
@@ -867,9 +871,16 @@
       var labResp = await fetch(LABELS_URL);
       if (!labResp.ok) throw new Error("labels " + labResp.status);
       labelsInfo = await labResp.json();
+      var prep = labelsInfo.preprocess || {};
+      if (prep.resize) RESIZE = prep.resize;
+      if (prep.crop) CROP = prep.crop;
+      if (prep.mean) MEAN = prep.mean;
+      if (prep.std) STD = prep.std;
+      if (prep.views && prep.views.length) TTA_VIEWS = prep.views;
+      if (labelsInfo.answer_min) ANSWER_MIN = labelsInfo.answer_min;
       if (modelAbort) modelAbort.abort();
       modelAbort = new AbortController();
-      aiProgress(1, "بنبدأ تحميل الموديل العام أول مرة (حوالي 16 ميجا)…");
+      aiProgress(1, "بنبدأ تحميل الموديل العام أول مرة (حوالي 22 ميجا)…");
       var resp = await fetch(MODEL_URL, { signal: modelAbort.signal });
       if (!resp.ok) throw new Error("model " + resp.status);
       var total = Number(resp.headers.get("content-length") || 0);
@@ -881,9 +892,9 @@
         if (step.done) break;
         chunks.push(step.value);
         loaded += step.value.length;
-        var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 165000));
+        var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 226000));
         aiProgress(pct, "بنحمّل موديل القراءة أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
-          (total ? (total / 1048576).toFixed(1) : "16") + " ميجا (" + pct + "%). المرة الجاية بيفتح أسرع من الكاش.");
+          (total ? (total / 1048576).toFixed(1) : "21.6") + " ميجا (" + pct + "%). المرة الجاية بيفتح أسرع من الكاش.");
       }
       aiProgress(99, "بنجهّز الموديل على جهازك…");
       var buf = new Uint8Array(loaded);
@@ -940,7 +951,8 @@
     return specialistPromise;
   }
 
-  // ست نوافذ مكانية لنفس الصورة؛ لا تعتبر زيادة النوافذ اختبارًا مستقلًا لدقة النموذج.
+  // نوافذ لنفس الصورة [إزاحة أفقية، إزاحة رأسية، انعكاس]. الست دول للموديل القديم؛ الموديل الحالي بيحدد نوافذه
+  // في labels.json (المنتصف ومرآته). زيادة النوافذ لا تعتبر اختبارًا مستقلًا لدقة النموذج.
   var TTA_VIEWS = [[0, 0, 0], [0, 0, 1], [-1, -1, 0], [1, 1, 0], [1, -1, 0], [-1, 1, 0]];
 
   function drawToTensor(img, view) {
@@ -1056,7 +1068,7 @@
         .sort(function (a, b) { return b[0] - a[0]; })
         .slice(0, 1);
       return idx.map(function (pair) {
-        return { label: labelsInfo.classes[pair[1]], score: pair[0] };
+        return { label: labelsInfo.classes[pair[1]], score: pair[0], min: ANSWER_MIN };
       });
     });
   }
@@ -1089,7 +1101,7 @@
     }).then(function (out) {
       var probs = softmaxValues(out[specialistOutputName].data);
       return probs.map(function (score, i) {
-        return { label: specialistLabelsInfo.classes[i], score: score };
+        return { label: specialistLabelsInfo.classes[i], score: score, min: SPECIALIST_ANSWER_MIN };
       }).filter(function (item) {
         var meta = getModelLabel(item.label);
         return meta && meta.crop_id === cropId;
@@ -1202,6 +1214,7 @@
       return {
         label: r.label,
         score: r.score,
+        min: r.min || ANSWER_MIN,
         ar: m ? m.crop + " / " + m.disease : r.label
       };
     });
@@ -1250,11 +1263,11 @@
       return;
     }
 
-    if (top.score < ANSWER_MIN) {
+    if (top.score < top.min) {
       // الحاجز ثابت: مفيش تشخيص ولا علاج تحت حد العرض. بس المستخدم لازم يطلع
       // بخطوات مفيدة وخطوات جمع معلومات، مش بشاشة واقفة.
       aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pctText, "warn", ["القراءة مش واثقة، درجة الموديل", pctText]);
-      aiProgress(null, "الدرجة أقل من حد العرض (" + Math.round(ANSWER_MIN * 100) + "%)، فمفيش تشخيص. تحت في خطوات آمنة تجمع بيها معلومات لحد ما الصورة تبقى أوضح.");
+      aiProgress(null, "الدرجة أقل من حد العرض (" + Math.round(top.min * 100) + "%)، فمفيش تشخيص. تحت في خطوات آمنة تجمع بيها معلومات لحد ما الصورة تبقى أوضح.");
       lowScoreGuidance(top, entry, pctText);
       return;
     }
@@ -1318,7 +1331,7 @@
       badgeTone: tone,
       disclaimer: healthy
         ? "قراءة إرشادية على جهازك، ودرجة النموذج مش نسبة دقة مضمونة. لو في أعراض على أجزاء تانية من النبات، صوّرها أو استخدم الإرشاد اليدوي. الصورة لا تُرفع لأي سيرفر."
-        : "الصورة اتقرت على جهازك بموديل PlantDoc. الدرجة هي مخرج النموذج وليست نسبة دقة مضمونة؛ راجع اسم المحصول والصورة قبل الإرشادات. الصورة لا تُرفع لأي سيرفر، والنتيجة لا تغني عن مهندس زراعة.",
+        : "الصورة اتقرت على جهازك بموديل متدرّب على صور PlantDoc. الدرجة هي مخرج النموذج وليست نسبة دقة مضمونة؛ راجع اسم المحصول والصورة قبل الإرشادات. الصورة لا تُرفع لأي سيرفر، والنتيجة لا تغني عن مهندس زراعة.",
       healthy: healthy,
       agronomist: healthy ? "" : "لو الإصابة منتشرة أو بتزيد بسرعة، ابعتها لمهندس أو معمل قبل أي رش.",
       confirm: healthy ? null : {
@@ -1456,7 +1469,7 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261216-04", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261217-01", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();

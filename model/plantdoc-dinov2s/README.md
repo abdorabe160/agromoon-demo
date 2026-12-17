@@ -1,0 +1,74 @@
+# PlantDoc leaf classifier: DINOv2 ViT-S/14, fine-tuned (int8)
+
+`plantdoc_dinov2s14_224_int8_pc.onnx` is the general leaf classifier the diagnosis page runs in the visitor's browser
+(onnxruntime-web, wasm, 1 thread). It replaces `model/plantdoc/plantdoc_efnb0_seed0.onnx` (EfficientNet-B0), which stays
+in the repo, unused, for rollback.
+
+- Backbone: DINOv2 ViT-S/14, `timm/vit_small_patch14_dinov2.lvd142m` (Meta AI), **Apache-2.0**,
+  https://huggingface.co/timm/vit_small_patch14_dinov2.lvd142m (official safetensors weights).
+- Fine-tuned: the last 4 of 12 transformer blocks, the final norm and a new 28-class head. AdamW, 15 epochs on CPU,
+  label smoothing 0.1, RandomResizedCrop, flip, colour jitter. The checkpoint (epoch 9) was picked on validation.
+- Training data: **PlantDoc** (Singh et al., 2020), commit 5467f60, **CC BY 4.0**,
+  https://github.com/pratikkayal/PlantDoc-Dataset. Train split only; a stratified 15% of it (352 images) was held out as
+  validation for checkpoint choice, temperature and thresholds. 1990 images were used for training.
+- Classes: the same 28 PlantDoc classes in the same order as the old model, so `data/diagnose.json` needs no mapping change.
+- Calibration: temperature T = 0.858 (fitted on validation) is built into the graph, so softmax of `logits` is the score.
+- Export: ONNX opset 17, input `input` [n,3,224,224] float32, output `logits` [n,28]. Dynamic int8 quantisation,
+  per-channel (QUInt8). 21.6 MB. The int8 file gives the same validation top-1 as fp32 (0.801), with 98.3% argmax agreement.
+- Preprocessing (in `labels.json` → `preprocess`, read by `assets/js/diagnose.js`): short side 256, centre crop 224,
+  ImageNet mean/std, 2 views (centre and its mirror), probabilities averaged.
+- Answer threshold: `answer_min` 0.82. This is the crop-given top score needed before the page shows a diagnosis. It is the
+  validation point for 95% accuracy when answered.
+
+## Measured results (clean PlantDoc test, 220 images)
+
+PlantDoc's test split has 236 images. 16 of them are near-copies of train images (dHash audit), so they were removed,
+leaving 220 images (4 to 12 per class). The new model was scored once with every choice fixed on validation. The old model
+was measured with the same code on the same images.
+
+| metric | old EfficientNet-B0 (fp32, 6 views) | new DINOv2-S (int8, 2 views) |
+|---|---|---|
+| top-1 (95% CI) | 0.709 (0.650-0.768) | 0.759 (0.705-0.814) |
+| top-3 | 0.886 | 0.941 |
+| macro-F1 | 0.696 | 0.726 |
+| healthy vs diseased | 0.941 | 0.932 |
+| diseased leaf called healthy | 3.1% | 3.1% |
+| top-1 when the crop is given (site flow) | 0.800 | 0.827 |
+| answered / right when answered (site threshold) | 46.8% / 92.2% (at 0.60) | 55.5% / 94.3% (at 0.82) |
+| file size | 15.4 MB | 21.6 MB |
+| wasm, 1 thread, per photo (desktop, node) | about 0.71 s (6 x 119 ms) | about 0.71 s (2 x 357 ms) |
+
+**Paired against the old model on the same 220 images, the gain is not statistically clear:** top-1 +5.0 points
+(paired bootstrap 95% CI -1.4 to +10.9), macro-F1 +3.0 points (CI -3.7 to +10.2). Both intervals include zero. 29 images
+are right only with the new model, 18 only with the old one. The new model is better on the point estimates and answers
+more photos at a higher accuracy, but with this test size the difference could still be noise.
+
+### Through the page itself (Chromium, 2026-12-17)
+
+All 220 clean test images were also run through `diagnose.html` in headless Chromium: crop picked, photo uploaded, the
+shown label and score read back from the page. Canvas resizing in the browser is not identical to the PIL resizing used
+above, so these numbers differ slightly:
+
+- 6 of 220 photos were refused by the page's existing minimum-size check (shorter side under 160 px) and count as misses.
+- Crop-given top-1 0.809 (178 of 220). The page answered 115 photos (52.3%) and was right on 93.9% of them.
+- Desktop timings (2014 i7, local server): first photo about 5.2 s, including the ONNX Runtime wasm download from the CDN
+  (about 2.9 s, 1.9 MB compressed) and the 21.6 MB model (local). Later photos about 0.8-0.9 s each for the whole page flow
+  (plant check, 2 views, inference).
+
+## Limits
+
+- The test set is small (220 images) and comes from the same source as the training data (web field photos). It is not an
+  independent check on Egyptian fields, cultivars or phone cameras. The test set has also now been looked at twice (a
+  3-epoch pilot and this model), so further tuning against it would overfit it.
+- Weakest classes on test (recall, n): tomato bacterial spot 0.14 (7), potato late blight 0.20 (5), potato early blight
+  0.40 (5), tomato mosaic virus 0.40 (10), healthy apple 0.56 (9), corn leaf blight 0.56 (9).
+- No healthy class exists for corn, potato or squash. The page uses the maize specialist in `model/maize-health/` to
+  confirm healthy corn, and it uses that specialist alone for rice and wheat.
+- Validation (352 images) was used for both the epoch choice and the thresholds, so validation coverage and accuracy are
+  slightly optimistic. On test, the 92% and 95% points held within about 1.5 points.
+- Phone latency was not measured on a phone. It is inferred from desktop wasm timing.
+- The score is a calibrated model output, not a guarantee of accuracy for a given photo.
+
+Credit: DINOv2 weights © Meta Platforms, Inc., Apache License 2.0. PlantDoc dataset by Davinder Singh, Naman Jain,
+Pranjali Jain, Pratik Kayal, Sudhakar Kumawat and Nipun Batra, CC BY 4.0. This fine-tuned derivative was trained by
+AgroMoon on 2026-12-17.

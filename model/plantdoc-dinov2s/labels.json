@@ -1,0 +1,97 @@
+{
+ "classes": [
+  "Apple Scab Leaf",
+  "Apple leaf",
+  "Apple rust leaf",
+  "Bell_pepper leaf",
+  "Bell_pepper leaf spot",
+  "Blueberry leaf",
+  "Cherry leaf",
+  "Corn Gray leaf spot",
+  "Corn leaf blight",
+  "Corn rust leaf",
+  "Peach leaf",
+  "Potato leaf early blight",
+  "Potato leaf late blight",
+  "Raspberry leaf",
+  "Soyabean leaf",
+  "Squash Powdery mildew leaf",
+  "Strawberry leaf",
+  "Tomato Early blight leaf",
+  "Tomato Septoria leaf spot",
+  "Tomato leaf",
+  "Tomato leaf bacterial spot",
+  "Tomato leaf late blight",
+  "Tomato leaf mosaic virus",
+  "Tomato leaf yellow virus",
+  "Tomato mold leaf",
+  "Tomato two spotted spider mites leaf",
+  "grape leaf",
+  "grape leaf black rot"
+ ],
+ "healthy_classes": [
+  "Apple leaf",
+  "Bell_pepper leaf",
+  "Blueberry leaf",
+  "Cherry leaf",
+  "Peach leaf",
+  "Raspberry leaf",
+  "Soyabean leaf",
+  "Strawberry leaf",
+  "Tomato leaf",
+  "grape leaf"
+ ],
+ "thresholds": {
+  "70%": 0.19970281422138214,
+  "80%": 0.19970281422138214,
+  "90%": 0.7464401125907898
+ },
+ "thresholds_note": "global max-probability, smallest value reaching 70/80/90% accuracy on the 352-image validation split carved from PlantDoc train; 70% and 80% equal the lowest val score because val accuracy at full coverage is already 0.80",
+ "answer_min": 0.82,
+ "answer_min_note": "crop-given top score needed before the site shows a diagnosis; 0.8193 rounded, the smallest score that reached 95% accuracy on the 352-image validation split (on the 220-image PlantDoc test: answers 55.5%, right 94.3% of answered)",
+ "answer_min_candidates_crop_given": {
+  "90%": 0.5432623624801636,
+  "92%": 0.7123168706893921,
+  "95%": 0.8193033337593079
+ },
+ "temperature_baked_into_onnx": 0.8578,
+ "source": "DINOv2 ViT-S/14 (timm vit_small_patch14_dinov2.lvd142m, Apache-2.0) fine-tuned (last 4 blocks + norm + head) on PlantDoc train (CC BY 4.0), 2026-12-17",
+ "licenses": {
+  "backbone": {
+   "name": "timm/vit_small_patch14_dinov2.lvd142m (DINOv2, Meta AI)",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/timm/vit_small_patch14_dinov2.lvd142m"
+  },
+  "data": {
+   "name": "PlantDoc dataset (Singh et al., 2020), commit 5467f60",
+   "license": "CC BY 4.0",
+   "url": "https://github.com/pratikkayal/PlantDoc-Dataset"
+  }
+ },
+ "preprocess": {
+  "resize": 256,
+  "crop": 224,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "views": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    1
+   ]
+  ]
+ }
+}

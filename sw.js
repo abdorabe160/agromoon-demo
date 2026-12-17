@@ -15,7 +15,7 @@ try {
   /* لو الملف مش متاح، فيه نص بديل تحت */
 }
 
-var CACHE = "agromoon-v9";
+var CACHE = "agromoon-v10";
 var SHELL = [
   "./",
   "./index.html",
@@ -31,11 +31,12 @@ var SHELL = [
   "./assets/css/style.css?v=20261216-03",
   "./assets/css/diagnosis.css?v=20261216-03",
   "./assets/js/site.js",
-  "./assets/js/diagnose.js?v=20261216-04",
-  "./data/diagnose.json?v=20261216-04",
+  "./assets/js/diagnose.js?v=20261217-01",
+  "./data/diagnose.json?v=20261217-01",
   "./data/book-reference.json?v=20261215-01",
   "./data/treatment-guide.json?v=20261216-01",
   "./data/book-gate.json?v=20261216-01",
+  "./model/plantdoc-dinov2s/labels.json?v=1",
   "./model/maize-health/labels.json?v=1",
   "./assets/js/spray.js?v=20261216-03",
   "./assets/js/weather.js?v=20261216-03",
@@ -71,7 +72,7 @@ self.addEventListener("activate", function (event) {
 });
 
 // الموديل ومحرك التشغيل ملفات ثابتة كبيرة: من الكاش الأول عشان الفتح التاني
-// ما ينزّلش 28 ميجا تاني، وباقي الموقع شبكة أولًا عشان أي تحديث يوصل على طول.
+// ما ينزّلش 33 ميجا تاني، وباقي الموقع شبكة أولًا عشان أي تحديث يوصل على طول.
 var HEAVY_HOST = "cdn.jsdelivr.net";
 
 function isHeavy(url) {

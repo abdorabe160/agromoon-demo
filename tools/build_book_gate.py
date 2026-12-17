@@ -82,7 +82,7 @@ def main():
                         for e in sec["entries"]],
         }
 
-    labels_path = os.path.join(ROOT, "model", "plantdoc", "labels.json")
+    labels_path = os.path.join(ROOT, "model", "plantdoc-dinov2s", "labels.json")
     labels = json.load(open(labels_path, encoding="utf-8"))["classes"]
     specialist_labels_path = os.path.join(ROOT, "model", "maize-health", "labels.json")
     specialist_labels = json.load(open(specialist_labels_path, encoding="utf-8"))["classes"]

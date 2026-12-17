@@ -639,9 +639,9 @@
   }
  ],
  "model": {
-  "id": "MHkhan50/plantdoc-efficientnet-b0-selective-advice (seed0, ONNX fp32)",
-  "note": "الموديل العام PlantDoc EfficientNet-B0 يتعرف على 28 فئة في 13 محصولًا، ويضاف إليه موديل متخصص من 13 فئة للذرة والأرز والقمح. المعالجة على جهاز الزائر والصورة لا تُرفع؛ ولا تغطي الموديلات كل النباتات.",
-  "license": "PlantDoc: CC BY 4.0 مع ذكر المصدر؛ موديل المحاصيل المتخصص: MIT.",
+  "id": "AgroMoon plantdoc-dinov2s (DINOv2 ViT-S/14 fine-tuned on PlantDoc, ONNX int8, 2026-12-17)",
+  "note": "الموديل العام (DINOv2 ViT-S متدرّب على صور PlantDoc) يتعرف على 28 فئة في 13 محصولًا، ويضاف إليه موديل متخصص من 13 فئة للذرة والأرز والقمح. المعالجة على جهاز الزائر والصورة لا تُرفع؛ ولا تغطي الموديلات كل النباتات.",
+  "license": "أوزان DINOv2: Apache-2.0؛ صور PlantDoc للتدريب: CC BY 4.0 مع ذكر المصدر؛ موديل المحاصيل المتخصص: MIT.",
   "source_note": "النتيجة احتمال وليست قياسًا مضمونًا للدقة. مجموعة التحقق ليست شاملة للمحاصيل المصرية؛ الأمراض غير المطابقة للمرجع لا تحصل على علاج آلي.",
   "labels": {
    "Apple Scab Leaf": {
@@ -1387,7 +1387,7 @@
     "label_en": "grape leaf black rot"
    }
   },
-  "attribution": "PlantDoc EfficientNet-B0 — MHkhan50 (CC BY 4.0); crop specialist model — Wambugu Kinyua (MIT)."
+  "attribution": "Leaf model: DINOv2 ViT-S/14 by Meta (Apache-2.0), fine-tuned by AgroMoon on the PlantDoc dataset (CC BY 4.0); crop specialist model — Wambugu Kinyua (MIT)."
  },
  "crop_symptoms": {
   "wheat": [
