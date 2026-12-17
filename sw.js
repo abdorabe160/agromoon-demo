@@ -15,7 +15,7 @@ try {
   /* لو الملف مش متاح، فيه نص بديل تحت */
 }
 
-var CACHE = "agromoon-v10";
+var CACHE = "agromoon-v11";
 var SHELL = [
   "./",
   "./index.html",
@@ -28,7 +28,7 @@ var SHELL = [
   "./about.html",
   "./contact.html",
   "./privacy.html",
-  "./assets/css/style.css?v=20261216-03",
+  "./assets/css/style.css?v=20261217-02",
   "./assets/css/diagnosis.css?v=20261216-03",
   "./assets/js/site.js",
   "./assets/js/diagnose.js?v=20261217-01",

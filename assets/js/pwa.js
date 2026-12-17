@@ -1,136 +1,15 @@
-// أجرو مون — نموذج توضيحي | تسجيل الـ service worker + دعوة التثبيت بهدوء
+// أجرو مون — نموذج توضيحي | تسجيل الـ service worker + تنبيهات OneSignal
+// شريط التثبيت اللي جوه الصفحة اتشال (2026-12-17): الموقع قابل للتثبيت، والمتصفح نفسه بيعرض إشعار التثبيت العادي بتاعه
 (function () {
   "use strict";
-
-  var KEY = "agromoon_install_dismissed";
-  var QUIET_DAYS = 14;
-
   var script = document.currentScript;
   var swUrl = (script && script.getAttribute("data-sw")) || "sw.js";
-  var bar = document.getElementById("install-bar");
-  var goBtn = document.getElementById("install-go");
-  var laterBtn = document.getElementById("install-later");
-  var deferred = null;
-
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(function () {
         /* التسجيل بيفشل بهدوء — الموقع بيفضل شغال عادي */
       });
     });
-  }
-
-  function dismissedRecently() {
-    try {
-      var t = Number(window.localStorage.getItem(KEY)) || 0;
-      return Date.now() - t < QUIET_DAYS * 24 * 60 * 60 * 1000;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function hide() {
-    if (bar) bar.hidden = true;
-    document.body.classList.remove("has-install-bar");
-  }
-
-  var VISIT_KEY = "agromoon_visits";
-  var ENGAGED_KEY = "agromoon_engaged";
-
-  function engagedBefore() {
-    try { return window.localStorage.getItem(ENGAGED_KEY) === "1"; } catch (e) { return false; }
-  }
-
-  function rememberVisit() {
-    try {
-      var n = (Number(window.localStorage.getItem(VISIT_KEY)) || 0) + 1;
-      window.localStorage.setItem(VISIT_KEY, String(n));
-      if (n > 1) window.localStorage.setItem(ENGAGED_KEY, "1");
-    } catch (e) {}
-  }
-
-  // الشريط بيغطي المحتوى على الموبايل، فمش بيظهر في أول ثانية:
-  // بيستنى تفاعل حقيقي — زيارة تانية، أو تشخيص كامل، أو تمرير ووقت كفاية.
-  var interacted = engagedBefore();
-
-  function ready() {
-    return interacted || engagedBefore();
-  }
-
-  function maybeShow() {
-    if (ready()) show();
-  }
-
-  function show() {
-    if (!bar || dismissedRecently() || !ready()) return;
-    bar.hidden = false;
-    document.body.classList.add("has-install-bar");
-  }
-
-  rememberVisit();
-
-  // كروم/أندرويد: بيبعت الحدث لما الموقع يبقى قابل للتثبيت
-  window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault();
-    deferred = e;
-    maybeShow();
-  });
-
-  if (goBtn) {
-    goBtn.addEventListener("click", function () {
-      if (!deferred) return;
-      deferred.prompt();
-      var choice = deferred.userChoice;
-      deferred = null;
-      hide();
-      if (choice && choice.then) {
-        choice.then(function () {}).catch(function () {});
-      }
-    });
-  }
-
-  if (laterBtn) {
-    laterBtn.addEventListener("click", function () {
-      try { window.localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-      hide();
-    });
-  }
-
-  window.addEventListener("appinstalled", function () {
-    try { window.localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-    hide();
-  });
-
-  // تفاعل حقيقي: تمرير للنص + وقت كفاية، أو نتيجة تشخيص اكتملت
-  var scrolledDeep = false, stayed = false;
-
-  function checkEngagement() {
-    if (scrolledDeep && stayed) { interacted = true; maybeShow(); }
-  }
-
-  window.addEventListener("scroll", function () {
-    var doc = document.documentElement;
-    var max = (doc.scrollHeight || 0) - window.innerHeight;
-    if (max > 0 && (window.scrollY || doc.scrollTop || 0) / max > 0.6) {
-      scrolledDeep = true;
-      checkEngagement();
-    }
-  }, { passive: true });
-  window.setTimeout(function () { stayed = true; checkEngagement(); }, 20000);
-  document.addEventListener("agromoon:diagnosis-complete", function () {
-    interacted = true;
-    maybeShow();
-  });
-
-  // آيفون/آيباد: مفيش beforeinstallprompt، فبنشرح خطوات المشاركة بهدوء
-  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
-    window.navigator.standalone === true;
-  var isIOS = /iPad|iPhone|iPod/.test(window.navigator.userAgent);
-  if (bar && isIOS && !standalone && !dismissedRecently()) {
-    var line = bar.querySelector(".install-text span");
-    if (line) line.textContent = "على الآيفون: زرار المشاركة ← إضافة إلى الشاشة الرئيسية.";
-    if (goBtn) goBtn.hidden = true;
-    maybeShow();
   }
 })();
 
