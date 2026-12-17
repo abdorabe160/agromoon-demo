@@ -147,7 +147,7 @@ strong,b{font-weight:600}
 }
 .btn-primary{background:var(--lime);color:#04130A;box-shadow:0 10px 26px rgba(65,185,61,.22)}
 /* label و روابط الفوتر بيورثوا لون فاتح من قواعد تانية؛ الزرار الأخضر لازم نصه غامق عشان التباين */
-label.btn-primary,.site-footer a.btn-primary{color:#04130A}
+label.btn-primary,.field label.btn-primary,.site-footer a.btn-primary{color:#04130A}
 .btn-primary:hover{background:var(--lime-2);color:#04130A;transform:translateY(-1px);box-shadow:0 14px 30px rgba(65,185,61,.3)}
 .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
 .btn-ghost:hover{background:rgba(255,255,255,.06);color:#fff}
