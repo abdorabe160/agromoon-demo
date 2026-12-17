@@ -13,7 +13,8 @@ in the repo, unused, for rollback.
   validation for checkpoint choice, temperature and thresholds. 1990 images were used for training.
 - Classes: the same 28 PlantDoc classes in the same order as the old model, so `data/diagnose.json` needs no mapping change.
 - Calibration: temperature T = 0.858 (fitted on validation) is built into the graph, so softmax of `logits` is the score.
-- Export: ONNX opset 17, input `input` [n,3,224,224] float32, output `logits` [n,28]. Dynamic int8 quantisation,
+- Export: ONNX opset 17, input `input` [n,3,224,224] float32, outputs `logits` [n,28], `emb` [n,384], `attn` [n,256], `sim` [n,256]
+  (see "Image checks" below; the file was re-exported on 2026-12-17 from the same checkpoint). Dynamic int8 quantisation,
   per-channel (QUInt8). 21.6 MB. The int8 file gives the same validation top-1 as fp32 (0.801), with 98.3% argmax agreement.
 - Preprocessing (in `labels.json` → `preprocess`, read by `assets/js/diagnose.js`): short side 256, centre crop 224,
   ImageNet mean/std, 2 views (centre and its mirror), probabilities averaged.
@@ -54,6 +55,65 @@ above, so these numbers differ slightly:
 - Desktop timings (2014 i7, local server): first photo about 5.2 s, including the ONNX Runtime wasm download from the CDN
   (about 2.9 s, 1.9 MB compressed) and the 21.6 MB model (local). Later photos about 0.8-0.9 s each for the whole page flow
   (plant check, 2 views, inference).
+
+## Image checks (second pass, 2026-12-17)
+
+The file was re-exported from the same `best.pt` with the same temperature. Only the last block is written out by hand
+so its attention weights can be returned. New outputs:
+
+- `emb` [n,384]: L2-normalised CLS token after the final norm (the head's input).
+- `attn` [n,256]: last-block CLS-to-patch attention, mean over the 6 heads, as a 16x16 grid over the 224 crop.
+- `sim` [n,256]: cosine of each final patch token with the CLS token, 16x16.
+
+Logits parity with the previous int8 file (native ORT, 2 views per call): 100% argmax agreement on val (352) and test
+(220), max prob difference 3e-4 / 5e-4. Size 21.6 MB (was 21.6 MB), same per-channel dynamic int8.
+
+**Leaf check (replaces the colour guard on the page).** `labels.json` → `ood` holds 109 int8 prototypes: up to 4 k-means
+centres per class from the 1990 TRAIN embeddings. The score is the max cosine between the photo embedding (mean of the
+views) and the prototypes. Threshold 0.45 = the 1% point of the 352 validation leaves. Negatives: 483 non-plant photos
+(theme product and banner images, 3 screenshots; md5 + dHash deduplicated; every photo with a plant, flower, leaf
+print, fruit or nuts removed by eye), split 241 for choosing / 242 for reporting only. Design-time (native) AUROC val
+vs neg_val: centroids 0.999, 4 prototypes per class 0.9997, max softmax 0.984, energy 0.985.
+
+Measured through `diagnose.html` in Chromium (old page = commit da09f71 with the colour guard):
+
+| set | colour guard (before) | leaf check (after) |
+|---|---|---|
+| val leaves stopped (345 readable) | 16 (4.6%) | 5 (1.4%) |
+| test leaves stopped (214 readable) | 6 (2.8%) | 5 (2.3%) |
+| non-plants passed, choosing half (241) | 4 (1.7%) | 3 (1.2%) |
+| non-plants passed, reporting half (242) | 8 (3.3%) | 1 (0.4%) |
+| green non-plant objects passed (7) | 2 | 0 |
+
+Corn accepts either check, because healthy corn is not in PlantDoc; on that path 7/241 and 9/242 non-plants pass.
+Rice and wheat keep the colour guard only. The negatives are product photos, not field clutter (soil, hands, weeds,
+tools), so the false-accept rate on real farm photos is not measured.
+
+**Quality check (page only, no model).** Short side 256, centre 224, luminance; sharpness = 90th percentile of the
+Laplacian variance over an 8x8 tile grid, scaled by (128/mean)^2. Stops at sharpness < 4, mean < 10, or > 95% clipped;
+warns at < 15, < 40, > 80%. Chosen on val photos and synthetic blur / dark / bright copies (Python and Chromium agree in
+the blur range). No val or test leaf was stopped; 2 val and 6 test leaves got a warning. On JPEG q90 blurred val copies
+the stop rate is 2% at sigma 2 px, 24% at 3, 54% at 4, 85% at 6 (at sigma 4 the model answers only 14.5% of photos, at
+80% accuracy). Real phone blur, noise and low light were not measured.
+
+**Small leaf warning.** Warns when the box of `sim` cells >= min + 0.5 (max - min) covers under 40% of the grid: 0.3% of
+val photos, 48% of synthetic copies with the photo shrunk to 45% on a blurred background.
+
+**Focus map.** `attn`, normalised between its median and 97th percentile, drawn over the square the model reads. It is
+an explanation aid only; it has not been checked against lesion masks.
+
+**Smart crop: tried, not shipped.** Crops from the `sim` map, the `attn` map and a green/yellow/brown colour mask, each
+fused with the full frame (weights 0.5 / 1) or alone. On val the crop-given top-1 moved by -1.1 to +1.4 points (-0.6 to
++3.1 on synthetic small-leaf copies); 2 of the 18 paired CIs excluded zero, and the coverage at 95% accuracy, with the threshold chosen on one half of val and measured on the
+other, was 47.2% without a crop against 45.5-49.5% with one. Answered-at-0.82 rates did not improve. A crop pass doubles the reading time, so it was left out.
+
+**Test (scored once at the end).** The published harness ran 16 photos per ONNX call. With dynamic int8 the activation
+ranges are shared across that batch, so results depend on the batch. In that harness the new file reproduces the
+published numbers exactly: top-1 0.759, crop-given 0.827, answered 55.5% at 94.3%. Read one view per call, like the
+page, both the old and the new file give top-1 0.750, crop-given 0.823, answered 55.9% at 94.3%. Through the page:
+crop-given top-1 0.809 for both, answered 115 -> 114 photos (52.3% -> 51.8%), right when answered 93.9% for both. One
+borderline photo moved from 83% to 81%; in wasm nine photos moved by 1-5 points. Median page time over 40 val photos in
+one session: 1.04 s before, 1.02 s after.
 
 ## Limits
 
