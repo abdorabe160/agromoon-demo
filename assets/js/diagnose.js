@@ -1145,9 +1145,11 @@
 
   // ---------- تجهيز الموديل في الخلفية ----------
   // التقدم بيظهر في سطر هادي تحت زرار الصورة؛ ولو في قراءة مستنية الموديل بيظهر كمان في صندوق القراءة.
+  // التحميل المسبق لما الكارت يظهر بيفضل ساكت تمامًا (من غير أي تعديل في الصفحة)؛ السطر بيظهر بعد اختيار المحصول.
+  var warmShown = false;
   function modelNote(pct, text) {
     if (modelWaits > 0) aiProgress(pct, text);
-    if (warmLine) { warmLine.hidden = false; warmLine.textContent = text; }
+    if (warmLine && warmShown) { warmLine.hidden = false; warmLine.textContent = text; }
   }
 
   function warmDone(text) {
@@ -1168,6 +1170,7 @@
 
   function warmUp(cropId) {
     if (!netAllowsWarm()) return;
+    warmShown = true;
     var quiet = function (err) { if (window.console && console.warn) console.warn("warm-up skipped", err); };
     if (cropId === "rice" || cropId === "wheat") { loadSpecialistModel().catch(quiet); return; }
     var general = loadModel();
@@ -1186,7 +1189,12 @@
     var io = new IntersectionObserver(function (entries) {
       if (!entries.some(function (e) { return e.isIntersecting; })) return;
       io.disconnect();
-      var go = function () { if (!session && !modelPromise) warmUp(photoCropSel && photoCropSel.value); };
+      var go = function () {
+        if (!netAllowsWarm() || session || modelPromise) return;
+        var cropId = photoCropSel && photoCropSel.value;
+        if (cropId) { warmUp(cropId); return; }
+        fetchModelBytes().catch(function (err) { if (window.console && console.warn) console.warn("prefetch skipped", err); });
+      };
       if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1200);
     }, { threshold: 0.3 });
     io.observe(card);
@@ -1383,11 +1391,12 @@
     return ortPromise;
   }
 
-  function loadModel() {
-    if (session) return Promise.resolve(session);
-    if (modelPromise) return modelPromise;
-    modelPromise = (async function () {
-      var ort = await loadOrtRuntime();
+  // التحميل نفسه منفصل عن تجهيز الجلسة: لما الكارت يظهر بنحمّل الملف بس (من غير شغل تقيل على الصفحة)،
+  // والجلسة بتتجهز لما الزائر يختار محصول أو صورة.
+  var modelBytesPromise = null;
+  function fetchModelBytes() {
+    if (modelBytesPromise) return modelBytesPromise;
+    modelBytesPromise = (async function () {
       var labResp = await fetch(LABELS_URL);
       if (!labResp.ok) throw new Error("labels " + labResp.status);
       labelsInfo = await labResp.json();
@@ -1406,6 +1415,7 @@
       var total = Number(resp.headers.get("content-length") || 0);
       var chunks = [];
       var loaded = 0;
+      var shown = -1;
       var reader = resp.body.getReader();
       for (;;) {
         var step = await reader.read();
@@ -1413,14 +1423,34 @@
         chunks.push(step.value);
         loaded += step.value.length;
         var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 226000));
+        // كل تعديل في النص بيخلي speak.js يعيد فحص الصفحة، فبنحدّث كل 5% بس.
+        if (Math.floor(pct / 5) === shown) continue;
+        shown = Math.floor(pct / 5);
         modelNote(pct, "بنحمّل موديل القراءة أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
           (total ? (total / 1048576).toFixed(1) : "21.6") + " ميجا (" + pct + "%). المرة الجاية بيفتح أسرع من الكاش.");
       }
-      modelNote(99, "بنجهّز الموديل على جهازك…");
       var buf = new Uint8Array(loaded);
       var off = 0;
       for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
+      warmDone("موديل القراءة اتحمّل على جهازك.");
+      return buf;
+    })().catch(function (err) {
+      modelBytesPromise = null;
+      throw err;
+    });
+    return modelBytesPromise;
+  }
+
+  function loadModel() {
+    if (session) return Promise.resolve(session);
+    if (modelPromise) return modelPromise;
+    modelPromise = (async function () {
+      var both = await Promise.all([loadOrtRuntime(), fetchModelBytes()]);
+      var ort = both[0];
+      var buf = both[1];
+      modelNote(99, "بنجهّز الموديل على جهازك…");
       session = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
+      modelBytesPromise = null;
       warmDone("موديل القراءة جاهز على جهازك، والصورة هتتقري على طول.");
       inputName = session.inputNames[0];
       outputName = session.outputNames.indexOf("logits") >= 0 ? "logits" : session.outputNames[0];
@@ -1447,6 +1477,7 @@
       var total = Number(resp.headers.get("content-length") || 0);
       var chunks = [];
       var loaded = 0;
+      var specShown = -1;
       var reader = resp.body.getReader();
       for (;;) {
         var step = await reader.read();
@@ -1454,6 +1485,8 @@
         chunks.push(step.value);
         loaded += step.value.length;
         var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 65000));
+        if (Math.floor(pct / 5) === specShown) continue;
+        specShown = Math.floor(pct / 5);
         modelNote(pct, "بنحمّل الموديل المتخصص أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
           (total ? (total / 1048576).toFixed(1) : "6.3") + " ميجا (" + pct + "%). المرة الجاية بيفتح أسرع من الكاش.");
       }
