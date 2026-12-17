@@ -89,10 +89,16 @@
           <div class="field">
             <label for="dx-photo">صورة النبات — من الكاميرا أو من صور جهازك</label>
             <input type="file" id="dx-photo" accept="image/*" class="dx-file-input">
+            <input type="file" id="dx-camera" accept="image/*" capture="environment" class="dx-file-input" aria-label="صوّر دلوقتي بالكاميرا الخلفية">
             <div class="dx-file">
-              <label class="btn btn-primary btn-sm dx-file-btn" for="dx-photo" id="dx-photo-btn" role="button" tabindex="0">اختار صورة أو صوّر النبات</label>
+              <div class="dx-file-btns">
+                <label class="btn btn-primary btn-sm dx-file-btn" for="dx-camera" id="dx-camera-btn" tabindex="0">صوّر دلوقتي</label>
+                <label class="btn btn-ghost btn-sm dx-file-btn" for="dx-photo" id="dx-photo-btn" tabindex="0">اختار صورة من الجهاز</label>
+              </div>
               <span class="dx-file-meta" id="dx-file-meta">مفيش صورة مختارة</span>
             </div>
+            <p class="dx-tip">ورقة واحدة، من قريب، في ضوء النهار، ومن غير فلاش.</p>
+            <p class="dx-warm" id="dx-warm" hidden></p>
             <p data-clip="diagnose-20,,diagnose-22" class="form-note">صوّر ورقة واضحة في ضوء طبيعي، وخلي الورقة تملأ أغلب الصورة. الصفحة بتفحص وضوح الصورة وإضاءتها الأول، وبعدين الموديل بيتأكد إنها شبه أوراق النبات اللي اتعلّم عليها. الموديل بيشتغل على جهازك، والصورة لا تُرفع لأي سيرفر.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
@@ -116,9 +122,21 @@
             <div class="dx-bar" id="dx-ai-bar-wrap" hidden><span id="dx-ai-bar"></span></div>
             <p class="dx-ai-msg" id="dx-ai-msg" aria-live="polite"></p>
             <ol class="dx-top" id="dx-ai-top" hidden></ol>
+            <div class="dx-share" id="dx-share" hidden>
+              <button type="button" class="btn btn-ghost btn-sm" id="dx-share-btn">شارك النتيجة</button>
+              <span class="dx-share-note" id="dx-share-note" aria-live="polite"></span>
+            </div>
           </div>
 
           <p class="dx-status" id="dx-status" aria-live="polite"></p>
+          <section class="dx-history" id="dx-history" aria-labelledby="dx-history-title" hidden>
+            <div class="dx-history-head">
+              <h2 id="dx-history-title">تشخيصاتي</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="dx-history-clear">امسح الكل</button>
+            </div>
+            <p class="dx-history-note">آخر 20 قراءة محفوظة على الجهاز ده بس: صورة مصغّرة والمحصول والنتيجة والتاريخ. مفيش حاجة منها بتخرج من الموبايل، والصورة الأصلية مش بتتحفظ.</p>
+            <ul class="dx-history-list" id="dx-history-list"></ul>
+          </section>
           <details class="dx-manual" id="dx-manual">
             <summary><span class="dx-manual-number">2</span><span>إرشاد يدوي حسب الأعراض</span></summary>
             <div class="dx-manual-body">

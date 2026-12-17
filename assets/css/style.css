@@ -146,6 +146,8 @@ strong,b{font-weight:600}
   transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease,color .18s ease;
 }
 .btn-primary{background:var(--lime);color:#04130A;box-shadow:0 10px 26px rgba(65,185,61,.22)}
+/* label و روابط الفوتر بيورثوا لون فاتح من قواعد تانية؛ الزرار الأخضر لازم نصه غامق عشان التباين */
+label.btn-primary,.site-footer a.btn-primary{color:#04130A}
 .btn-primary:hover{background:var(--lime-2);color:#04130A;transform:translateY(-1px);box-shadow:0 14px 30px rgba(65,185,61,.3)}
 .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
 .btn-ghost:hover{background:rgba(255,255,255,.06);color:#fff}
@@ -775,7 +777,23 @@ td small{display:block;color:var(--ink-3);font-weight:400;font-size:.74rem}
 }
 .dx-file .btn{display:inline-flex;align-items:center;cursor:pointer}
 .dx-file.is-drop{border-color:var(--lime);background:rgba(65,185,61,.12)}
-#dx-photo{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;opacity:0}
+.dx-file-btns{display:flex;flex-wrap:wrap;gap:10px}
+.dx-tip{margin:8px 0 0;font-size:.8rem;color:var(--lime-3);line-height:1.7}
+.dx-warm{margin:6px 0 0;font-size:.74rem;color:var(--ink-3);line-height:1.6}
+.dx-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.dx-share-note{font-size:.76rem;color:var(--ink-3)}
+.dx-history{margin:16px 0 0;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:rgba(255,255,255,.02)}
+.dx-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dx-history-head h2{margin:0;font-size:.98rem;font-weight:500}
+.dx-history-note{margin:6px 0 10px;font-size:.76rem;color:var(--ink-3);line-height:1.7}
+.dx-history-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dx-history-list li{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.dx-history-list img{width:56px;height:56px;object-fit:cover;border-radius:var(--radius-sm);background:#070B07}
+.dx-history-list b{display:block;font-size:.84rem;font-weight:500;line-height:1.5}
+.dx-history-list small{display:block;font-size:.74rem;color:var(--ink-3)}
+.dx-history-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+@media (min-width:620px){.dx-history-list li{grid-template-columns:56px 1fr auto}.dx-history-actions{grid-column:auto}}
+#dx-camera,#dx-photo{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;opacity:0}
 .dx-file-meta{font-size:.8rem;color:var(--ink-3);overflow-wrap:anywhere}
 .dx-preview{
   margin:14px 0 0;border:1px solid var(--line);border-radius:var(--radius);

@@ -81,6 +81,15 @@
   var guardLine = document.getElementById("dx-guard");
   var guardContinueBtn = document.getElementById("dx-guard-continue");
   var qualityList = document.getElementById("dx-quality");
+  var cameraInput = document.getElementById("dx-camera");
+  var cameraBtn = document.getElementById("dx-camera-btn");
+  var warmLine = document.getElementById("dx-warm");
+  var shareBox = document.getElementById("dx-share");
+  var shareBtn = document.getElementById("dx-share-btn");
+  var shareNote = document.getElementById("dx-share-note");
+  var historyBox = document.getElementById("dx-history");
+  var historyList = document.getElementById("dx-history-list");
+  var historyClearBtn = document.getElementById("dx-history-clear");
   var heatBtn = document.getElementById("dx-heat-toggle");
   var heatNote = document.getElementById("dx-heat-note");
   var patternSel = document.getElementById("dx-pattern");
@@ -114,6 +123,9 @@
   var outputName = null;
   var modelAbort = null;
   var runToken = 0;
+  var modelWaits = 0;
+  var lastImg = null;
+  var currentShare = null;
   var heatUrl = null;
   var heatOn = false;
   var GUARD_BTN_TEXT = guardContinueBtn ? guardContinueBtn.textContent : "";
@@ -610,7 +622,10 @@
     if (guardContinueBtn) guardContinueBtn.hidden = true;
     if (fileMeta) fileMeta.textContent = "مفيش صورة مختارة";
     if (fileInput) fileInput.value = "";
+    if (cameraInput) cameraInput.value = "";
     selectedPhoto = null;
+    lastImg = null;
+    shareSet(null);
     heatClear();
     qualitySet([]);
     aiShow(false);
@@ -1128,6 +1143,227 @@
       });
   }
 
+  // ---------- تجهيز الموديل في الخلفية ----------
+  // التقدم بيظهر في سطر هادي تحت زرار الصورة؛ ولو في قراءة مستنية الموديل بيظهر كمان في صندوق القراءة.
+  function modelNote(pct, text) {
+    if (modelWaits > 0) aiProgress(pct, text);
+    if (warmLine) { warmLine.hidden = false; warmLine.textContent = text; }
+  }
+
+  function warmDone(text) {
+    if (warmLine && !warmLine.hidden) warmLine.textContent = text;
+  }
+
+  // بيانات قليلة أو شبكة 2G: ما نحمّلش حاجة قبل ما الزائر يختار صورة فعلًا.
+  function netAllowsWarm() {
+    var c = navigator.connection;
+    if (!c) return true;
+    return !c.saveData && !/(^|-)2g$/.test(c.effectiveType || "");
+  }
+
+  function netIsFast() {
+    var c = navigator.connection;
+    return Boolean(c && !c.saveData && c.effectiveType === "4g");
+  }
+
+  function warmUp(cropId) {
+    if (!netAllowsWarm()) return;
+    var quiet = function (err) { if (window.console && console.warn) console.warn("warm-up skipped", err); };
+    if (cropId === "rice" || cropId === "wheat") { loadSpecialistModel().catch(quiet); return; }
+    var general = loadModel();
+    general.catch(quiet);
+    if (cropId === "corn") general.then(function () { return loadSpecialistModel(); }).catch(quiet);
+  }
+
+  function watchPhotoSection() {
+    var card = document.querySelector(".dx-card");
+    if (!card || !("IntersectionObserver" in window) || !netIsFast()) return;
+    // ما نزاحمش تحميل الصفحة نفسها: نستنى حدث load الأول.
+    if (document.readyState !== "complete") {
+      window.addEventListener("load", watchPhotoSection, { once: true });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      var go = function () { if (!session && !modelPromise) warmUp(photoCropSel && photoCropSel.value); };
+      if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1200);
+    }, { threshold: 0.3 });
+    io.observe(card);
+  }
+
+  // ---------- تشخيصاتي (على الجهاز بس) ----------
+  // آخر 20 قراءة في IndexedDB: صورة مصغّرة 160 بكسل والمحصول والنتيجة والدرجة والتاريخ. الصورة الأصلية عمرها ما بتتحفظ.
+  var HISTORY_MAX = 20;
+  var dbPromise = null;
+
+  function historyDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error("no indexedDB")); return; }
+      var req = indexedDB.open("agromoon-diagnoses", 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore("history", { keyPath: "id", autoIncrement: true }); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    dbPromise.catch(function () { dbPromise = null; });
+    return dbPromise;
+  }
+
+  function historyTx(mode, fn) {
+    return historyDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction("history", mode);
+        var out = fn(tx.objectStore("history"));
+        tx.oncomplete = function () { resolve(out && out.result !== undefined ? out.result : undefined); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+
+  function historyAll() {
+    return historyTx("readonly", function (st) { return st.getAll(); }).then(function (rows) {
+      return (rows || []).sort(function (a, b) { return b.date - a.date; });
+    });
+  }
+
+  function thumbBlob(img) {
+    return new Promise(function (resolve) {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      var sc = Math.min(1, 160 / Math.max(w, h));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      cv.toBlob(function (b) { resolve(b); }, "image/jpeg", 0.75);
+    });
+  }
+
+  // نفس الصورة لو اتقرت تاني بمحصول تاني بتاخد مكان قراءتها القديمة بدل ما تتكرر.
+  var savedFor = { photo: null, id: null };
+  function historySave(rec, photo) {
+    var replaceId = photo && savedFor.photo === photo ? savedFor.id : null;
+    return historyTx("readwrite", function (st) {
+      if (replaceId !== null) st["delete"](replaceId);
+      return st.add(rec);
+    })
+      .then(function (id) { savedFor = { photo: photo, id: id }; })
+      .then(historyAll)
+      .then(function (rows) {
+        var extra = rows.slice(HISTORY_MAX);
+        if (!extra.length) return rows;
+        return historyTx("readwrite", function (st) { extra.forEach(function (r) { st["delete"](r.id); }); }).then(function () { return rows.slice(0, HISTORY_MAX); });
+      })
+      .then(historyRender)
+      .catch(function (err) { if (window.console && console.warn) console.warn("history save failed", err); });
+  }
+
+  var historyUrls = [];
+  function historyRender(rows) {
+    if (!historyBox || !historyList) return;
+    historyUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    historyUrls = [];
+    historyList.innerHTML = "";
+    historyBox.hidden = !rows || !rows.length;
+    (rows || []).forEach(function (r) {
+      var li = el("li");
+      var img = el("img");
+      if (r.thumb) { var u = URL.createObjectURL(r.thumb); historyUrls.push(u); img.src = u; }
+      img.alt = "صورة مصغّرة لورقة " + r.cropLabel;
+      img.width = 56; img.height = 56;
+      var txt = el("div");
+      txt.appendChild(el("b", null, r.labelAr));
+      txt.appendChild(el("small", null, r.cropLabel + " · درجة الموديل " + Math.round(r.score * 100) + "%" + (r.score < r.min ? " (مش واثقة)" : "")));
+      txt.appendChild(el("small", null, new Date(r.date).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })));
+      var act = el("div", "dx-history-actions");
+      var open = el("button", "btn btn-ghost btn-sm", "افتح");
+      open.type = "button";
+      open.setAttribute("aria-label", "افتح قراءة " + r.labelAr);
+      open.addEventListener("click", function () { historyOpen(r); });
+      var del = el("button", "btn btn-ghost btn-sm", "امسح");
+      del.type = "button";
+      del.setAttribute("aria-label", "امسح قراءة " + r.labelAr);
+      del.addEventListener("click", function () {
+        historyTx("readwrite", function (st) { st["delete"](r.id); }).then(historyAll).then(historyRender);
+      });
+      act.appendChild(open);
+      act.appendChild(del);
+      li.appendChild(img);
+      li.appendChild(txt);
+      li.appendChild(act);
+      historyList.appendChild(li);
+    });
+  }
+
+  // فتح قراءة محفوظة: نفس الإرشادات من التصنيف المحفوظ، من غير قراءة جديدة (الصورة الأصلية مش محفوظة).
+  function historyOpen(r) {
+    clearPreview();
+    if (photoCropSel) { photoCropSel.value = r.cropId; updatePhotoCropNote(); }
+    if (r.thumb) {
+      previewUrl = URL.createObjectURL(r.thumb);
+      if (preview) preview.src = previewUrl;
+      if (previewWrap) previewWrap.hidden = false;
+    }
+    if (fileMeta) fileMeta.textContent = "قراءة محفوظة · " + new Date(r.date).toLocaleDateString("ar-EG");
+    aiShow(true);
+    guardSet(null);
+    aiProgress(null, "");
+    Promise.all([loadGate(), loadTreatmentGuide()]).then(function () {
+      handlePrediction(r.predictions, { saved: r });
+      setStatus("دي قراءة محفوظة من " + new Date(r.date).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) +
+        ". الصورة الأصلية مش محفوظة؛ لو عايز قراءة جديدة صوّر الورقة تاني.", false);
+      if (aiBox && aiBox.scrollIntoView) aiBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  // ---------- مشاركة النتيجة ----------
+  function shareText(sh) {
+    var lines = [
+      "أجرو مون — قراءة صورة ورقة",
+      "المحصول: " + sh.cropLabel,
+      "النتيجة: " + sh.labelAr + (sh.score < sh.min ? " (القراءة مش واثقة، أقل من حد العرض)" : ""),
+      "درجة الموديل: " + Math.round(sh.score * 100) + "%",
+      "دي قراءة إرشادية من صورة، مش تشخيص نهائي ولا وصفة علاج أو رش. راجع مهندس زراعي قبل أي مبيد."
+    ];
+    return lines.join("\n");
+  }
+
+  function sharePageUrl() {
+    return location.origin + location.pathname;
+  }
+
+  function shareSet(sh) {
+    currentShare = sh || null;
+    if (shareBox) shareBox.hidden = !sh;
+    if (shareNote) shareNote.textContent = "";
+  }
+
+  function shareNow() {
+    var sh = currentShare;
+    if (!sh) return;
+    var text = shareText(sh);
+    var url = sharePageUrl();
+    var whatsapp = function () {
+      window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), "_blank", "noopener");
+      if (shareNote) shareNote.textContent = "فتحنا واتساب برسالة جاهزة.";
+    };
+    if (!navigator.share) { whatsapp(); return; }
+    var payload = { title: "قراءة صورة من أجرو مون", text: text, url: url };
+    var withFile = null;
+    if (sh.thumb && window.File && navigator.canShare) {
+      try {
+        var f = new File([sh.thumb], "agromoon-leaf.jpg", { type: "image/jpeg" });
+        if (navigator.canShare({ files: [f] })) withFile = f;
+      } catch (e) { withFile = null; }
+    }
+    if (withFile) payload.files = [withFile];
+    navigator.share(payload).then(function () {
+      if (shareNote) shareNote.textContent = "اتبعتت.";
+    }, function (err) {
+      if (err && err.name === "AbortError") return;
+      whatsapp();
+    });
+  }
+
   // ---------- قراءة الصورة ----------
   function loadOrtRuntime() {
     if (ortRef) return Promise.resolve(ortRef);
@@ -1164,7 +1400,7 @@
       if (labelsInfo.answer_min) ANSWER_MIN = labelsInfo.answer_min;
       if (modelAbort) modelAbort.abort();
       modelAbort = new AbortController();
-      aiProgress(1, "بنبدأ تحميل الموديل العام أول مرة (حوالي 22 ميجا)…");
+      modelNote(1, "بنبدأ تحميل الموديل العام أول مرة (حوالي 22 ميجا)…");
       var resp = await fetch(MODEL_URL, { signal: modelAbort.signal });
       if (!resp.ok) throw new Error("model " + resp.status);
       var total = Number(resp.headers.get("content-length") || 0);
@@ -1177,14 +1413,15 @@
         chunks.push(step.value);
         loaded += step.value.length;
         var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 226000));
-        aiProgress(pct, "بنحمّل موديل القراءة أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
+        modelNote(pct, "بنحمّل موديل القراءة أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
           (total ? (total / 1048576).toFixed(1) : "21.6") + " ميجا (" + pct + "%). المرة الجاية بيفتح أسرع من الكاش.");
       }
-      aiProgress(99, "بنجهّز الموديل على جهازك…");
+      modelNote(99, "بنجهّز الموديل على جهازك…");
       var buf = new Uint8Array(loaded);
       var off = 0;
       for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
       session = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
+      warmDone("موديل القراءة جاهز على جهازك، والصورة هتتقري على طول.");
       inputName = session.inputNames[0];
       outputName = session.outputNames.indexOf("logits") >= 0 ? "logits" : session.outputNames[0];
       loadOodProtos();
@@ -1204,7 +1441,7 @@
       var ort = await loadOrtRuntime();
       if (!specialistLabelsInfo) await loadSpecialistLabels();
       if (!specialistLabelsInfo) throw new Error("specialist labels unavailable");
-      aiProgress(1, "بنحمّل موديل الذرة والقمح والأرز أول مرة (حوالي 6.3 ميجا)…");
+      modelNote(1, "بنحمّل موديل الذرة والقمح والأرز أول مرة (حوالي 6.3 ميجا)…");
       var resp = await fetch(SPECIALIST_MODEL_URL);
       if (!resp.ok) throw new Error("specialist model " + resp.status);
       var total = Number(resp.headers.get("content-length") || 0);
@@ -1217,14 +1454,15 @@
         chunks.push(step.value);
         loaded += step.value.length;
         var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 65000));
-        aiProgress(pct, "بنحمّل الموديل المتخصص أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
+        modelNote(pct, "بنحمّل الموديل المتخصص أول مرة: " + (loaded / 1048576).toFixed(1) + " من " +
           (total ? (total / 1048576).toFixed(1) : "6.3") + " ميجا (" + pct + "%). المرة الجاية بيفتح أسرع من الكاش.");
       }
-      aiProgress(99, "بنجهّز موديل المحصول على جهازك…");
+      modelNote(99, "بنجهّز موديل المحصول على جهازك…");
       var buf = new Uint8Array(loaded);
       var off = 0;
       for (var i = 0; i < chunks.length; i++) { buf.set(chunks[i], off); off += chunks[i].length; }
       specialistSession = await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
+      warmDone("موديل الذرة والقمح والأرز جاهز على جهازك.");
       specialistInputName = specialistSession.inputNames[0];
       specialistOutputName = specialistSession.outputNames[0];
       return specialistSession;
@@ -1328,7 +1566,9 @@
 
   // قراءة كاملة بالموديل العام: متوسط الاحتمالات على النوافذ، ومعاها بصمة الصورة وخرايط الانتباه والتشابه لو الملف فيه المخرجات دي.
   function readPlantDoc(img) {
+    modelWaits += 1;
     return loadModel().then(function (sess) {
+      modelWaits -= 1;
       var names = sess.outputNames;
       var acc = null, emb = null, attn = null, sim = null;
       var chain = Promise.resolve();
@@ -1360,7 +1600,7 @@
       return chain.then(function () {
         return { probs: acc.map(function (a) { return a / TTA_VIEWS.length; }), emb: emb, attn: attn, sim: sim };
       });
-    });
+    }, function (err) { modelWaits -= 1; throw err; });
   }
 
   function pickPlantDoc(probs, cropId) {
@@ -1397,11 +1637,13 @@
   }
 
   function classifySpecialist(img, cropId) {
+    modelWaits += 1;
     return loadSpecialistModel().then(function (sess) {
+      modelWaits -= 1;
       var feeds = {};
       feeds[specialistInputName] = drawSpecialistTensor(img);
       return sess.run(feeds);
-    }).then(function (out) {
+    }, function (err) { modelWaits -= 1; throw err; }).then(function (out) {
       var probs = softmaxValues(out[specialistOutputName].data);
       return probs.map(function (score, i) {
         return { label: specialistLabelsInfo.classes[i], score: score, min: SPECIALIST_ANSWER_MIN };
@@ -1459,6 +1701,8 @@
     guardSet(null);
     qualitySet([]);
     heatClear();
+    shareSet(null);
+    lastImg = null;
     aiProgress(1, "بنفحص جودة الصورة الأول…");
     // نتيجة الإرشاد اليدوي تفضل مكانها لو قراءة الصورة فشلت — مش تختفي وتضيع.
     if (result && result.dataset.kind !== "manual") result.hidden = true;
@@ -1467,6 +1711,7 @@
     loadImage()
       .then(function (img) {
         if (token !== runToken) return null;
+        lastImg = img;
         // 1) جودة الصورة: بتوقف بس لو الصورة مش صالحة بوضوح، وغير كده تحذير والقراءة تكمل.
         var issues = qualityIssues(photoQuality(img));
         if (issues.hard.length && !overrideGuard) {
@@ -1541,7 +1786,7 @@
       });
   }
 
-  function handlePrediction(out) {
+  function handlePrediction(out, opts) {
     // أقرب احتمال واحد بس بيتعرض (كان 3 قبل كده). الترشيح من الموديل نفسه، والدرجة زي ما هي مش متعدّلة.
     var list = (out || []).slice(0, 1).map(function (r) {
       var m = getModelLabel(r.label);
@@ -1595,6 +1840,21 @@
       setStatus("نوع المحصول في الصورة غير مؤكد. لم يظهر تشخيص أو علاج.", true);
       openManual();
       return;
+    }
+
+    // تشخيصاتي + المشاركة: أي قراءة اتعرض لها تصنيف للمحصول المختار (حتى لو الدرجة أقل من حد العرض).
+    if (opts && opts.saved) {
+      shareSet(opts.saved);
+    } else if (lastImg) {
+      var cropOpt = photoCropSel && photoCropSel.options[photoCropSel.selectedIndex];
+      var rec = {
+        date: Date.now(), cropId: expectedCropId, cropLabel: cropOpt ? cropOpt.textContent : entry.crop,
+        labelAr: top.ar, label: top.label, score: top.score, min: top.min,
+        predictions: [{ label: top.label, score: top.score, min: top.min }]
+      };
+      shareSet(rec);
+      var photo = selectedPhoto;
+      thumbBlob(lastImg).then(function (b) { rec.thumb = b; historySave(rec, photo); });
     }
 
     if (top.score < top.min) {
@@ -1687,9 +1947,9 @@
   }
 
   // ---------- الأحداث ----------
-  if (fileInput) {
-    fileInput.addEventListener("change", function () {
-      var f = fileInput.files && fileInput.files[0];
+  // زرار المعرض وزرار الكاميرا (capture="environment") بيوصلوا لنفس المسار.
+  function onPicked(input) {
+      var f = input.files && input.files[0];
       clearPreview();
       if (!f) return;
       if (f.type && !/^image\//.test(f.type)) {
@@ -1698,7 +1958,7 @@
       }
       if (!f.size || f.size > MAX_IMAGE_BYTES) {
         setStatus(f.size ? "حجم الصورة أكبر من 20 ميجابايت. اختار صورة أصغر لتجنب بطء الجهاز." : "الملف فاضي أو غير مكتمل. اختار صورة تانية.", true);
-        fileInput.value = "";
+        input.value = "";
         return;
       }
       selectedPhoto = f;
@@ -1715,10 +1975,16 @@
         return;
       }
       analyse(f);
-    });
   }
+  if (fileInput) fileInput.addEventListener("change", function () { onPicked(fileInput); });
+  if (cameraInput) cameraInput.addEventListener("change", function () { onPicked(cameraInput); });
 
   if (heatBtn) heatBtn.addEventListener("click", heatToggle);
+  if (shareBtn) shareBtn.addEventListener("click", shareNow);
+  if (historyClearBtn) historyClearBtn.addEventListener("click", function () {
+    if (!window.confirm("تمسح كل التشخيصات المحفوظة على الجهاز ده؟")) return;
+    historyTx("readwrite", function (st) { st.clear(); }).then(function () { historyRender([]); });
+  });
 
   if (guardContinueBtn && fileInput) {
     guardContinueBtn.addEventListener("click", function () {
@@ -1730,6 +1996,7 @@
   if (photoCropSel) {
     photoCropSel.addEventListener("change", function () {
       updatePhotoCropNote();
+      if (photoCropSel.value && !selectedPhoto) warmUp(photoCropSel.value);
       if (cropSel && cropSel.value !== photoCropSel.value) {
         cropSel.value = photoCropSel.value;
         cropSel.dispatchEvent(new Event("change", { bubbles: true }));
@@ -1770,14 +2037,15 @@
     });
   }
 
-  if (fileBtn && fileInput) {
-    fileBtn.addEventListener("keydown", function (e) {
+  [[fileBtn, fileInput], [cameraBtn, cameraInput]].forEach(function (pair) {
+    if (!pair[0] || !pair[1]) return;
+    pair[0].addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
         e.preventDefault();
-        fileInput.click();
+        pair[1].click();
       }
     });
-  }
+  });
 
   if (clearBtn) {
     clearBtn.addEventListener("click", function () {
@@ -1844,6 +2112,8 @@
       fillSelect(organSel, data.organs || [], "اختار العضو المصاب", "مش متأكد من العضو");
       fillSelect(symSel, data.symptoms || [], "اختار العرض الأساسي", "مش لاقي العرض المناسب / مش متأكد");
       setStatus("اختار المحصول والصورة، أو استخدم الإرشاد اليدوي حسب الأعراض.", false);
+      historyAll().then(historyRender, function () { /* مفيش IndexedDB: القائمة بتفضل مخفية */ });
+      watchPhotoSection();
       });
     })
     .catch(function () {
