@@ -1949,7 +1949,6 @@
     if (localClassCount(photoCropSel.value) < LOCAL_MIN_CLASSES) {
       // المحصول عنده أقل من ٥ فئات محلية: مفيش قرار من الموديل المحلي، الصورة بتروح للموديل الخارجي على طول.
       var fewOption = photoCropSel.options[photoCropSel.selectedIndex];
-      var fewLabel = fewOption ? fewOption.textContent : "المحصول ده";
       if (result) result.hidden = true;
       aiShow(true);
       aiBadgeSet("بنقرا الصورة بموديل رؤية أوسع", "warn");
@@ -1959,7 +1958,7 @@
       qualitySet([]);
       heatClear();
       aiRejectLines([
-        "الموديل المحلي عنده أقل من خمس فئات لـ" + fewLabel + "، فمينفعش يقرر من الصورة من غير ما يجبر الورقة على أقرب فئة.",
+        "الموديل المحلي عنده أقل من خمس فئات للمحصول ده، فمينفعش يقرر من الصورة من غير ما يجبر الورقة على أقرب فئة.",
         "عشان كده بنبعت الصورة لموديل رؤية أوسع يقراها. لو ما رجعش نتيجة واضحة، الإرشاد اليدوي تحت جاهز."
       ]);
       if (cropSel && cropSel.value !== photoCropSel.value) cropSel.value = photoCropSel.value;
