@@ -1894,6 +1894,24 @@
     openManual();
   }
 
+  // كم فئة محلية (موديل أساسي + موديل متخصص) متاحة للمحصول ده؟ لو أقل من ٥ مفيش قرار محلي،
+  // لأن الموديل بيجبر أي ورقة تدخل في أقرب فئة موجودة (مثال: ورقة عنب محمرة اتقالت «عفن أسود»).
+  var LOCAL_MIN_CLASSES = 5;
+  function localClassCount(cropId) {
+    var n = 0;
+    if (data && data.model && data.model.labels) {
+      Object.keys(data.model.labels).forEach(function (k) {
+        if (data.model.labels[k] && data.model.labels[k].crop_id === cropId) n += 1;
+      });
+    }
+    if (specialistLabelsInfo && specialistLabelsInfo.labels) {
+      Object.keys(specialistLabelsInfo.labels).forEach(function (k) {
+        if (specialistLabelsInfo.labels[k] && specialistLabelsInfo.labels[k].crop_id === cropId) n += 1;
+      });
+    }
+    return n;
+  }
+
   function analyse(file, overrideGuard) {
     leafWarningText = null;
     if (!photoCropSel || !photoCropSel.value) {
@@ -1926,6 +1944,28 @@
       setStatus("بنقرا الصورة بموديل رؤية أوسع للمحصول ده.", false);
       openManual();
       visionFallback("unsupported_crop");
+      return;
+    }
+    if (localClassCount(photoCropSel.value) < LOCAL_MIN_CLASSES) {
+      // المحصول عنده أقل من ٥ فئات محلية: مفيش قرار من الموديل المحلي، الصورة بتروح للموديل الخارجي على طول.
+      var fewOption = photoCropSel.options[photoCropSel.selectedIndex];
+      var fewLabel = fewOption ? fewOption.textContent : "المحصول ده";
+      if (result) result.hidden = true;
+      aiShow(true);
+      aiBadgeSet("بنقرا الصورة بموديل رؤية أوسع", "warn");
+      aiProgress(null, "");
+      aiTopClear();
+      guardSet(null);
+      qualitySet([]);
+      heatClear();
+      aiRejectLines([
+        "الموديل المحلي عنده أقل من خمس فئات لـ" + fewLabel + "، فمينفعش يقرر من الصورة من غير ما يجبر الورقة على أقرب فئة.",
+        "عشان كده بنبعت الصورة لموديل رؤية أوسع يقراها. لو ما رجعش نتيجة واضحة، الإرشاد اليدوي تحت جاهز."
+      ]);
+      if (cropSel && cropSel.value !== photoCropSel.value) cropSel.value = photoCropSel.value;
+      setStatus("بنقرا الصورة بموديل رؤية أوسع للمحصول ده.", false);
+      openManual();
+      visionFallback("few_classes");
       return;
     }
     var token = runToken;
