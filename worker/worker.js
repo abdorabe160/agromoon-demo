@@ -23,7 +23,7 @@ const SCHEMA = {
   properties: {
     crop: { type: "string" },
     problem: { type: "string" },
-    type: { type: "string", enum: ["fungal", "pest", "deficiency", "stress", "unknown"] },
+    type: { type: "string", enum: ["fungal", "pest", "deficiency", "stress", "healthy", "unknown"] },
     confidence: { type: "number" },
     visual_signs: { type: "array", items: { type: "string" } },
     needs_another_photo: { type: "boolean" },
@@ -38,14 +38,22 @@ const PROMPT = `أنت مساعد تشخيص زراعي لمزارع مصري. �
 اقرا الصورة وارجع النتيجة بالمخطط المطلوب، وكل النصوص بالعربي المصري البسيط:
 - crop: المحصول اللي تشوفه فعلًا في الصورة (لو مختلف عن اللي اختاره المزارع، اكتب اللي تشوفه).
 - problem: أقصر اسم للمشكلة (مرض، حشرة، نقص عنصر، إجهاد). لو الصورة مش واضحة اكتب "مش واضح".
-- type: واحدة بس من fungal أو pest أو deficiency أو stress أو unknown.
+- type: واحدة بس من fungal أو pest أو deficiency أو stress أو healthy أو unknown.
 - confidence: رقم من 0 لـ 1، وكن متحفظ: لو الصورة بعيدة أو مش واضحة خليه أقل من 0.5.
 - visual_signs: من 2 لـ 4 نقاط قصيرة تصف اللي شايفه في الصورة نفسها.
 - needs_another_photo: true لو الصورة مش كفاية (بعيدة، مش واضحة، مش ورقة نبات، أو محتاج صورة للجزء المصاب عن قرب).
 - safe_steps: من 2 لـ 5 خطوات آمنة عملية. ممنوع تذكر أي اسم مبيد أو جرعة أو مادة كيميائية؛ قل "راجع مهندس زراعي أو ملصق العبوة" بدلًا من كده.
 
 لو الصورة مش نبات أو مش ورقة نبات: type = unknown، problem = "الصورة مش واضحة كنبات"، needs_another_photo = true.
-متخمنش اسم مرض بثقة عالية من غير علامات واضحة في الصورة.`;
+لو الصورة كوز أو ثمرة أو ساق أو تربة أو إيد أو نبات كامل من بعيد (يعني مش ورقة): متشخصش أي مرض ورقة ومتذكرش اسم مرض خالص. type = unknown، problem = "الصورة مش ورقة نبات"، needs_another_photo = true، وفي safe_steps اطلب من المزارع صورة قريبة لورقة واحدة تملأ الصورة.
+متخمنش اسم مرض بثقة عالية من غير علامات واضحة في الصورة.
+
+قواعد «سليمة» — مهمة جدًا:
+- type = healthy و problem = "الورقة سليمة" بس لو الورقة نضيفة فعلًا: مفيش انتفاخ ولا بثور ولا زغب ولا بقع ولا تغيّر في اللون أو الملمس.
+- ممنوع تقول سليمة لو شايف أي انتفاخ (بثور) أو زغب أو بقع أو خطوط أو تجاعيد غير طبيعية، حتى لو خفيفة أو على جزء صغير من الورقة. في الحالة دي لازم تحدد المشكلة (pest أو fungal) وتقول العلامات اللي شوفتها.
+- الأكاروس والبياض الزغبي بيبدأوا خفيف وباينين كأن الورقة سليمة من بعيد. بص على السطحين: الانتفاخات البارزة من فوق ومعاها زغب على السفلي علامة إصابة مش سلامة.
+- للعنب تحديدًا: انتفاخات على السطح العلوي وتحت الورقة زغب أبيض أو لبني كثيف = أكاروس الحلم (pest، problem: "أكاروس الحلم"). بقع صفراء باهتة على العلوي مع زغب رمادي أو أبيض = البياض الزغبي (fungal، problem: "بياض زغبي"). الاتنين مش سليمة، ومتقولش عنهم سليمة أبدًا.
+%CHECK%`;
 
 let dayKey = "";
 let dayCount = 0;
@@ -74,7 +82,7 @@ function clip(s, max) {
 }
 
 function normalise(raw, cropAsked) {
-  const allowedTypes = ["fungal", "pest", "deficiency", "stress", "unknown"];
+  const allowedTypes = ["fungal", "pest", "deficiency", "stress", "healthy", "unknown"];
   const signs = Array.isArray(raw.visual_signs) ? raw.visual_signs : [];
   const steps = Array.isArray(raw.safe_steps) ? raw.safe_steps : [];
   let conf = Number(raw.confidence);
@@ -105,13 +113,16 @@ function parseJsonLoose(text) {
 }
 
 // مزوّد بديل بدون مفتاح: Workers AI على نفس حساب كلاودفلير (binding اسمه AI).
-async function callWorkersAI(env, mime, b64, crop) {
+const CHECK_HEALTHY = `
+ملاحظة إضافية: الموديل المحلي في الصفحة رجّح إن الورقة سليمة. مهمتك تتأكد من ده: لو فيه أي علامة إصابة (انتفاخ، زغب، بقع، تغيّر لون) اكتب المشكلة، ومتقولش سليمة غير لو الورقة نضيفة فعلًا من غير أي علامة.`;
+
+async function callWorkersAI(env, mime, b64, crop, check) {
   const model = env.CF_VISION_MODEL || "@cf/meta/llama-3.2-11b-vision-instruct";
   const res = await env.AI.run(model, {
     messages: [{
       role: "user",
       content: [
-        { type: "text", text: PROMPT.replace("%CROP%", crop || "غير محدد") + "\n\nرجّع JSON فقط بالمفاتيح: crop, problem, type, confidence, visual_signs, needs_another_photo, safe_steps." },
+        { type: "text", text: PROMPT.replace("%CROP%", crop || "غير محدد").replace("%CHECK%", check ? CHECK_HEALTHY : "") + "\n\nرجّع JSON فقط بالمفاتيح: crop, problem, type, confidence, visual_signs, needs_another_photo, safe_steps." },
         { type: "image_url", image_url: { url: "data:" + mime + ";base64," + b64 } }
       ]
     }],
@@ -151,6 +162,7 @@ export default {
     }
     const file = form.get("image");
     const crop = clip(form.get("crop") || "", 40);
+    const check = String(form.get("check") || "") === "healthy";
     if (!file || typeof file === "string") return json({ error: "missing_image" }, 400, origin);
     if (!/^image\/(jpeg|png|webp)$/.test(file.type || "")) return json({ error: "bad_type" }, 415, origin);
     if (file.size > MAX_BYTES) return json({ error: "too_large" }, 413, origin);
@@ -170,7 +182,7 @@ export default {
     if (useCF) {
       let out;
       try {
-        out = await callWorkersAI(env, file.type, b64, crop);
+        out = await callWorkersAI(env, file.type, b64, crop, check);
       } catch (e) {
         return json({ error: "upstream_error", detail: clip(String(e && e.message || e), 200) }, 502, origin);
       }
@@ -185,7 +197,7 @@ export default {
       contents: [{
         role: "user",
         parts: [
-          { text: PROMPT.replace("%CROP%", crop || "غير محدد") },
+          { text: PROMPT.replace("%CROP%", crop || "غير محدد").replace("%CHECK%", check ? CHECK_HEALTHY : "") },
           { inline_data: { mime_type: file.type, data: b64 } }
         ]
       }],

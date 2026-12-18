@@ -28,6 +28,10 @@
   // موديل الذرة والقمح والأرز المتخصص له حده القديم.
   var SPECIALIST_ANSWER_MIN = 0.60;
   var CORN_HEALTHY_MIN = 0.99;
+  // حد قبول «سليمة» لوحده: أعلى من حد باقي الفئات (answer_min 0.60) لأن الخطأ هنا مش
+  // تشخيص غلط لكن طمأنة مزارع على ورقة مصابة، وده أغلى خطأ في الصفحة. وكمان «سليمة»
+  // عمرها ما بتتقبل من الموديل المحلي لوحده — لازم تأكيد من موديل الرؤية الخارجي.
+  var HEALTHY_MIN = 0.90;
   var MIN_IMAGE_EDGE = 160;
   var MAX_IMAGE_BYTES = 20 * 1024 * 1024;
   var MAX_IMAGE_PIXELS = 25000000;
@@ -64,6 +68,13 @@
 
   // فحص "هل دي ورقة نبات الموديل يعرفها؟": تشابه بصمة الصورة مع نماذج من صور التدريب. القيم الفعلية من labels.json → ood.
   var OOD_MIN = 0.45;
+  // حجب صريح: أقل من كده الصورة مش ورقة نبات — مفيش قراءة ومفيش نداء للموديل الخارجي.
+  // اتختار على عينة القياس: أقل ورقة حقيقية سجلت 62 من 100 (طماطم لفحة مبكرة)، وصورة
+  // كوز ذرة (مش ورقة) سجلت 41، وورق عنب 80. فـ50 بتسيب ~12 نقطة تحت أقل ورقة
+  // و~9 نقاط فوق الكوز.
+  var OOD_HARD = 0.50;
+  // بين الحدين: الصورة قريبة من الورق بس مش واثقة — تعدي بتحذير بدل الحجب.
+  var OOD_WARN = 0.60;
   var oodProtos = null;
   var SMALL_LEAF_MAX_BOX = 0.4;
   // المحاصيل اللي الموديل عنده فئات ليها (بتتحدد من labels.json وقت التحميل).
@@ -499,20 +510,30 @@
   function modelGuardSet(score, pass, overridden, colour, auto) {
     if (!guardLine) return;
     var pts = Math.round(score * 100);
-    var min = Math.round(OOD_MIN * 100);
+    var min = Math.round(OOD_WARN * 100);
     guardLine.hidden = false;
     guardLine.className = "dx-guard" + (pass ? " ok" : (overridden || auto ? " warn" : " bad"));
     if (auto && !pass) {
       guardLine.textContent = "فحص الصورة بالموديل: درجة الشبه بأوراق النبات " + pts + " من 100، والحد الأدنى " + min + " — الصورة مش شبيهة بأوراق التدريب. كمّلنا القراءة عشان تشوف أقرب احتمال، واعتبرها تخمينًا أوليًا مش تشخيصًا.";
     } else if (overridden && !pass) {
       guardLine.textContent = "فحص الموديل ما لقاش الصورة شبه أوراق النبات اللي اتعلّم عليها. اخترت المتابعة؛ لذلك اعتبر أي نتيجة تخمينًا أوليًا ولا تعتمد عليها للعلاج.";
-    } else if (pass && score < OOD_MIN && colour && colour.ok) {
+    } else if (pass && score < OOD_WARN && colour && colour.ok) {
       guardLine.textContent = "فحص أولي للصورة: لون ورق أخضر وتفاصيل ورق موجودة — الصورة عدّت الفحص (درجة الشبه بالموديل " + pts + " من 100).";
     } else if (pass) {
       guardLine.textContent = "فحص الصورة بالموديل: شبه أوراق النبات اللي اتعلّم عليها (درجة الشبه " + pts + " من 100، والحد الأدنى " + min + ") — الصورة عدّت الفحص.";
     } else {
       guardLine.textContent = "فحص الصورة بالموديل: درجة الشبه بأوراق النبات " + pts + " من 100، والحد الأدنى " + min + " — الفحص وقف.";
     }
+  }
+
+  // حجب صريح: الصورة مش ورقة نبات. مفيش قراءة ولا نداء لموديل خارجي.
+  function rejectNotLeaf() {
+    aiProgress(null, "");
+    if (guardContinueBtn) guardContinueBtn.hidden = true;
+    aiBadgeSet("الصورة مش ورقة نبات", "warn");
+    aiReject();
+    setStatus("الصورة مش ورقة نبات، صوّر الورقة نفسها.", true);
+    openManual();
   }
 
   // لو في مشكلة جودة، غالبًا هي السبب: نقولها هي بدل "مش ورقة".
@@ -1042,6 +1063,33 @@
         ? "المحصول المختار: " + cropLabel + ". كمّل العضو والعرض في الإرشاد اليدوي تحت عشان تظهر احتمالات خاصة بمحصولك."
         : "اختار المحصول والعضو والعرض في الإرشاد اليدوي تحت عشان تظهر احتمالات خاصة بمحصولك."]
     });
+    openManual();
+  }
+
+  // مفيش موديل رؤية متاح: من غير تأكيد مش هنقول إن الورقة سليمة.
+  function healthyUnconfirmed(top, entry, pctText, list) {
+    renderResult({
+      kind: "manual",
+      eyebrow: "قراءة غير مؤكدة",
+      title: "مش هنقول إن الورقة سليمة من غير تأكيد",
+      badge: "درجة الموديل " + pctText,
+      badgeTone: "warn",
+      badgeParts: ["درجة الموديل", pctText],
+      disclaimer: "الموديل المحلي رجّح إن الورقة سليمة، لكن مفيش تأكيد من موديل رؤية خارجي، فمش هنقول إنها سليمة. صوّر الورقة من الوجهين في ضوء طبيعي، أو اعرضها على مهندس زراعي قبل أي رش.",
+      causeTitle: "اللي ظهر في القراءة",
+      causes: (list && list.length ? list : [top]).map(function (item, i) {
+        return {
+          title: (i === 0 ? "أقرب فئة: " : "احتمال تاني: ") + item.ar + " — " + Math.round(item.score * 100) + "%",
+          detail: i === 0 ? "الدرجة هي مخرج الموديل وليست نسبة دقة. صورة قريبة للورقة في ضوء طبيعي، من غير خلفية أو إيد، بتقلل الخلط." : ""
+        };
+      }),
+      stepsTitle: "خطوات آمنة دلوقتي",
+      steps: manualSafeSteps(""),
+      products: [],
+      noneNote: "",
+      notes: ["افحص الوجهين: الانتفاخات أو الزغب أو البقع ممكن تبان على سطح واحد بس."]
+    });
+    setStatus("قراءة غير مؤكدة — مش هنقول إن الورقة سليمة من غير تأكيد. تحت خطوات آمنة.", true);
     openManual();
   }
 
@@ -1872,14 +1920,19 @@
               // 2) هل دي ورقة شبه اللي الموديل اتعلّم عليه؟ الذرة السليمة مش في صور التدريب، فللذرة يكفي إن الفحص اللوني يعدّي.
               var score = oodScore(full.emb);
               var colour = (cropId === "corn" || score === null) ? plantCheck(img) : null;
-              var pass = (score !== null && score >= OOD_MIN) || Boolean(colour && colour.ok);
+              var pass = (score !== null && score >= OOD_WARN) || (score === null && Boolean(colour && colour.ok));
               if (score === null) guardSet(colour, !!overrideGuard);
               else modelGuardSet(score, pass, !!overrideGuard, colour);
               heatPrepare(img, full.attn, token);
+              // حجب صريح: مش ورقة نبات. مش بنكمل قراءة ولا بننده الموديل الخارجي بتشخيص مرض.
+              if (score !== null && score < OOD_HARD && !overrideGuard) {
+                rejectNotLeaf();
+                return null;
+              }
               if (!pass && !overrideGuard) {
                 // الفحص بقى تنبيه مش حجب: بنكمّل القراءة ونعلّم النتيجة إنها أقل موثوقية.
                 leafWarningText = "الصورة مش شبيهة بأوراق النبات اللي الموديل اتعلّم عليها" +
-                  (score === null ? "" : " (درجة الشبه " + Math.round(score * 100) + " من 100 والحد الأدنى " + Math.round(OOD_MIN * 100) + ")") +
+                  (score === null ? "" : " (درجة الشبه " + Math.round(score * 100) + " من 100 والحد الأدنى " + Math.round(OOD_WARN * 100) + ")") +
                   "، فاعتبر القراءة دي تخمينًا أوليًا مش تشخيصًا.";
                 if (score !== null) modelGuardSet(score, false, true, colour, true);
                 else if (colour) guardSet(colour, true);
@@ -2014,6 +2067,18 @@
     var tone = top.score >= CONFIDENT ? "" : "warn";
     var badge = "درجة الموديل " + pctText;
     var healthy = Boolean(entry.healthy);
+
+    // «سليمة» مش نتيجة بتتقبل من الموديل المحلي لوحده: بنسأل موديل الرؤية الخارجي
+    // يأكدها، وحد القبول ليها (HEALTHY_MIN) أعلى من باقي الفئات.
+    if (healthy) {
+      aiProgress(null, "النموذج يرجّح ورقة سليمة من " + entry.crop + ". بنتأكد من القراءة بموديل رؤية خارجي قبل ما نقول إن الورقة سليمة.");
+      if (visionOn()) {
+        visionFallback(top.score < HEALTHY_MIN ? "healthy_low" : "healthy_check");
+        return;
+      }
+      healthyUnconfirmed(top, entry, pctText, list);
+      return;
+    }
 
     // الورقة السليمة نتيجة مستقلة ولا تحتاج إدراجًا في مرجع الأمراض أو علاجًا.
     // تظل فئات المرض مربوطة ببوابة الكتاب قبل عرض أي إرشاد علاجي.
@@ -2206,6 +2271,7 @@
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, VISION_TIMEOUT_MS);
     var fd = new FormData();
     fd.append("crop", asked);
+    if (reason === "healthy_check" || reason === "healthy_low") fd.append("check", "healthy");
 
     visionImage().then(visionBlob).then(function (blob) {
       fd.append("image", blob, "leaf.jpg");
@@ -2234,8 +2300,9 @@
     if (!visionBox) return;
     var conf = Math.max(0, Math.min(1, Number(v.confidence) || 0));
     var pct = Math.round(conf * 100);
-    var typeAr = { fungal: "مرض فطري", pest: "حشرة أو أكاروس", deficiency: "نقص عنصر غذائي", stress: "إجهاد (ري/جو/رش)", unknown: "غير معروف" }[v.type] || "غير معروف";
-    var sure = conf >= VISION_MIN_CONF && v.type !== "unknown" && !v.needs_another_photo;
+    var typeAr = { fungal: "مرض فطري", pest: "حشرة أو أكاروس", deficiency: "نقص عنصر غذائي", stress: "إجهاد (ري/جو/رش)", healthy: "ورقة سليمة", unknown: "غير معروف" }[v.type] || "غير معروف";
+    var healthyOk = v.type === "healthy" && conf >= HEALTHY_MIN && !v.needs_another_photo;
+    var sure = healthyOk || (v.type !== "healthy" && conf >= VISION_MIN_CONF && v.type !== "unknown" && !v.needs_another_photo);
     var cropShown = v.crop || asked || "النبات";
 
     visionBox.innerHTML = "";
@@ -2245,8 +2312,8 @@
 
     var head = el("div", "dx-result-head");
     head.appendChild(el("span", "eyebrow", "قراءة تانية — موديل رؤية خارجي"));
-    head.appendChild(el("h2", null, cropShown + " — " + (v.problem || "مش واضح")));
-    var badge = el("span", "dx-ai-badge" + (sure ? "" : " warn"), "ثقة الموديل " + pct + "% · " + typeAr);
+    head.appendChild(el("h2", null, cropShown + " — " + (v.type === "healthy" ? "الورقة سليمة" : (v.problem || "مش واضح"))));
+    var badge = audioParts(el("span", "dx-ai-badge" + (sure ? "" : " warn"), "ثقة الموديل " + pct + "% · " + typeAr), ["ثقة الموديل", pct + "%", typeAr]);
     badge.style.marginTop = "8px";
     badge.style.display = "inline-block";
     head.appendChild(badge);
@@ -2266,7 +2333,8 @@
       need.appendChild(document.createTextNode("صوّر الجزء المصاب عن قرب في نور طبيعي، وخلي العلامة تملأ الصورة، وجرّب تاني."));
       visionBox.appendChild(need);
     } else if (!sure) {
-      var low = el("p", "dx-agro-line");
+      var lowPct = Math.round(VISION_MIN_CONF * 100) + "%";
+      var low = audioParts(el("p", "dx-agro-line"), ["قراءة غير مؤكدة:", "درجة الثقة أقل من", lowPct, "أو نوع المشكلة مش واضح. اعتبرها احتمال أولي."]);
       low.appendChild(el("strong", null, "قراءة غير مؤكدة: "));
       low.appendChild(document.createTextNode("درجة الثقة أقل من " + Math.round(VISION_MIN_CONF * 100) + "% أو نوع المشكلة مش واضح. اعتبرها احتمال أولي."));
       visionBox.appendChild(low);
@@ -2279,7 +2347,7 @@
       var causes = el("div", "dx-causes");
       signs.forEach(function (s, i) {
         var card = el("div", "dx-cause");
-        card.appendChild(el("b", null, "علامة " + (i + 1)));
+        card.appendChild(audioParts(el("b", null, "علامة " + (i + 1)), ["علامة", String(i + 1)]));
         card.appendChild(el("p", null, s));
         causes.appendChild(card);
       });

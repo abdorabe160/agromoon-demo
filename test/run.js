@@ -31,6 +31,8 @@ const CASES_ALL = [
   { n: 6, file: "6_squash_powdery_mildew.jpg", crop: "squash", label: "كوسة — بياض دقيقي (PlantVillage)" },
   { n: 7, file: "7_potato_late_blight.jpg", crop: "potato", label: "بطاطس — لفحة متأخرة (PlantVillage)" },
   { n: 8, file: "8_cotton_leaf.jpg", crop: "cotton", label: "قطن — محصول مش مدعوم بالصورة", expectVision: true },
+  { n: 9, file: "9_grape_erineum.jpg", crop: "grape", label: "عنب — انتفاخات وزغب (أكاروس الحلم)", expectVision: true },
+  { n: 10, file: "10_corn_cobs.jpg", crop: "corn", label: "ذرة — كوز (مش ورقة)", expectVision: true },
 ];
 const CASES = ONLY ? CASES_ALL.filter((c) => ONLY.includes(c.n)) : CASES_ALL;
 
@@ -104,7 +106,9 @@ const CASES = ONLY ? CASES_ALL.filter((c) => ONLY.includes(c.n)) : CASES_ALL;
           const v = document.getElementById("dx-vision");
           const done = r && !r.hidden && r.textContent.trim().length > 20;
           const visionDone = v && !v.hidden && (v.querySelector(".dx-ai-badge") || /مش متاحة|مش متاح/.test(v.textContent));
-          return done || visionDone;
+          const st = document.getElementById("dx-status");
+          const blocked = st && /مش ورقة نبات/.test(st.textContent);
+          return done || visionDone || blocked;
         },
         { timeout: WAIT, polling: 500 }
       );
