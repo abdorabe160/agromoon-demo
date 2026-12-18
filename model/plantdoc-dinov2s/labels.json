@@ -47,8 +47,8 @@
   "90%": 0.7464401125907898
  },
  "thresholds_note": "global max-probability, smallest value reaching 70/80/90% accuracy on the 352-image validation split carved from PlantDoc train; 70% and 80% equal the lowest val score because val accuracy at full coverage is already 0.80",
- "answer_min": 0.82,
- "answer_min_note": "crop-given top score needed before the site shows a diagnosis; 0.8193 rounded, the smallest score that reached 95% accuracy on the 352-image validation split (on the 220-image PlantDoc test: answers 55.5%, right 94.3% of answered)",
+ "answer_min": 0.55,
+ "answer_min_note": "crop-given top score needed before the site shows a diagnosis. Changed 2026-12-18 from 0.8193 (the 95% accuracy point, which refused most non-PlantDoc photos) to 0.55, just above the 90% accuracy point on the same 352-image validation split (0.5433); coverage rises and answered accuracy is expected around 90% on PlantDoc-like photos. The page now shows the top 3 classes with their scores, so a lower threshold still shows the alternatives.",
  "answer_min_candidates_crop_given": {
   "90%": 0.5432623624801636,
   "92%": 0.7123168706893921,

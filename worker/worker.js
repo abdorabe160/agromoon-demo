@@ -1,0 +1,233 @@
+// أجرو مون — قراءة احتياطية بموديل رؤية خارجي (Google Gemini)
+// بيستقبل multipart/form-data: image (ملف صورة) + crop (اسم المحصول بالعربي)
+// وبيرجع JSON بالمخطط الثابت اللي الصفحة بتفهمه.
+//
+// المفتاح بيبقى secret في الـWorker:  wrangler secret put GEMINI_API_KEY
+// مفيش أي مفتاح في الكود ولا في الريبو.
+
+const ALLOWED_ORIGINS = [
+  "https://abdorabe160.github.io",
+  "http://localhost:8000",
+  "http://127.0.0.1:8000",
+  "http://localhost:8080",
+  "http://127.0.0.1:8080"
+];
+
+const MAX_BYTES = 6 * 1024 * 1024; // 6 ميجا بعد التصغير في المتصفح
+const MODEL_DEFAULT = "gemini-2.5-flash";
+const DAILY_CAP = 200; // سقف أمان يومي على مستوى الـisolate
+const PER_IP_HOURLY = 20;
+
+const SCHEMA = {
+  type: "object",
+  properties: {
+    crop: { type: "string" },
+    problem: { type: "string" },
+    type: { type: "string", enum: ["fungal", "pest", "deficiency", "stress", "unknown"] },
+    confidence: { type: "number" },
+    visual_signs: { type: "array", items: { type: "string" } },
+    needs_another_photo: { type: "boolean" },
+    safe_steps: { type: "array", items: { type: "string" } }
+  },
+  required: ["crop", "problem", "type", "confidence", "visual_signs", "needs_another_photo", "safe_steps"]
+};
+
+const PROMPT = `أنت مساعد تشخيص زراعي لمزارع مصري. الصورة صورة ورقة أو نبات فيها مشكلة.
+المحصول اللي اختاره المزارع: %CROP%
+
+اقرا الصورة وارجع النتيجة بالمخطط المطلوب، وكل النصوص بالعربي المصري البسيط:
+- crop: المحصول اللي تشوفه فعلًا في الصورة (لو مختلف عن اللي اختاره المزارع، اكتب اللي تشوفه).
+- problem: أقصر اسم للمشكلة (مرض، حشرة، نقص عنصر، إجهاد). لو الصورة مش واضحة اكتب "مش واضح".
+- type: واحدة بس من fungal أو pest أو deficiency أو stress أو unknown.
+- confidence: رقم من 0 لـ 1، وكن متحفظ: لو الصورة بعيدة أو مش واضحة خليه أقل من 0.5.
+- visual_signs: من 2 لـ 4 نقاط قصيرة تصف اللي شايفه في الصورة نفسها.
+- needs_another_photo: true لو الصورة مش كفاية (بعيدة، مش واضحة، مش ورقة نبات، أو محتاج صورة للجزء المصاب عن قرب).
+- safe_steps: من 2 لـ 5 خطوات آمنة عملية. ممنوع تذكر أي اسم مبيد أو جرعة أو مادة كيميائية؛ قل "راجع مهندس زراعي أو ملصق العبوة" بدلًا من كده.
+
+لو الصورة مش نبات أو مش ورقة نبات: type = unknown، problem = "الصورة مش واضحة كنبات"، needs_another_photo = true.
+متخمنش اسم مرض بثقة عالية من غير علامات واضحة في الصورة.`;
+
+let dayKey = "";
+let dayCount = 0;
+const ipHits = new Map();
+
+function corsHeaders(origin) {
+  const ok = ALLOWED_ORIGINS.includes(origin);
+  return {
+    "Access-Control-Allow-Origin": ok ? origin : ALLOWED_ORIGINS[0],
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+function json(body, status, origin) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, corsHeaders(origin || ""))
+  });
+}
+
+function clip(s, max) {
+  return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+function normalise(raw, cropAsked) {
+  const allowedTypes = ["fungal", "pest", "deficiency", "stress", "unknown"];
+  const signs = Array.isArray(raw.visual_signs) ? raw.visual_signs : [];
+  const steps = Array.isArray(raw.safe_steps) ? raw.safe_steps : [];
+  let conf = Number(raw.confidence);
+  if (!isFinite(conf)) conf = 0;
+  if (conf > 1) conf = conf / 100;
+  conf = Math.max(0, Math.min(1, conf));
+  return {
+    crop: clip(raw.crop || cropAsked, 60),
+    problem: clip(raw.problem || "مش واضح", 120),
+    type: allowedTypes.includes(raw.type) ? raw.type : "unknown",
+    confidence: Math.round(conf * 100) / 100,
+    visual_signs: signs.map((s) => clip(s, 160)).filter(Boolean).slice(0, 4),
+    needs_another_photo: Boolean(raw.needs_another_photo),
+    safe_steps: steps.map((s) => clip(s, 220)).filter(Boolean).slice(0, 5)
+  };
+}
+
+function parseJsonLoose(text) {
+  const t = String(text || "").replace(/```json/gi, "").replace(/```/g, "").trim();
+  const a = t.indexOf("{");
+  const b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try {
+    return JSON.parse(t.slice(a, b + 1));
+  } catch (e) {
+    return null;
+  }
+}
+
+// مزوّد بديل بدون مفتاح: Workers AI على نفس حساب كلاودفلير (binding اسمه AI).
+async function callWorkersAI(env, mime, b64, crop) {
+  const model = env.CF_VISION_MODEL || "@cf/meta/llama-3.2-11b-vision-instruct";
+  const res = await env.AI.run(model, {
+    messages: [{
+      role: "user",
+      content: [
+        { type: "text", text: PROMPT.replace("%CROP%", crop || "غير محدد") + "\n\nرجّع JSON فقط بالمفاتيح: crop, problem, type, confidence, visual_signs, needs_another_photo, safe_steps." },
+        { type: "image_url", image_url: { url: "data:" + mime + ";base64," + b64 } }
+      ]
+    }],
+    max_tokens: 900
+  });
+  const text = (res && (res.response || res.result || res.description)) || "";
+  const parsed = parseJsonLoose(text);
+  if (!parsed) return { error: "bad_json", raw: clip(text, 300) };
+  return normalise(parsed, crop);
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
+
+    // سقف يومي بسيط داخل الـisolate (مش بديل عن سقف الحساب في Google، بس حماية من حلقة غلط في الصفحة)
+    const today = new Date().toISOString().slice(0, 10);
+    if (today !== dayKey) { dayKey = today; dayCount = 0; ipHits.clear(); }
+    if (dayCount >= DAILY_CAP) return json({ error: "daily_cap_reached" }, 429, origin);
+
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const hour = Math.floor(Date.now() / 3600000);
+    const rec = ipHits.get(ip);
+    if (rec && rec.hour === hour && rec.n >= PER_IP_HOURLY) return json({ error: "rate_limited" }, 429, origin);
+    if (!rec || rec.hour !== hour) ipHits.set(ip, { hour: hour, n: 1 });
+    else rec.n += 1;
+
+    let form;
+    try {
+      form = await request.formData();
+    } catch (e) {
+      return json({ error: "bad_form" }, 400, origin);
+    }
+    const file = form.get("image");
+    const crop = clip(form.get("crop") || "", 40);
+    if (!file || typeof file === "string") return json({ error: "missing_image" }, 400, origin);
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type || "")) return json({ error: "bad_type" }, 415, origin);
+    if (file.size > MAX_BYTES) return json({ error: "too_large" }, 413, origin);
+
+    const key = env.GEMINI_API_KEY;
+    const useCF = !key && Boolean(env.AI);
+    if (!key && !useCF) return json({ error: "server_not_configured" }, 500, origin);
+
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let b64 = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      b64 += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    b64 = btoa(b64);
+
+    if (useCF) {
+      let out;
+      try {
+        out = await callWorkersAI(env, file.type, b64, crop);
+      } catch (e) {
+        return json({ error: "upstream_error", detail: clip(String(e && e.message || e), 200) }, 502, origin);
+      }
+      if (out.error) return json(out, 502, origin);
+      dayCount += 1;
+      return json(out, 200, origin);
+    }
+
+    const model = env.GEMINI_MODEL || MODEL_DEFAULT;
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+    const body = {
+      contents: [{
+        role: "user",
+        parts: [
+          { text: PROMPT.replace("%CROP%", crop || "غير محدد") },
+          { inline_data: { mime_type: file.type, data: b64 } }
+        ]
+      }],
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 900,
+        responseMimeType: "application/json",
+        responseSchema: SCHEMA
+      },
+      safetySettings: []
+    };
+
+    let res;
+    try {
+      res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body)
+      });
+    } catch (e) {
+      return json({ error: "upstream_unreachable" }, 502, origin);
+    }
+
+    if (res.status === 429) return json({ error: "quota_exceeded" }, 429, origin);
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      return json({ error: "upstream_error", status: res.status, detail: clip(detail, 300) }, 502, origin);
+    }
+
+    const data = await res.json().catch(() => null);
+    const text = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+      data.candidates[0].content.parts && data.candidates[0].content.parts.map((p) => p.text || "").join("");
+    if (!text) return json({ error: "empty_answer" }, 502, origin);
+
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      return json({ error: "bad_json", raw: clip(text, 300) }, 502, origin);
+    }
+
+    dayCount += 1;
+    return json(normalise(parsed, crop), 200, origin);
+  }
+};

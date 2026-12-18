@@ -1,0 +1,10 @@
+name = "agromoon-vision"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# موديل الرؤية على حساب كلاودفلير نفسه (بدون أي مفتاح خارجي)
+[ai]
+binding = "AI"
+
+[vars]
+CF_VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"

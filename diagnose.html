@@ -100,12 +100,12 @@
             </div>
             <p class="dx-tip">ورقة واحدة، من قريب، في ضوء النهار، ومن غير فلاش.</p>
             <p class="dx-warm" id="dx-warm" hidden></p>
-            <p data-clip="diagnose-20,,diagnose-22" class="form-note">صوّر ورقة واضحة في ضوء طبيعي، وخلي الورقة تملأ أغلب الصورة. الصفحة بتفحص وضوح الصورة وإضاءتها الأول، وبعدين الموديل بيتأكد إنها شبه أوراق النبات اللي اتعلّم عليها. الموديل بيشتغل على جهازك، والصورة لا تُرفع لأي سيرفر.</p>
+            <p data-clip="diagnose-20,,diagnose-22" class="form-note">صوّر ورقة واضحة في ضوء طبيعي، وخلي الورقة تملأ أغلب الصورة. الصفحة بتفحص وضوح الصورة وإضاءتها الأول، وبعدين الموديل بيتأكد إنها شبه أوراق النبات اللي اتعلّم عليها. الموديل بيشتغل على جهازك. ولو القراءة المحلية مش واثقة، الصورة بتترفع لموديل رؤية خارجي لقراءة تانية.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
             <img id="dx-preview" alt="معاينة صورة النبات المختارة">
             <div class="dx-preview-foot">
-              <span id="dx-preview-name">الصورة على جهازك فقط — مش بتترفع لأي سيرفر</span>
+              <span id="dx-preview-name">الصورة على جهازك — بتترفع لموديل رؤية خارجي بس لو القراءة المحلية مش واثقة</span>
               <button type="button" class="btn btn-ghost btn-sm" id="dx-heat-toggle" aria-pressed="false" hidden>وري الموديل ركّز فين</button>
               <button type="button" class="btn btn-ghost btn-sm" id="dx-photo-clear">امسح الصورة</button>
             </div>
@@ -227,6 +227,7 @@
       </div>
 
       <div class="dx-result" id="dx-result" hidden></div>
+      <div class="dx-result dx-vision" id="dx-vision" hidden></div>
 
       <div class="dx-weather-section">
         <section class="weather" id="weather" aria-live="polite">
@@ -282,12 +283,12 @@
         </section>
       </div>
 
-      <p data-clip=",diagnose-38,diagnose-39" class="note-line dx-attrib">الموديل الأساسي: DINOv2 ViT-S من Meta (Apache-2.0)، دربته أجرو مون على صور PlantDoc (CC BY 4.0). الموديل المتخصص للمحاصيل من إعداد Wambugu Kinyua (MIT). المعالجة تتم على جهازك ولا تُرفع الصورة.</p>
+      <p data-clip=",diagnose-38,diagnose-39" class="note-line dx-attrib">الموديل الأساسي: DINOv2 ViT-S من Meta (Apache-2.0)، دربته أجرو مون على صور PlantDoc (CC BY 4.0). الموديل المتخصص للمحاصيل من إعداد Wambugu Kinyua (MIT). المعالجة تتم على جهازك، والصورة مش بتطلع منه إلا لو القراءة المحلية مش واثقة (ساعتها بتتبعت لموديل رؤية خارجي).</p>
     </div>
   </section>
 </main>
 <script src="assets/js/diagnosis-audio-clips.js?v=20261216-05" defer></script>
-<script src="assets/js/diagnose.js?v=20261218-01" defer></script>
+<script src="assets/js/diagnose.js?v=20261218-04" defer></script>
 
 <footer class="site-footer">
   <div class="wrap">
