@@ -1,0 +1,51 @@
+{
+ "note": "أمثلة معلّمة للاختبار، مش تشخيص.",
+ "cases": [
+  {
+   "id": "grape-interveinal-red-1",
+   "file": "11_grape_interveinal_red.jpg",
+   "crop": "grape",
+   "added": "2026-12-18",
+   "expected_not": [
+    "black rot",
+    "healthy"
+   ],
+   "label_status": "غير قاطع — مرشحات مش تشخيص واحد",
+   "candidates": [
+    {
+     "name": "Grapevine leafroll-associated virus (leafroll)",
+     "ref": "CABI Compendium — Grapevine leafroll-associated viruses",
+     "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.26188",
+     "note": "صفحة CABI اتفتحت واتأكد عنوانها. الأعراض المميزة: احمرار/اصفرار بين العروق مع بقاء العروق خضرا والتفاف لتحت."
+    },
+    {
+     "name": "نقص بوتاسيوم",
+     "ref": "University of Kentucky Fruit Scouting — Potassium Deficiency of Grape",
+     "url": "https://fruitscout.mgcafe.uky.edu/potassium-deficiency-grape",
+     "note": "مرجع إرشادي جامعي؛ لم يتم فتح الصفحة للتحقق من نصها."
+    },
+    {
+     "name": "شيخوخة طبيعية في آخر الموسم",
+     "ref": "عام",
+     "url": "",
+     "note": "احتمال وارد في أوراق القاعدة آخر الموسم."
+    }
+   ],
+   "why_not_black_rot": "كتاب لجنة المبيدات 2025 لمحصول العنب (ص 219–236) ما فيهوش «العفن الأسود» أصلًا؛ فيه البق الدقيقي، ذباب الفاكهة، التربس، دودة ثمار العنب، العنكبوت الأحمر، أعفان الثمار، البياض الدقيقي، البياض الزغبي، نيماتودا تعقد الجذور. وكمان الصورة مفيهاش بقع بنية دائرية بنقط سودا.",
+   "observed": [
+    {
+     "where": "الموقع اللايف (كوميت e844b1d)",
+     "local": "عنب / عفن أسود 71%",
+     "vision": "عنب — بقع بنفسجية 60% · مرض فطري",
+     "healthy": false
+    },
+    {
+     "where": "الفرع المحلي expand-egyptian-crops (قاعدة أقل من ٥ فئات)",
+     "local": "مفيش قراءة محلية خالص",
+     "vision": "عنب — بقع بنفسجية 60% · مرض فطري",
+     "healthy": false
+    }
+   ]
+  }
+ ]
+}

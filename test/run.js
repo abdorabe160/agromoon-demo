@@ -33,6 +33,7 @@ const CASES_ALL = [
   { n: 8, file: "8_cotton_leaf.jpg", crop: "cotton", label: "قطن — محصول مش مدعوم بالصورة", expectVision: true },
   { n: 9, file: "9_grape_erineum.jpg", crop: "grape", label: "عنب — انتفاخات وزغب (أكاروس الحلم)", expectVision: true },
   { n: 10, file: "10_corn_cobs.jpg", crop: "corn", label: "ذرة — كوز (مش ورقة)", expectVision: true },
+  { n: 11, file: "11_grape_interveinal_red.jpg", crop: "grape", label: "عنب — احمرار بين العروق (مش عفن أسود)", expectVision: true },
 ];
 const CASES = ONLY ? CASES_ALL.filter((c) => ONLY.includes(c.n)) : CASES_ALL;
 
