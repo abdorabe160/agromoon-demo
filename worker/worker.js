@@ -128,9 +128,16 @@ async function callWorkersAI(env, mime, b64, crop, check) {
     }],
     max_tokens: 900
   });
-  const text = (res && (res.response || res.result || res.description)) || "";
-  const parsed = parseJsonLoose(text);
-  if (!parsed) return { error: "bad_json", raw: clip(text, 300) };
+  // Workers AI بيرجع response كنص عادةً، وبعض الموديلات بترجعه object جاهز. قبل كده الرد object كان بيضيع
+  // ويطلع "bad_json" للزائر (اتقاست 2 من 13 صورة في تقييم 18 ديسمبر).
+  const raw = res && (res.response !== undefined ? res.response : (res.result !== undefined ? res.result : res.description));
+  let parsed = null;
+  if (raw && typeof raw === "object") {
+    parsed = (raw.problem || raw.crop || raw.type) ? raw : parseJsonLoose(JSON.stringify(raw));
+  } else {
+    parsed = parseJsonLoose(raw);
+  }
+  if (!parsed) return { error: "bad_json", raw: clip(typeof raw === "string" ? raw : JSON.stringify(raw || ""), 300) };
   return normalise(parsed, crop);
 }
 

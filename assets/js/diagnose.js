@@ -73,6 +73,10 @@
   // كوز ذرة (مش ورقة) سجلت 41، وورق عنب 80. فـ50 بتسيب ~12 نقطة تحت أقل ورقة
   // و~9 نقاط فوق الكوز.
   var OOD_HARD = 0.50;
+  // الحجب بإشارة واحدة كان بيقفل 11 ورقة حقيقية من 236 في التقييم (18 ديسمبر). عشان كده الحجب الفعلي
+  // محتاج إشارتين مستقلتين: بصمة بعيدة عن أوراق التدريب + فئة "Invalid" من الموديل المتخصص ≥ 0.5.
+  // بالشرطين: صفر ورقة حقيقية اتقفلت من 236، و12 من 17 صورة مش ورقة اتقفلت.
+  var INVALID_MIN = 0.5;
   // بين الحدين: الصورة قريبة من الورق بس مش واثقة — تعدي بتحذير بدل الحجب.
   var OOD_WARN = 0.60;
   var oodProtos = null;
@@ -526,13 +530,54 @@
     }
   }
 
+  // درجة "مش ورقة نبات" من الموديل المتخصص (فئة Invalid). بتتحسب بس لما بصمة الصورة تكون بعيدة عن
+  // أوراق التدريب، عشان الموديل المتخصص (6.3 ميجا) ميتحمّلش على كل زائر عادي.
+  function specialistInvalid(img) {
+    modelWaits += 1;
+    return loadSpecialistModel().then(function (sess) {
+      modelWaits -= 1;
+      var feeds = {};
+      feeds[specialistInputName] = drawSpecialistTensor(img);
+      return sess.run(feeds);
+    }, function (err) {
+      modelWaits -= 1;
+      if (window.console && console.warn) console.warn("specialist invalid check unavailable", err);
+      return null;
+    }).then(function (out) {
+      if (!out) return null;
+      var probs = softmaxValues(out[specialistOutputName].data);
+      var idx = specialistLabelsInfo && specialistLabelsInfo.classes ? specialistLabelsInfo.classes.indexOf("Invalid") : -1;
+      return idx < 0 ? null : probs[idx];
+    });
+  }
+
+  // الصورة مش ورقة من المحصول المختار: مفيش تشخيص محلي، وبنسأل موديل الرؤية يقول صريح إنها مش ورقة.
+  function escalateNotLeaf(detail) {
+    aiProgress(null, "");
+    if (guardLine) {
+      guardLine.hidden = false;
+      guardLine.className = "dx-guard warn";
+      guardLine.textContent = "فحص الموديل: الصورة مش شبه ورقة من المحصول المختار، فمفيش تشخيص محلي.";
+    }
+    aiBadgeSet("بنقرا الصورة بموديل رؤية أوسع", "warn");
+    aiRejectLines([detail, "لو الصورة فيها ورقة نبات فعلًا، صوّرها لوحدها من قريب في ضوء طبيعي."]);
+    setStatus("الصورة مش واضحة كورقة من المحصول المختار، فبنسأل موديل رؤية أوسع.", false);
+    openManual();
+    visionFallback("not_leaf");
+  }
+
   // حجب صريح: الصورة مش ورقة نبات. مفيش قراءة ولا نداء لموديل خارجي.
-  function rejectNotLeaf() {
+  function rejectNotLeaf(check, score, invalid) {
     aiProgress(null, "");
     if (guardContinueBtn) guardContinueBtn.hidden = true;
-    aiBadgeSet("الصورة مش ورقة نبات", "warn");
-    aiReject();
-    setStatus("الصورة مش ورقة نبات، صوّر الورقة نفسها.", true);
+    aiBadgeSet("دي مش صورة ورقة نبات", "warn");
+    aiRejectLines([
+      "الفحص شاف إن الصورة دي مش ورقة نبات: نسبة اللون الأخضر الورقي " + Math.round((check ? check.green : 0) * 100) + "%، والنسيج " + ((check ? check.texture : 0)).toFixed(1) + "، وشبه الصورة بأوراق التدريب " + Math.round((score || 0) * 100) + " من 100" +
+        (invalid === null || invalid === undefined ? "" : "، ودرجة «مش ورقة» من الموديل التاني " + Math.round(invalid * 100) + " من 100") + ".",
+      "صوّر ورقة النبات نفسها من قريب، في ضوء طبيعي، وخلي الورقة تملأ الصورة — وبعدها اعمل القراءة تاني."
+    ]);
+    showContinue("دي ورقة فعلًا؛ كمّل مع التنبيه");
+    setStatus("الصورة مش ورقة نبات، فمفيش تشخيص اتعمل. صوّر الورقة نفسها.", true);
     openManual();
   }
 
@@ -1798,12 +1843,16 @@
       return sess.run(feeds);
     }, function (err) { modelWaits -= 1; throw err; }).then(function (out) {
       var probs = softmaxValues(out[specialistOutputName].data);
-      return probs.map(function (score, i) {
+      var all = probs.map(function (score, i) {
         return { label: specialistLabelsInfo.classes[i], score: score, min: SPECIALIST_ANSWER_MIN };
-      }).filter(function (item) {
+      }).sort(function (a, b) { return b.score - a.score; });
+      var list = all.filter(function (item) {
         var meta = getModelLabel(item.label);
         return meta && meta.crop_id === cropId;
-      }).sort(function (a, b) { return b.score - a.score; }).slice(0, TOP_N);
+      }).slice(0, TOP_N);
+      // أعلى فئة على مستوى الموديل كله: بتورينا لو الموديل شايف نبات تاني خالص (كوز، ورق قمح، صورة مش نبات).
+      list.globalTop = all[0];
+      return list;
     });
   }
 
@@ -1813,6 +1862,12 @@
     if (cropId === "corn") {
       return classifySpecialist(img, cropId).then(function (specialist) {
         var top = specialist[0];
+        var g = specialist.globalTop;
+        // الموديل المتخصص شايف حاجة مش ذرة بثقة (كوز ذرة مثلًا بيتقري "ورق قمح"): منخمنش مرض ذرة من صورة زي دي.
+        // اتقاس على 26 صورة ذرة حقيقية: ولا واحدة طلعت فيها الفئة الأعلى بره الذرة.
+        if (g && g.score >= 0.6 && !/^Corn___/.test(g.label)) {
+          return { notLeaf: { detail: "الموديل المتخصص شايف إن الصورة دي مش ورقة ذرة (أقرب فئة عنده: " + g.label.replace(/_/g, " ") + " بدرجة " + Math.round(g.score * 100) + "%)." } };
+        }
         if (top && top.label === "Corn___Healthy") {
           if (top.score >= CORN_HEALTHY_MIN) return { predictions: specialist };
           return { healthUncertain: top };
@@ -1857,18 +1912,18 @@
       });
       if (result) result.hidden = true;
       aiShow(true);
-      aiBadgeSet("المحصول ده مش مدعوم بالصورة", "warn");
+      aiBadgeSet("بنقرا الصورة بموديل رؤية أوسع", "warn");
       aiProgress(null, "");
       aiTopClear();
       guardSet(null);
       qualitySet([]);
       heatClear();
       aiRejectLines([
-        "الموديل بيقرا أوراق " + supportedNames.join("، ") + " بس، و" + unsupportedLabel + " مش من ضمنهم.",
-        "مش هنقرا الصورة وننسبها لمحصول مختلف. فتحنا لك الإرشاد اليدوي على نفس المحصول تحت."
+        "موديل القراءة على الجهاز متدرّب على أوراق " + supportedNames.join("، ") + " بس، و" + unsupportedLabel + " مش من ضمنهم.",
+        "عشان كده بنبعت الصورة لموديل رؤية أوسع يقراها. لو ما رجعش نتيجة واضحة، الإرشاد اليدوي تحت جاهز."
       ]);
       if (cropSel && cropSel.value !== photoCropSel.value) cropSel.value = photoCropSel.value;
-      setStatus("المحصول المختار مش مدعوم بقراءة الصور، فمفيش تشخيص من الصورة. الإرشاد اليدوي تحت جاهز.", true);
+      setStatus("بنقرا الصورة بموديل رؤية أوسع للمحصول ده.", false);
       openManual();
       visionFallback("unsupported_crop");
       return;
@@ -1916,17 +1971,27 @@
           .then(function (res) {
             if (token !== runToken) return null;
             var full = res[2];
-            if (full) {
-              // 2) هل دي ورقة شبه اللي الموديل اتعلّم عليه؟ الذرة السليمة مش في صور التدريب، فللذرة يكفي إن الفحص اللوني يعدّي.
-              var score = oodScore(full.emb);
-              var colour = (cropId === "corn" || score === null) ? plantCheck(img) : null;
-              var pass = (score !== null && score >= OOD_WARN) || (score === null && Boolean(colour && colour.ok));
-              if (score === null) guardSet(colour, !!overrideGuard);
-              else modelGuardSet(score, pass, !!overrideGuard, colour);
-              heatPrepare(img, full.attn, token);
-              // حجب صريح: مش ورقة نبات. مش بنكمل قراءة ولا بننده الموديل الخارجي بتشخيص مرض.
-              if (score !== null && score < OOD_HARD && !overrideGuard) {
-                rejectNotLeaf();
+            if (!full) {
+              aiProgress(1, "بنحلل الصورة بموديل المحصول المختار…");
+              return classifyForCrop(img, cropId, full);
+            }
+            // 2) هل دي ورقة شبه اللي الموديل اتعلّم عليه؟ الذرة السليمة مش في صور التدريب، فللذرة يكفي إن الفحص اللوني يعدّي.
+            var score = oodScore(full.emb);
+            var colour = plantCheck(img);
+            var pass = (score !== null && score >= OOD_WARN) || (score === null && Boolean(colour && colour.ok));
+            if (score === null) guardSet(colour, !!overrideGuard);
+            else modelGuardSet(score, pass, !!overrideGuard, colour);
+            heatPrepare(img, full.attn, token);
+            if (smallLeaf(full.sim)) qualityAdd(Q_MSG.small);
+            // حجب صريح: مش ورقة نبات، بس بإشارتين مستقلتين. البصمة لوحدها بتقفل ورق حقيقي كتير (11 ورقة من 236
+            // في تقييم 18 ديسمبر)، فبنسأل فئة "Invalid" من الموديل المتخصص الأول، وبنقفل بس لو الاتنين متفقين.
+            var gateCheck = (score !== null && score < OOD_HARD && !overrideGuard)
+              ? specialistInvalid(img)
+              : Promise.resolve(null);
+            return gateCheck.then(function (invalid) {
+              if (token !== runToken) return null;
+              if (invalid !== null && invalid !== undefined && invalid >= INVALID_MIN) {
+                rejectNotLeaf(colour, score, invalid);
                 return null;
               }
               if (!pass && !overrideGuard) {
@@ -1937,14 +2002,15 @@
                 if (score !== null) modelGuardSet(score, false, true, colour, true);
                 else if (colour) guardSet(colour, true);
               }
-              if (smallLeaf(full.sim)) qualityAdd(Q_MSG.small);
-            }
-            aiProgress(1, "بنحلل الصورة بموديل المحصول المختار…");
+              aiProgress(1, "بنحلل الصورة بموديل المحصول المختار…");
+              return classifyForCrop(img, cropId, full);
+            });
             return classifyForCrop(img, cropId, full);
           })
           .then(function (out) {
             if (!out || token !== runToken) return;
-            if (out.healthUncertain) handleUncertainCornHealth(out.healthUncertain);
+            if (out.notLeaf) escalateNotLeaf(out.notLeaf.detail);
+            else if (out.healthUncertain) handleUncertainCornHealth(out.healthUncertain);
             else handlePrediction(out.predictions);
           });
       })
@@ -2259,9 +2325,14 @@
     });
   }
 
-  function visionFallback(reason) {
+  // مسار تأكيد «سليمة» ليه محاولة إعادة واحدة بس: لو الطلب فشل أو الرد مكانش تأكيدًا صالحًا،
+  // بنعيد مرة واحدة قبل ما نرجع لكارت «قراءة غير مؤكدة». أي رد واضح (سليمة أو مش سليمة) مبيتعملوش إعادة.
+  function healthyReason(reason) { return reason === "healthy_check" || reason === "healthy_low"; }
+
+  function visionFallback(reason, attempt) {
     var url = visionUrl();
     if (!url || !visionBox) return;
+    attempt = attempt || 0;
     var token = runToken;
     var asked = visionCropLabel();
     visionFrame("بنرفع الصورة لموديل رؤية خارجي…",
@@ -2284,14 +2355,19 @@
       var code = res.body && res.body.error;
       if (!res.ok || code) {
         if (window.console && console.warn) console.warn("vision fallback", code || res.status, reason);
+        if (healthyReason(reason) && !attempt) { setTimeout(function () { if (token === runToken) visionFallback(reason, 1); }, 900); return; }
         visionError(code === "quota_exceeded" || code === "daily_cap_reached" || code === "rate_limited" ? "quota" : "server");
         return;
       }
+      var body = res.body || {};
+      var unusable = !body.type || body.type === "unknown" || body.needs_another_photo;
+      if (healthyReason(reason) && unusable && !attempt) { setTimeout(function () { if (token === runToken) visionFallback(reason, 1); }, 900); return; }
       renderVision(res.body, asked);
     }).catch(function (err) {
       clearTimeout(timer);
       if (token !== runToken) return;
       if (window.console && console.warn) console.warn("vision fallback error", err);
+      if (healthyReason(reason) && !attempt) { setTimeout(function () { if (token === runToken) visionFallback(reason, 1); }, 900); return; }
       visionError(err && err.name === "AbortError" ? "timeout" : "network");
     });
   }
@@ -2496,7 +2572,7 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261217-01", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261218-02", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
