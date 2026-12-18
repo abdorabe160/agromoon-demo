@@ -1,0 +1,801 @@
+{
+ "wheat": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة القمح فى الاراضى القديمة (2008)",
+   "number": "1120/2008",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "rice": [
+  {
+   "kind": "bulletin",
+   "title": "التوصيات الفنية لمحصول الأرز (2008)",
+   "number": "1108/2008",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "onion": [
+  {
+   "kind": "bulletin",
+   "title": "البصل (2005)",
+   "number": "982/2005",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "tomato": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة وانتاج الطماطم (1998)",
+   "number": "408/1998",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "potato": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة وخدمة البطاطس (2007)",
+   "number": "1090/2007",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "cucumber": [
+  {
+   "kind": "book",
+   "crop_ar": "الخيار",
+   "page": 124,
+   "entries": [
+    "الذبابة البيضاء",
+    "المن",
+    "صانعات الأنفاق",
+    "دودة ورق القطن",
+    "العنكبوت الأحمر",
+    "أعفان الثمار",
+    "أعفان الجذور وموت البادرات",
+    "البياض الدقيقى",
+    "البياض الزغبى",
+    "لفحة الساق الصمغية"
+   ]
+  }
+ ],
+ "pepper": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة الفلفل (2008)",
+   "number": "1096/2008",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "leafy": [
+  {
+   "kind": "intl",
+   "title": "IPM in vegetable production: a guide for extension workers — FAO",
+   "url": "https://www.fao.org/family-farming/detail/en/c/1619547/",
+   "verified": false
+  }
+ ],
+ "citrus": [
+  {
+   "kind": "book",
+   "crop_ar": "الموالح",
+   "page": 199,
+   "entries": [
+    "الحشرات القشرية",
+    "ذباب الفاكهة",
+    "صانعات الأنفاق",
+    "أكاروس الموالح البنى",
+    "أكاروس الموالح الأحمر",
+    "أكاروس صدأ الموالح",
+    "الأشنة",
+    "التصمغ",
+    "أعفان الثمار بعد الجمع",
+    "نيماتودا التدهور البطئ فى الأشجار المثمرة",
+    "نيماتودا التدهور البطئ فى الغرس الحديث"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة وإنتاج الموالح (2003)",
+   "number": "850/2003",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "grape": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة العنب (2008)",
+   "number": "1118/2008",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "fruittrees": [
+  {
+   "kind": "intl",
+   "title": "Guidance on integrated pest management for major crop pests and diseases — FAO",
+   "url": "https://openknowledge.fao.org/items/c9304805-d858-433c-a137-a553b0846517",
+   "verified": false
+  }
+ ],
+ "apple": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة التفاح (2002)",
+   "number": "745/2002",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "cherry": [
+  {
+   "kind": "intl",
+   "title": "Blumeriella jaapii (cherry leaf spot) — CABI Compendium",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.9412",
+   "verified": true
+  }
+ ],
+ "corn": [
+  {
+   "kind": "book",
+   "crop_ar": "الذرة الشامية",
+   "page": 45,
+   "entries": [
+    "الدودة القارضة",
+    "دودة ورق القطن",
+    "دودة الحشد الخريفية",
+    "ثاقبات الذرة",
+    "أعفان الجذور وموت البادرات"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "خدمة وزراعة الذرة الشامية فى الاراضى الجديدة (2008)",
+   "number": "1094/2008",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "peach": [
+  {
+   "kind": "bulletin",
+   "title": "إنتاج الخوخ فى مصر (2003)",
+   "number": "784/2003",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "strawberry": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة وإنتاج الفراولة (2003)",
+   "number": "780/2003",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "raspberry": [
+  {
+   "kind": "intl",
+   "title": "Rubus idaeus (raspberry) — CABI Compendium",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.48002",
+   "verified": false
+  }
+ ],
+ "soybean": [
+  {
+   "kind": "book",
+   "crop_ar": "فول الصويا",
+   "page": 60,
+   "entries": [
+    "العنكبوت الأحمر"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "خدمة وزراعة فول الصويا (2006)",
+   "number": "1021/2006",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "blueberry": [
+  {
+   "kind": "intl",
+   "title": "Vaccinium corymbosum (blueberry) — CABI Compendium",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.56000",
+   "verified": false
+  }
+ ],
+ "squash": [
+  {
+   "kind": "book",
+   "crop_ar": "الكوسة",
+   "page": 140,
+   "entries": [
+    "نيماتودا تعقد الجذور",
+    "الذبابة البيضاء",
+    "البياض الدقيقى"
+   ]
+  }
+ ],
+ "cotton": [
+  {
+   "kind": "book",
+   "crop_ar": "القطن",
+   "page": 31,
+   "entries": [
+    "الحفار",
+    "الذبابة البيضاء",
+    "المن",
+    "دودة ورق القطن فقس حديث",
+    "دودة ورق القطن",
+    "ديدان اللوز",
+    "العنكبوت الأحمر",
+    "أعفان الجذور وموت البادرات"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "خدمة وزراعة القطن فى الأراضى الجديدة (2006)",
+   "number": "1012/2006",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "faba": [
+  {
+   "kind": "book",
+   "crop_ar": "الفول البلدى",
+   "page": 8,
+   "entries": [
+    "المن",
+    "العنكبوت الأحمر",
+    "التبقع البنى"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة الفول البلدى (2005)",
+   "number": "992/2005",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "clover": [
+  {
+   "kind": "book",
+   "crop_ar": "البرسيم",
+   "page": 30,
+   "entries": [
+    "دودة ورق القطن"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "البرسيم المصرى (2004)",
+   "number": "904/2004",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "sugarcane": [
+  {
+   "kind": "book",
+   "crop_ar": "قصب السكر",
+   "page": 50,
+   "entries": [
+    "الحشرة القشرية الرخوة",
+    "دودة القصب الكبرى",
+    "التفحم السوطى",
+    "عفن الجذور فى قصب السكر"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "قصب السكر (2005)",
+   "number": "946/2005",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "beet": [
+  {
+   "kind": "book",
+   "crop_ar": "بنجر السكر",
+   "page": 20,
+   "entries": [
+    "خنفساء البنجر السلحفائية",
+    "دودة ورق القطن",
+    "صانعات الأنفاق",
+    "ذبابة أوراق البنجر",
+    "تبقع الأوراق",
+    "نيماتودا تعقد الجذور"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "بنجر السكر (2005)",
+   "number": "1001/2005",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "sesame": [
+  {
+   "kind": "book",
+   "crop_ar": "السمسم",
+   "page": 57,
+   "entries": [
+    "العفن الفحمى",
+    "أعفان الجذور وموت البادرات"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "السمسم (2006)",
+   "number": "1018/2006",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "groundnut": [
+  {
+   "kind": "book",
+   "crop_ar": "الفول السودانى",
+   "page": 54,
+   "entries": [
+    "العنكبوت الأحمر",
+    "أعفان الجذور وموت البادرات",
+    "تبقع الأوراق",
+    "أعفان الثمار",
+    "نيماتودا تعقد الجذور"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "الفول السودانى (2006)",
+   "number": "1019/2006",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "sunflower": [
+  {
+   "kind": "book",
+   "crop_ar": "دوار الشمس",
+   "page": 59,
+   "entries": [
+    "البياض الدقيقى",
+    "أعفان الجذور وموت البادرات"
+   ]
+  }
+ ],
+ "roselle": [
+  {
+   "kind": "book",
+   "crop_ar": "الكركدية",
+   "page": 40,
+   "entries": [
+    "البياض الدقيقى"
+   ]
+  }
+ ],
+ "garlic": [
+  {
+   "kind": "book",
+   "crop_ar": "الثوم",
+   "page": 16,
+   "entries": [
+    "التربس",
+    "أكاروس جفاف رؤوس الثوم",
+    "البياض الزغبى",
+    "مرض الصدأ فى الثوم"
+   ]
+  }
+ ],
+ "eggplant": [
+  {
+   "kind": "book",
+   "crop_ar": "الباذنجان",
+   "page": 122,
+   "entries": [
+    "العفن الرمادى",
+    "الذبابة البيضاء",
+    "العنكبوت الأحمر"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة الباذنجان (2008)",
+   "number": "1097/2008",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "okra": [
+  {
+   "kind": "book",
+   "crop_ar": "البامية",
+   "page": 173,
+   "entries": [
+    "دودة اللوز الشوكية",
+    "دودة ورق القطن",
+    "الذبابة البيضاء",
+    "العنكبوت الأحمر",
+    "نيماتودا تعقد الجذور"
+   ]
+  }
+ ],
+ "commonbean": [
+  {
+   "kind": "book",
+   "crop_ar": "الفاصوليا",
+   "page": 163,
+   "entries": [
+    "صانعات الأنفاق",
+    "المن",
+    "العنكبوت الأحمر",
+    "الصدأ",
+    "تبقع الأوراق",
+    "أعفان الجذور وموت البادرات"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة وخدمة محصول الفاصوليا (2007)",
+   "number": "1085/2007",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "pea": [
+  {
+   "kind": "book",
+   "crop_ar": "البسلة",
+   "page": 170,
+   "entries": [
+    "العنكبوت الأحمر",
+    "دودة ورق القطن",
+    "البياض الدقيقى",
+    "الصدأ",
+    "لفحة الأسكوكيتا"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة وانتاج البسلة (2008)",
+   "number": "1095/2008",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "cowpea": [
+  {
+   "kind": "book",
+   "crop_ar": "اللوبيا",
+   "page": 168,
+   "entries": [
+    "المن",
+    "دودة قرون اللوبيا",
+    "الذبابة البيضاء"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة وخدمة اللوبيا (2007)",
+   "number": "1087/2007",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "spinach": [
+  {
+   "kind": "book",
+   "crop_ar": "السبانخ",
+   "page": 189,
+   "entries": [
+    "دودة ورق القطن"
+   ]
+  }
+ ],
+ "lettuce": [
+  {
+   "kind": "book",
+   "crop_ar": "الخس",
+   "page": 188,
+   "entries": [
+    "دودة ورق القطن"
+   ]
+  }
+ ],
+ "cabbage": [
+  {
+   "kind": "book",
+   "crop_ar": "الكرنب",
+   "page": 178,
+   "entries": [
+    "دودة ورق القطن",
+    "الذبابة البيضاء",
+    "المن",
+    "أبو دقيق الكرنب",
+    "الفراشة ذات الظهر الماسى",
+    "العنكبوت الأحمر",
+    "البياض الزغبى",
+    "البياض الدقيقى",
+    "أعفان الجذور وموت البادرات"
+   ]
+  }
+ ],
+ "carrot": [
+  {
+   "kind": "book",
+   "crop_ar": "الجزر",
+   "page": 116,
+   "entries": [
+    "العنكبوت الأحمر",
+    "البياض الدقيقى"
+   ]
+  }
+ ],
+ "sweetpotato": [
+  {
+   "kind": "book",
+   "crop_ar": "البطاطا",
+   "page": 112,
+   "entries": [
+    "نيماتودا التقرح",
+    "دودة ورق القطن",
+    "الذبابة البيضاء",
+    "العنكبوت الأحمر",
+    "أعفان الجذور"
+   ]
+  }
+ ],
+ "taro": [
+  {
+   "kind": "intl",
+   "title": "Colocasia esculenta (taro) — CABI Compendium",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.17221",
+   "verified": true
+  },
+  {
+   "kind": "intl",
+   "title": "Phytophthora colocasiae (taro leaf blight) — CABI Compendium",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.40955",
+   "verified": false
+  }
+ ],
+ "broccoli": [
+  {
+   "kind": "book",
+   "crop_ar": "البروكلى",
+   "page": 183,
+   "entries": [
+    "أبو دقيق الكرنب",
+    "دودة ورق القطن"
+   ]
+  }
+ ],
+ "cauliflower": [
+  {
+   "kind": "book",
+   "crop_ar": "القرنبيط",
+   "page": 184,
+   "entries": [
+    "دودة ورق القطن",
+    "الذبابة البيضاء",
+    "العفن الأبيض الأسكلروتينى"
+   ]
+  }
+ ],
+ "turnip": [
+  {
+   "kind": "book",
+   "crop_ar": "اللفت",
+   "page": 117,
+   "entries": [
+    "نيماتودا تعقد الجذور",
+    "المن"
+   ]
+  }
+ ],
+ "molokhia": [
+  {
+   "kind": "intl",
+   "title": "Corchorus olitorius (jute mallow) — CABI Compendium",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.16022",
+   "verified": false
+  }
+ ],
+ "watermelon": [
+  {
+   "kind": "book",
+   "crop_ar": "البطيخ",
+   "page": 144,
+   "entries": [
+    "العنكبوت الأحمر",
+    "البياض الدقيقى",
+    "البياض الزغبى",
+    "لفحة الساق الصمغية"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "البطيخ (2003)",
+   "number": "851/2003",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "melon": [
+  {
+   "kind": "book",
+   "crop_ar": "الشمام",
+   "page": 153,
+   "entries": [
+    "البياض الدقيقى",
+    "لفحة الساق الصمغية"
+   ]
+  }
+ ],
+ "mango": [
+  {
+   "kind": "book",
+   "crop_ar": "الماجنو",
+   "page": 213,
+   "entries": [
+    "البق الدقيقى",
+    "الحشرات القشرية",
+    "ذباب الفاكهة",
+    "البياض الدقيقى",
+    "لفحة الأزهار الأنثراكنوز",
+    "العفن الهبابى"
+   ]
+  }
+ ],
+ "palm": [
+  {
+   "kind": "book",
+   "crop_ar": "النخيل",
+   "page": 237,
+   "entries": [
+    "سوسة النخيل الحمراء",
+    "أكاروس غبار النخيل"
+   ]
+  }
+ ],
+ "olive": [
+  {
+   "kind": "book",
+   "crop_ar": "الزيتون",
+   "page": 239,
+   "entries": [
+    "الحشرات القشرية",
+    "دودة أوراق الزيتون",
+    "تبقع الأوراق"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة وإنتاج الزيتون (2002)",
+   "number": "720/2002",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "pomegranate": [
+  {
+   "kind": "book",
+   "crop_ar": "الرمان",
+   "page": 244,
+   "entries": [
+    "المن",
+    "البق الدقيقى",
+    "أبو دقيق الرمان"
+   ]
+  }
+ ],
+ "pear": [
+  {
+   "kind": "book",
+   "crop_ar": "الكمثرى",
+   "page": 253,
+   "entries": [
+    "الحشرات القشرية",
+    "الأشنة",
+    "اللفحة النارية"
+   ]
+  }
+ ],
+ "banana": [
+  {
+   "kind": "book",
+   "crop_ar": "الموز",
+   "page": 261,
+   "entries": [
+    "نيماتودا تعقد الجذور",
+    "البياض الدقيقى"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة وانتاج الموز (2003)",
+   "number": "815/2003",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "apricot": [
+  {
+   "kind": "book",
+   "crop_ar": "المشمش",
+   "page": 260,
+   "entries": [
+    "تجعد أوراق الخوخ",
+    "البياض الدقيقى"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "المشمش (2001)",
+   "number": "684/2001",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "guava": [
+  {
+   "kind": "book",
+   "crop_ar": "الجوافة",
+   "page": 241,
+   "entries": [
+    "الحشرة القشرية الرخوة البولفيناريا",
+    "المن",
+    "حلم صدأ أوراق الجوافة",
+    "الحلم المبطط على ثمار الجوافة",
+    "تبقع الأوراق"
+   ]
+  },
+  {
+   "kind": "bulletin",
+   "title": "زراعة وانتاج الجوافة (2000)",
+   "number": "640/2000",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "fig": [
+  {
+   "kind": "intl",
+   "title": "Ficus carica (fig) — CABI Compendium",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.24078",
+   "verified": false
+  }
+ ],
+ "chickpea": [
+  {
+   "kind": "bulletin",
+   "title": "الحمص (2005)",
+   "number": "988/2005",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "lentil": [
+  {
+   "kind": "intl",
+   "title": "Diseases and their management — The lentil: botany, production and uses (CABI)",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/9781845934873.0262",
+   "verified": false
+  }
+ ],
+ "barley": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة وإنتاج الشعير (2007)",
+   "number": "1084/2007",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "sorghum": [
+  {
+   "kind": "bulletin",
+   "title": "زراعة و إنتاج الذرة الرفيعة (2001)",
+   "number": "667/2001",
+   "index": "http://www.vercon.sci.eg/extpub/main.asp"
+  }
+ ],
+ "jojoba": [
+  {
+   "kind": "intl",
+   "title": "Simmondsia chinensis (jojoba) — CABI Compendium",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/cabicompendium.50059",
+   "verified": false
+  }
+ ],
+ "moringa": [
+  {
+   "kind": "intl",
+   "title": "Moringa oleifera — Feedipedia (FAO)",
+   "url": "https://feedipedia.review.fao.org/node/124",
+   "verified": false
+  }
+ ]
+}
