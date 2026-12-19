@@ -307,15 +307,31 @@
    ],
    "timing": "من بداية ظهور البادرات وحتى الحصاد.",
    "conditions": "غير موثق",
-   "cultural": "غير موثق",
+   "cultural": [
+    "تنظيف الحقل وحوافه ومراوى الرى من العوائل الحشائشية",
+    "تقليل التراب المتراكم على النباتات لأن أعداد العنكبوت تزيد أسرع فى المناطق الترابية",
+    "الإصابة عادة أقل فى الأراضى المروية بالرش منها فى الرى بالتنقيط أو الغمر",
+    "تجنب الإفراط فى التسميد النيتروجينى لأنه يساعد على تزايد الأعداد",
+    "تقليل رشات المبيدات واسعة الطيف فى أول الموسم للحفاظ على الأعداء الطبيعية"
+   ],
    "control_timing": "فى مرحلة البادرات عند وجود 3–4 أفراد على النبات، أو عند رصد الإصابة فى مرحلة الإزهار.",
    "sources": [
     {
      "title": "كتاب لجنة المبيدات ٢٠٢٥",
      "type": "book",
      "page": 9
+    },
+    {
+     "title": "PNW Handbooks — Bean (dry) Spider Mite",
+     "url": "https://pnwhandbooks.org/insect/vegetable/vegetable-pests/hosts-pests/bean-dry-spider-mite",
+     "type": "external"
     }
-   ]
+   ],
+   "cultural_source": {
+    "title": "PNW Handbooks — Bean (dry) Spider Mite",
+    "url": "https://pnwhandbooks.org/insect/vegetable/vegetable-pests/hosts-pests/bean-dry-spider-mite",
+    "type": "external"
+   }
   },
   {
    "crop_ar": "الفول البلدي",
@@ -469,7 +485,15 @@
     "url": "https://ipm.ucanr.edu/agriculture/onion-and-garlic/purple-blotch-and-stemphylium-leaf-blight/",
     "type": "external"
    },
-   "cultural": "غير موثق",
+   "cultural": [
+    "استخدام تقاوى خالية من المرض",
+    "دورات زراعية طويلة مع محاصيل غير قريبة الصلة",
+    "تقليل ساعات بلل الأوراق عن طريق مسافات وكثافة النباتات وإدارة الرى",
+    "تدمير أكوام البصل المستبعد القديمة ودفن بقايا الحقل",
+    "تجنب تجريح الأبصال أثناء العمليات الزراعية",
+    "التجفيف الجيد للأبصال فى الحقل ورفعها وتركها تجف عدة أيام قبل التطويش",
+    "زراعة أصناف متحملة أو مقاومة، ومنها صنف Fiesta المتحمل"
+   ],
    "control_timing": "إجراء الرش بعد 45–60 يومًا من الزراعة، أو عند بداية الإصابة، أو عند توفر الظروف البيئية المناسبة.",
    "sources": [
     {
@@ -481,8 +505,18 @@
      "title": "UC IPM — Purple Blotch and Stemphylium Leaf Blight",
      "url": "https://ipm.ucanr.edu/agriculture/onion-and-garlic/purple-blotch-and-stemphylium-leaf-blight/",
      "type": "external"
+    },
+    {
+     "title": "PNW Handbooks — Onion Purple Blotch",
+     "url": "https://pnwhandbooks.org/plantdisease/host-disease/onion-allium-cepa-purple-blotch",
+     "type": "external"
     }
-   ]
+   ],
+   "cultural_source": {
+    "title": "PNW Handbooks — Onion Purple Blotch",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/onion-allium-cepa-purple-blotch",
+    "type": "external"
+   }
   },
   {
    "crop_ar": "البصل",
@@ -519,6 +553,165 @@
     {
      "title": "PNW Handbooks — Onion Pink Root",
      "url": "https://pnwhandbooks.org/plantdisease/host-disease/onion-allium-cepa-pink-root",
+     "type": "external"
+    }
+   ]
+  },
+  {
+   "crop_ar": "الثوم",
+   "disease_ar": "التربس",
+   "page": 16,
+   "signs": [
+    "تظهر بقع فضية على الورقة نتيجة تغذية الحشرة على عصارة النبات",
+    "تظهر الحشرات الكاملة بلونها الأسود والحوريات باللون الأصفر، والحد الأقصى للحرج يتراوح من 10 إلى 15 حشرة على النبات"
+   ],
+   "timing": "تبدأ الإصابة من شهر أكتوبر وتستمر حتى نهاية الموسم، وتبدأ الأعداد فى الزيادة التدريجية من أواخر يناير حتى نضج المحصول.",
+   "conditions": "غير موثق",
+   "cultural": [
+    "عدم زراعة الثوم بجوار حقول الحبوب أو البرسيم الحجازى لأن التربس يزداد فيها فى الربيع ويهاجر عند تقادم الحبوب أو حش البرسيم",
+    "الرى بالرش والأمطار تقلل أعداد التربس",
+    "الحفاظ على الأعداء الطبيعية وتجنب المبيدات واسعة الطيف التى تقضي عليها"
+   ],
+   "cultural_source": {
+    "title": "UC IPM — Thrips (Onion and Garlic)",
+    "url": "https://ipm.ucanr.edu/agriculture/onion-and-garlic/thrips/",
+    "type": "external"
+   },
+   "control_timing": "خلال شهرى يناير وفبراير.",
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 16
+    },
+    {
+     "title": "UC IPM — Thrips (Onion and Garlic)",
+     "url": "https://ipm.ucanr.edu/agriculture/onion-and-garlic/thrips/",
+     "type": "external"
+    }
+   ]
+  },
+  {
+   "crop_ar": "الثوم",
+   "disease_ar": "أكاروس جفاف رؤوس الثوم",
+   "page": 17,
+   "signs": [
+    "وجود بقع وخطوط على الأوراق",
+    "عند اشتداد الإصابة يحدث إتلاف وموت للأوراق",
+    "فى المخزن تظهر بقع غائرة بنية وخطوط على فصوص الثوم نتيجة التغذية، وقد يجف المحصول المخزن"
+   ],
+   "timing": "خلال شهرى مارس وأبريل.",
+   "conditions": "الأكاروس يصيب الثوم فى الحقل وفى المخزن، ويبقى حيًا على بقايا النباتات فى التربة حتى تتحلل تمامًا، والتغذية على الفصوص فى المخزن تسبب جفافها.",
+   "conditions_source": {
+    "title": "UC IPM — Bulb Mites (Onion and Garlic)",
+    "url": "https://www2.ipm.ucanr.edu/agriculture/onion-and-garlic/bulb-mites/",
+    "type": "external"
+   },
+   "cultural": [
+    "استخدام فصوص تقاوى نظيفة فقط عند الزراعة",
+    "تجنب زراعة البصل أو الثوم ورا بعضه، والدورة مع محاصيل أقل عرضة للإصابة",
+    "تجنب زراعة الثوم أو البصل مباشرة بعد الكرنب أو الذرة أو الحبوب أو السودان جراس أو محاصيل التغطية النجيلية",
+    "معاملة فصوص التقاوى بالماء الساخن (54°م لمدة 10–20 دقيقة) قبل الزراعة، مع ملاحظة أنها قد تقلل نسبة الإنبات",
+    "الرى بالغمر أو الأمطار الغزيرة شتاءً تقلل أعداد الأكاروس فى التربة",
+    "ترك الأرض بورًا بين المحصول السابق واللاحق حتى تتحلل بقايا النباتات تمامًا",
+    "تجفيف المحصول المعتاد قبل التخزين يدمر الإصابات الخفيفة والمتوسطة"
+   ],
+   "cultural_source": {
+    "title": "UC IPM — Bulb Mites (Onion and Garlic)",
+    "url": "https://www2.ipm.ucanr.edu/agriculture/onion-and-garlic/bulb-mites/",
+    "type": "external"
+   },
+   "control_timing": "بمجرد ظهور أعراض الإصابة.",
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 17
+    },
+    {
+     "title": "UC IPM — Bulb Mites (Onion and Garlic)",
+     "url": "https://www2.ipm.ucanr.edu/agriculture/onion-and-garlic/bulb-mites/",
+     "type": "external"
+    }
+   ]
+  },
+  {
+   "crop_ar": "الثوم",
+   "disease_ar": "البياض الزغبى",
+   "page": 18,
+   "signs": [
+    "تبدأ الأعراض بالظهور فى شهر يناير، حيث تنمو الجراثيم الرمادية على سطح الأوراق القديمة (المسنة)",
+    "تصبح الأوراق خضراء باهتة ثم تصفر وتموت، وتختلف المساحة المصابة حسب شدة الإصابة"
+   ],
+   "timing": "جميع مراحل نمو النبات حسب الظروف البيئية السائدة فى مناطق الزراعة المختلفة، والأعراض تبدأ فى الظهور من يناير.",
+   "conditions": "المرض ينتشر بسرعة فى وجود الرياح، وفى حالة توفر الضباب والندى والمطر، وتزداد الإصابة فى الليالى الباردة التى يعقبها نهار دافئ.",
+   "conditions_source": {
+    "title": "كتاب لجنة المبيدات ٢٠٢٥",
+    "type": "book",
+    "page": 18
+   },
+   "cultural": [
+    "دورة زراعية 3 سنوات بعيدًا عن محاصيل العائلة الثومية فى الحقول التى ظهر فيها المرض",
+    "إزالة وتدمير بقايا أى نبات من العائلة الثومية، بما فيها بقايا المحصول السابق والنباتات المتطوعة والمستبعدات من المخزن"
+   ],
+   "cultural_source": {
+    "title": "UC IPM — Downy Mildew (Onion and Garlic)",
+    "url": "https://ipm.ucanr.edu/agriculture/onion-and-garlic/downy-mildew/",
+    "type": "external"
+   },
+   "control_timing": "عند ظهور الإصابة.",
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 18
+    },
+    {
+     "title": "UC IPM — Downy Mildew (Onion and Garlic)",
+     "url": "https://ipm.ucanr.edu/agriculture/onion-and-garlic/downy-mildew/",
+     "type": "external"
+    }
+   ]
+  },
+  {
+   "crop_ar": "الثوم",
+   "disease_ar": "مرض الصدأ فى الثوم",
+   "page": 19,
+   "signs": [
+    "تظهر الإصابة على الأوراق والأعناق فى صورة بثرات ذات لون بنى محمر هى جراثيم الفطر اليوريدية",
+    "تتحول البثرات فى نهاية الموسم إلى اللون البنى المسود نتيجة تكوين الجراثيم التليتية",
+    "تصفر الأوراق وتجف مما يؤثر على تكوين حجم الرؤوس ويصغرها ويقلل المحصول، وقد تظهر البثرات على الرؤوس فى الإصابة الشديدة"
+   ],
+   "timing": "يظهر فى المناطق التى تسقط بها الأمطار بوفرة وذات الرطوبة العالية، وتختلف وبائية المرض من سنة إلى أخرى.",
+   "conditions": "أعلى معدلات الإصابة عند درجات حرارة باردة (10–15°م) ورطوبة نسبية 100%، مع حاجة الجراثيم إلى 4 ساعات بلل على الأقل على الورقة للعدوى؛ الحرارة أقل من 10°م أو أعلى من 24°م تثبط المرض؛ والفطر يبقى شتاءً على الثوم والبصل المتطوع والعوائل البرية، والخسائر تشتد عند زيادة الأمطار أو الضباب أو الرى.",
+   "conditions_source": {
+    "title": "PNW Handbooks — Garlic Rust",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/garlic-allium-sativum-rust",
+    "type": "external"
+   },
+   "cultural": [
+    "دورة زراعية خارج محاصيل العائلة الثومية لمدة 2–3 سنوات وتدمير النباتات المتطوعة وحشائش العائلة",
+    "تجنب الزراعة المتتالية للثوم أو البصل",
+    "حرث بقايا النباتات المصابة ودفنها",
+    "تجنب الزراعات الكثيفة لأنها تفضل المرض",
+    "تجنب الإفراط فى التسميد النيتروجينى لأنه يزيد الإصابة",
+    "تجنب تندية الأوراق بالماء"
+   ],
+   "cultural_source": {
+    "title": "PNW Handbooks — Garlic Rust",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/garlic-allium-sativum-rust",
+    "type": "external"
+   },
+   "control_timing": "عند ظهور الأعراض المرضية.",
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 19
+    },
+    {
+     "title": "PNW Handbooks — Garlic Rust",
+     "url": "https://pnwhandbooks.org/plantdisease/host-disease/garlic-allium-sativum-rust",
      "type": "external"
     }
    ]
