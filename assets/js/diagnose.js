@@ -16,7 +16,8 @@
   var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
   // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
-  var GATE_URL = "data/book-gate.json?v=20261216-01";
+  var GATE_URL = "data/book-gate.json?v=20261219-01";
+  var TREAT_URL = "data/treatments.json?v=20261219-01";
   // القيم دي احتياطية بس؛ القيم الفعلية بتيجي من labels.json → preprocess و answer_min بعد تحميله.
   var RESIZE = 288;
   var CROP = 256;
@@ -846,7 +847,7 @@
 
   function loadBookIndex() {
     if (bookPromise) return bookPromise;
-    bookPromise = fetch("data/book-reference.json?v=20261215-01", { headers: { Accept: "application/json" } })
+    bookPromise = fetch("data/book-reference.json?v=20261219-01", { headers: { Accept: "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error("book " + r.status); return r.json(); })
       .then(function (book) {
         var crops = {};
@@ -1027,6 +1028,8 @@
       }
       host.appendChild(treatmentBox);
     }
+
+    if (cfg.documented) host.appendChild(docCard(cfg.documented));
 
     if ((cfg.prevention || []).length) {
       var prevBox = el("section", "dx-block");
@@ -1247,6 +1250,93 @@
       noneNote: "",
       notes: notes.concat(contextNotes)
     });
+  }
+
+  // ---------- جدول التوصيات المعتمدة (كتاب لجنة المبيدات ٢٠٢٥) ----------
+  // كل سطر هنا مقروء بالعين من جدول التوصيات في الكتاب: اسم تجاري مسجل ورقمه،
+  // المادة الفعالة، الجرعة، فترة الأمان، ورقم الصفحة. مفيش سطر من غير مرجع مكتوب،
+  // ومفيش أسماء محلات أو أسعار — دي مش في الكتاب.
+  var treatInfo = null;
+  var treatPromise = null;
+
+  function loadTreatments() {
+    if (treatInfo) return Promise.resolve(treatInfo);
+    if (treatPromise) return treatPromise;
+    treatPromise = fetch(TREAT_URL, { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("treatments " + r.status); return r.json(); })
+      .then(function (json) { treatInfo = json; return treatInfo; })
+      .catch(function (err) {
+        treatPromise = null;
+        if (window.console && console.warn) console.warn("treatments load error", err);
+        return null;
+      });
+    return treatPromise;
+  }
+
+  function normAr(t) {
+    return String(t || "")
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // المطابقة بالاسم المكتوب في الكتاب (مش باسم فئة الموديل) — والمحصول لازم يطابق كمان.
+  function treatmentLookup(cropAr, diseaseAr) {
+    if (!treatInfo || !treatInfo.entries) return null;
+    var c = normAr(cropAr), d = normAr(diseaseAr);
+    if (!c || !d) return null;
+    var exact = null, loose = null;
+    treatInfo.entries.forEach(function (e) {
+      if (normAr(e.crop_ar) !== c) return;
+      var name = normAr(e.disease);
+      if (name === d) exact = e;
+      else if (!loose && (name.indexOf(d) >= 0 || d.indexOf(name) >= 0)) loose = e;
+    });
+    return exact || loose;
+  }
+
+  function phiText(n) {
+    var d = Number(n);
+    if (d === 1) return "يوم واحد";
+    if (d === 2) return "يومان";
+    if (d >= 3 && d <= 10) return d + " أيام";
+    return d + " يومًا";
+  }
+
+  function docCard(e) {
+    var box = el("section", "dx-block dx-doc");
+    var h = el("h3", null, "التوصيات المعتمدة — كتاب لجنة المبيدات ٢٠٢٥");
+    box.appendChild(h);
+    box.appendChild(el("p", "dx-doc-sub", e.crop_ar + " — " + e.disease + " — صفحة " + e.page + " من الكتاب"));
+    var list = el("div", "dx-doc-rows");
+    (e.products || []).forEach(function (p) {
+      var row = el("div", "dx-doc-row");
+      var top = el("div", "dx-doc-name");
+      top.appendChild(el("b", null, p.trade));
+      top.appendChild(el("span", "dx-doc-reg", "تسجيل " + p.reg));
+      row.appendChild(top);
+      row.appendChild(el("p", "dx-doc-meta", "المادة الفعالة: " + p.active));
+      row.appendChild(el("p", "dx-doc-meta", "الجرعة: " + p.dose));
+      var tail = "فترة الأمان قبل الحصاد: " + phiText(p.phi_days);
+      if (p.phi_note) tail += " (" + p.phi_note + ")";
+      if (p.who) tail += " · تصنيف السمية: " + p.who;
+      row.appendChild(el("p", "dx-doc-meta", tail));
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    if (e.page_note) box.appendChild(el("p", "dx-doc-note", e.page_note));
+    if ((e.products || []).length) {
+      box.appendChild(el("p", "dx-doc-note", "السطور دي " + e.products.length + " من جدول التوصيات في صفحة " + e.page + "؛ الجدول الكامل فيه منتجات مسجلة أكتر. مفيش منتج أو جرعة هنا من غير سطر مكتوب في الكتاب."));
+    }
+    box.appendChild(el("p", "dx-doc-buy", "التوريد: محلات المبيدات الزراعية المعتمدة والجمعيات الزراعية. الكتاب مبيذكرش أسماء محلات ولا أسعار، والصفحة مش هتخترعها."));
+    var warn = el("div", "dx-doc-warn");
+    warn.appendChild(el("strong", null, "قبل أي رش: "));
+    warn.appendChild(document.createTextNode("الجرعة زي ما هي على ملصق العبوة وبمراجعة مهندس زراعي — الجرعة في الجدول هي المسجلة في الكتاب مش وصفة شخصية. ممنوع خلط أكثر من مادة في نفس الرشة. ممنوع الرش داخل فترة الأمان المكتوبة قبل الحصاد."));
+    box.appendChild(warn);
+    return box;
   }
 
   // ---------- بوابة المرجع ----------
@@ -2239,6 +2329,9 @@
     var notes = [];
     if (data.crop_notes && data.crop_notes[entry.crop_id]) notes.push(data.crop_notes[entry.crop_id]);
 
+    // جدول التوصيات المعتمدة للاسم نفسه اللي بوابة الكتاب طابقته (مش فئة الموديل).
+    var documented = (!healthy && gate && gate.ok) ? treatmentLookup(gate.crop, gate.entry) : null;
+
     var treatmentRecord = !healthy && treatmentInfo && treatmentInfo.classes ? treatmentInfo.classes[top.label] : null;
     var officialRef = treatmentInfo && treatmentInfo.reference ? treatmentInfo.reference : null;
     var treatment = null;
@@ -2279,6 +2372,7 @@
       causes: entry.causes || [],
       steps: healthy ? (entry.steps || []) : [],
       treatment: treatment,
+      documented: documented,
       prevention: healthy ? (entry.prevention || []) : [],
       products: [],
       noneNote: healthy ? "" : "الكتالوج الحالي لا يتضمن منتجًا مثبتًا لعلاج هذا التشخيص؛ استشر مهندسًا زراعيًا قبل أي تسميد علاجي أو رش.",
@@ -2611,7 +2705,7 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261218-03", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261219-01", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -2660,4 +2754,5 @@
       setStatus("ملف بيانات التشخيص مش متاح الآن. جرّب تحديث الصفحة.", true);
     });
   loadBookIndex();
+  loadTreatments();
 })();

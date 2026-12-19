@@ -133,3 +133,18 @@
   .dx-reference-results{max-height:280px}
   .dx-weather-section{margin-top:16px}
 }
+
+/* جدول التوصيات المعتمدة — قراءة بالعين من كتاب لجنة المبيدات ٢٠٢٥ */
+.dx-doc{padding:16px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--surface-2)}
+.dx-doc h3{margin:0 0 6px;color:#fff;font-family:var(--font-display);font-size:1rem}
+.dx-doc-sub{margin:0 0 12px;color:var(--ink-3);font-size:.8rem}
+.dx-doc-rows{display:grid;gap:10px}
+.dx-doc-row{padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--surface-1)}
+.dx-doc-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.dx-doc-name b{color:var(--lime-3);font-size:.95rem}
+.dx-doc-reg{color:var(--ink-3);font-size:.75rem}
+.dx-doc-meta{margin:4px 0 0;color:var(--ink-2);font-size:.83rem;line-height:1.5}
+.dx-doc-note{margin:10px 0 0;color:var(--ink-3);font-size:.78rem}
+.dx-doc-buy{margin:10px 0 0;color:var(--ink-2);font-size:.8rem}
+.dx-doc-warn{margin-top:12px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(255,196,0,.08);border:1px solid rgba(255,196,0,.35);color:#ffe2a3;font-size:.82rem;line-height:1.6}
+.dx-doc-warn strong{color:#ffd166}
