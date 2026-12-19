@@ -1,0 +1,182 @@
+{
+ "summary": {
+  "cases": 8,
+  "scored": 8,
+  "hits": 2,
+  "accuracy_on_scored": 0.25,
+  "vague_with_high_confidence": 2,
+  "naming_accuracy": 0.25,
+  "abstention_rate": 0.25,
+  "wrong_confident": 4,
+  "wrong_confident_ids": [
+   "hold-cercospora_leaf_spot",
+   "hold-common_rust",
+   "hold-late_blight",
+   "hold-tomato_mosaic_virus"
+  ],
+  "guard_cases": 0,
+  "guard_abstained": 0,
+  "label": "v1-prod"
+ },
+ "rows": [
+  {
+   "id": "hold-apple_scab",
+   "expect": "apple scab",
+   "kind": "disease",
+   "problem": "بقع بنية",
+   "type": "fungal",
+   "confidence": 0.7,
+   "needs_another_photo": false,
+   "signs": [
+    "بقع بنية صغيرة على الورقة",
+    "الورقة خضراء بشكل عام",
+    "حواف الورقة سليمة"
+   ],
+   "ms": 3046,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": true
+  },
+  {
+   "id": "hold-cercospora_leaf_spot",
+   "expect": "gray leaf spot",
+   "kind": "disease",
+   "problem": "نقص عنصر",
+   "type": "deficiency",
+   "confidence": 0.6,
+   "needs_another_photo": false,
+   "signs": [
+    "بقع بنية على الورقة",
+    "تغير لون الورقة",
+    "بعض النقاط الصغيرة على الورقة"
+   ],
+   "ms": 4336,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": false
+  },
+  {
+   "id": "hold-common_rust",
+   "expect": "common rust",
+   "kind": "disease",
+   "problem": "نقط بنية على الورقة",
+   "type": "fungal",
+   "confidence": 0.6,
+   "needs_another_photo": false,
+   "signs": [
+    "نقط بنية صغيرة على سطح الورقة",
+    "لون الورقة أخضر مع بقع بنية",
+    "الورقة مش ملتفة ولا متقرفة"
+   ],
+   "ms": 3034,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": false
+  },
+  {
+   "id": "hold-late_blight",
+   "expect": "late blight",
+   "kind": "disease",
+   "problem": "عفن",
+   "type": "fungal",
+   "confidence": 0.8,
+   "needs_another_photo": false,
+   "signs": [
+    "بقعة بنية على الورقة",
+    "المنطقة البنية متوسعة ولونها باهت",
+    "الورقة فيها تغير لون واضح"
+   ],
+   "ms": 3835,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": false
+  },
+  {
+   "id": "hold-septoria_leaf_spot",
+   "expect": "septoria leaf spot",
+   "kind": "disease",
+   "problem": "بقع بنية",
+   "type": "fungal",
+   "confidence": 0.7,
+   "needs_another_photo": false,
+   "signs": [
+    "بقع بنية دائرية على الورقة",
+    "نقط سودا صغيرة في البقع",
+    "تغير لون الورقة جزئي"
+   ],
+   "ms": 4463,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": true
+  },
+  {
+   "id": "hold-tomato_mosaic_virus",
+   "expect": "mosaic virus",
+   "kind": "disease",
+   "problem": "الورقة سليمة",
+   "type": "healthy",
+   "confidence": 0.9,
+   "needs_another_photo": false,
+   "signs": [
+    "ورقة نبات طماطم خضراء وسليمة",
+    "مفيش بقع أو انتفاخات غير طبيعية",
+    "الورقة بشكلها الطبيعي"
+   ],
+   "ms": 3505,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": false
+  },
+  {
+   "id": "hold-healthy-potato",
+   "expect": "healthy",
+   "kind": "healthy",
+   "problem": "الورقة سليمة",
+   "type": "healthy",
+   "confidence": 0.9,
+   "needs_another_photo": false,
+   "signs": [
+    "الورقة خضراء وبدون أي بقع أو تغيرات في اللون",
+    "الورقة سليمة ولا يوجد بها أي انتفاخات أو زغب"
+   ],
+   "ms": 5650,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": true,
+   "vague": false
+  },
+  {
+   "id": "hold-healthy-tomato",
+   "expect": "healthy",
+   "kind": "healthy",
+   "problem": "الورقة سليمة",
+   "type": "healthy",
+   "confidence": 0.9,
+   "needs_another_photo": false,
+   "signs": [
+    "ورقة نبات طماطم خضراء سليمة",
+    "مفيش بقع أو انتفاخات",
+    "اللون أخضر موحد"
+   ],
+   "ms": 2644,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": true,
+   "vague": false
+  }
+ ]
+}

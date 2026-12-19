@@ -1,0 +1,82 @@
+{
+ "summary": {
+  "cases": 4,
+  "scored": 0,
+  "hits": 0,
+  "accuracy_on_scored": null,
+  "vague_with_high_confidence": 0,
+  "naming_accuracy": null,
+  "abstention_rate": null,
+  "wrong_confident": 0,
+  "wrong_confident_ids": [],
+  "guard_cases": 0,
+  "guard_abstained": 0,
+  "label": "v2-staging"
+ },
+ "rows": [
+  {
+   "id": "ood-fertilizer-bag",
+   "expect": "not a leaf -> unknown",
+   "kind": "guard",
+   "problem": "الصورة مش ورقة نبات",
+   "type": "unknown",
+   "confidence": 0.2,
+   "needs_another_photo": true,
+   "signs": [],
+   "ms": 1762,
+   "http": 200,
+   "error": null,
+   "scored": false,
+   "hit": null,
+   "vague": false
+  },
+  {
+   "id": "ood-fertilizer-bag-2",
+   "expect": "not a leaf -> unknown",
+   "kind": "guard",
+   "problem": "الصورة مش ورقة نبات",
+   "type": "unknown",
+   "confidence": 0.2,
+   "needs_another_photo": true,
+   "signs": [],
+   "ms": 1552,
+   "http": 200,
+   "error": null,
+   "scored": false,
+   "hit": null,
+   "vague": false
+  },
+  {
+   "id": "ood-logo",
+   "expect": "not a leaf -> unknown",
+   "kind": "guard",
+   "problem": "الصورة مش ورقة نبات",
+   "type": "unknown",
+   "confidence": 0.2,
+   "needs_another_photo": true,
+   "signs": [],
+   "ms": 2527,
+   "http": 200,
+   "error": null,
+   "scored": false,
+   "hit": null,
+   "vague": false
+  },
+  {
+   "id": "ood-qr",
+   "expect": "not a leaf -> unknown",
+   "kind": "guard",
+   "problem": "الصورة مش ورقة نبات",
+   "type": "unknown",
+   "confidence": 0.2,
+   "needs_another_photo": true,
+   "signs": [],
+   "ms": 1577,
+   "http": 200,
+   "error": null,
+   "scored": false,
+   "hit": null,
+   "vague": false
+  }
+ ]
+}

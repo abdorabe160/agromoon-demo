@@ -14,9 +14,9 @@ const ALLOWED_ORIGINS = [
 ];
 
 const MAX_BYTES = 6 * 1024 * 1024; // 6 ميجا بعد التصغير في المتصفح
-const MODEL_DEFAULT = "gemini-2.5-flash";
-const DAILY_CAP = 200; // سقف أمان يومي على مستوى الـisolate
-const PER_IP_HOURLY = 20;
+const MODEL_DEFAULT = "gemini-3.1-flash-lite";
+const DAILY_CAP = 200; // سقف أمان يومي (يتعدل من env للتجربة)
+const PER_IP_HOURLY = 20; // يتعدل من env للتجربة
 
 const SCHEMA = {
   type: "object",
@@ -27,6 +27,7 @@ const SCHEMA = {
     confidence: { type: "number" },
     visual_signs: { type: "array", items: { type: "string" } },
     needs_another_photo: { type: "boolean" },
+    alternatives: { type: "array", items: { type: "string" } },
     safe_steps: { type: "array", items: { type: "string" } }
   },
   required: ["crop", "problem", "type", "confidence", "visual_signs", "needs_another_photo", "safe_steps"]
@@ -37,35 +38,35 @@ const CANDS_BLOCK = `
 %LIST%
 `;
 
-const PROMPT = `أنت مساعد تشخيص زراعي لمزارع مصري. الصورة صورة ورقة أو نبات فيها مشكلة.
+const PROMPT = `أنت مساعد تشخيص زراعي لمزارع مصري. الصورة صورة نبات أو ورقة.
 المحصول اللي اختاره المزارع: %CROP%
 %CANDS%
-المطلوب منك تشخيص باسم محدد، مش وصف عام:
-- ممنوع تحط في problem وصف عام زي «بقعة بنية» أو «بقع» أو «عفن» أو «احمرار» أو «اصفرار» أو «تغير لون» أو «حشرة» أو «مشكلة». لازم اسم مرض أو حشرة أو نقص عنصر معروف.
-- لو في قائمة مرشحين فوق، اختار منها بالظبط الاسم اللي أقرب للي شايفه. لو مفيش قائمة، اكتب الاسم المتعارف عليه بالعربي المصري.
-- لو مش قادر تحدد اسم محدد من العلامات اللي شايفها: problem = "مش واضح"، type = "unknown"، confidence أصغر من 0.35، needs_another_photo = true.
-- قيم confidence كده: 0.85–0.95 لو فيه علامتين مميزتين أو أكتر للمرض وواضحين في الصورة؛ 0.65–0.8 لو علامة قوية واحدة؛ 0.45–0.6 لو العلامات موحية بس؛ أقل من 0.45 لو مش متأكد.
-- visual_signs: من 2 لـ 4 نقاط تصف اللي شايفه في الصورة نفسها، وفيها علامة واحدة على الأقل هى سبب تسمية المرض.
-- safe_steps: من 2 لـ 5 خطوات آمنة عملية. ممنوع تذكر أي اسم مبيد أو جرعة أو مادة كيميائية؛ قل "راجع مهندس زراعي أو ملصق العبوة" بدلًا من كده.
-- crop: المحصول اللي تشوفه فعلًا في الصورة (لو مختلف عن اللي اختاره المزارع، اكتب اللي تشوفه).
 
-لو الصورة مش نبات أو مش ورقة نبات: type = unknown، problem = "الصورة مش ورقة نبات"، needs_another_photo = true، confidence أصغر من 0.3.
-لو الصورة كوز أو ثمرة أو ساق أو تربة أو إيد أو نبات كامل من بعيد: متشخصش أي مرض ورقة ومتذكرش اسم مرض خالص.
+## المرحلة ١ — بوابة القرار (قبل أي تسمية)
+حدد واحد بس من دول قبل ما تسمّي أي مرض:
+1) «مش صورة نبات»: شيكارة/منتج/لوجو/QR/تربة/إيد/مبنى/حيوان → type=unknown، problem="الصورة مش ورقة نبات"، confidence أصغر من 0.2، needs_another_photo=true.
+2) «سليمة»: مسموح بس لو الورقة نضيفة فعلًا على السطحين — مفيش بقع ولا نقط ولا بثور ولا انتفاخات ولا زغب ولا عفن ولا خطوط ولا تجاعيد غير طبيعية ولا التفاف ولا احمرار/اصفرار بين العروق ولا ثقوب، واللون متساوي. لو فيه أي علامة واحدة، حتى خفيفة أو على جزء صغير، متقولش سليمة.
+3) «فيها علامة إصابة»: فيه أي علامة من اللي فوق → كمّل للمرحلة ٢.
+4) «مش واضح»: الصورة بعيدة أو مهزوزة أو مش كفاية → type=unknown، problem="مش واضح"، confidence أصغر من 0.3، needs_another_photo=true.
 
-قواعد «سليمة» — مهمة جدًا:
-- type = healthy و problem = "الورقة سليمة" بس لو الورقة نضيفة فعلًا: مفيش انتفاخ ولا بثور ولا زغب ولا بقع ولا تغيّر في اللون أو الملمس.
-- ممنوع تقول سليمة لو شايف أي انتفاخ (بثور) أو زغب أو بقع أو خطوط أو تجاعيد غير طبيعية، حتى لو خفيفة أو على جزء صغير من الورقة. في الحالة دي لازم تحدد المشكلة (pest أو fungal) وتقول العلامات اللي شوفتها.
-- الأكاروس والبياض الزغبي بيبدأوا خفيف وباينين كأن الورقة سليمة من بعيد. بص على السطحين: الانتفاخات البارزة من فوق ومعاها زغب على السفلي علامة إصابة مش سلامة.
-- للعنب تحديدًا: انتفاخات على السطح العلوي وتحت الورقة زغب أبيض أو لبني كثيف = أكاروس الحلم (pest، problem: "أكاروس الحلم"). بقع صفراء باهتة على العلوي مع زغب رمادي أو أبيض = البياض الزغبي (fungal، problem: "بياض زغبي"). الاتنين مش سليمة، ومتقولش عنهم سليمة أبدًا.
-قواعد تفريق مهمة (لما الصورة فيها تغيّر لون مش بقع):
-- احمرار أو اصفرار بين العروق في ورق العنب مش «عفن أسود». لازم تفرّق كده:
-  * العفن الأسود: بقع بنية دائرية واضحة على الورقة، وجواها نقط سودا صغيرة (أجسام الفطر)، والحافة بتبقى بنية غامقة.
-  * فيروس الالتفاف (leafroll): احمرار (أو اصفرار في الأصناف البيضا) بين العروق، والعروق نفسها تفضل خضرا، والورقة بتلتف لتحت وتتقصف، من غير أي بقع أو نقط سودا.
-  * نقص البوتاسيوم: احتراق على حواف الورقة مع اصفرار أو احمرار بين العروق، وبيبدأ في الأوراق القديمة الأول.
-  * الشيخوخة الطبيعية: تغيّر لون متساوي في أوراق القاعدة في آخر الموسم من غير بقع ولا التفاف.
-  لو الأعراض بين العروق من غير بقع ونقط سودا: متقولش «عفن أسود». اكتب أقرب سبب (فيروس أو نقص بوتاسيوم أو شيخوخة) واذكر إن التأكيد محتاج فحص معملي أو مهندس.
-- نفس المبدأ في أي محصول: تغيّر لون منتشر بين العروق ≠ بقعة مرضية. البقعة ليها حدود وحافة، والنقص أو الفيروس منتشر ومتماثل على الورقة.
-%CHECK%`;
+قاعدة حديدية: أي شك = «مش واضح». متقولش «سليمة» ولا اسم مرض من غير دليل بصري تقدر توصفه في visual_signs.
+
+## المرحلة ٢ — التسمية
+- لو في قائمة مرشحين فوق: اختار منها بالظبط.
+- لو مفيش قائمة: استخدم الاسم المتعارف عليه بالعربي المصري.
+- problem = الاسم المختار. alternatives = أقرب ٢ إلى ٣ أسماء تانية لنفس المحصول مرتبة بالأقرب.
+- لو مفيش اسم بيطابق العلامات: type=unknown، problem="مش واضح"، confidence أصغر من 0.3، needs_another_photo=true.
+- confidence: من 0.85 لـ0.95 لو فيه علامتين مميزتين واضحتين أو أكتر؛ من 0.65 لـ0.8 لعلامة قوية واحدة؛ من 0.45 لـ0.6 لو العلامات موحية بس؛ أقل من 0.45 يعني مش متأكد — وساعتها حوّلها لـ«مش واضح».
+- visual_signs: من ٢ لـ٤ نقاط من الصورة نفسها، وفيها العلامة اللي بتحسم الاسم.
+- safe_steps: من ٢ لـ٥ خطوات آمنة عملية. ممنوع أي اسم مبيد أو جرعة أو مادة كيميائية؛ قل «راجع مهندس زراعي أو ملصق العبوة».
+- crop: المحصول اللي شايفه فعلًا في الصورة.
+
+## قواعد تفريق مهمة
+- للعنب: انتفاخات على السطح العلوي وتحت الورقة زغب أبيض أو لبني كثيف = أكاروس الحلم (pest). بقع صفراء باهتة على العلوي مع زغب رمادي أو أبيض على السفلي = البياض الزغبي (fungal). الاتنين مش سليمة.
+- احمرار أو اصفرار بين العروق من غير بقع ولا نقط سودا ≠ عفن أسود؛ ده فيروس التفاف أو نقص بوتاسيوم أو شيخوخة — واذكر إن التأكيد محتاج فحص أو مهندس.
+- أي تغيّر لون منتشر بين العروق ≠ بقعة مرضية. البقعة ليها حدود وحافة.
+%CHECK%
+`;
 
 let dayKey = "";
 let dayCount = 0;
@@ -94,8 +95,8 @@ function clip(s, max) {
 }
 
 function promptFor(crop, candidates, check) {
-  const list = Array.isArray(candidates) ? candidates.filter(Boolean).slice(0, 12) : [];
-  const cands = list.length ? CANDS_BLOCK.replace("%LIST%", list.map((c) => "- " + clip(c, 60)).join("\n")) : "";
+  // التسمية حرة: قائمة مرشحين الدليل مبقتش تتقال للموديل عشان متجبرهوش يختار اسم مش مطابق.
+  const cands = "";
   return PROMPT.replace("%CROP%", crop || "غير محدد")
     .replace("%CANDS%", cands)
     .replace("%CHECK%", check ? CHECK_HEALTHY : "");
@@ -132,6 +133,25 @@ function enforceEvidence(out) {
   return out;
 }
 
+function normAr(t) {
+  return String(t || "").toLowerCase()
+    .replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[ئ]/g, "ي").replace(/ؤ/g, "و")
+    .replace(/[^\w\u0600-\u06FF ]+/g, " ")
+    .split(/\s+/).map((w) => (w.startsWith("ال") && w.length > 4 ? w.slice(2) : w)).join(" ").trim();
+}
+
+function guideMatch(problem, candidates) {
+  const p = normAr(problem);
+  if (!p) return null;
+  for (const c of (Array.isArray(candidates) ? candidates : [])) {
+    const n = normAr(c);
+    if (!n) continue;
+    if (p.includes(n) || (p.length >= 4 && n.includes(p))) return c;
+  }
+  return null;
+}
+
 function normalise(raw, cropAsked) {
   const allowedTypes = ["fungal", "pest", "deficiency", "stress", "healthy", "unknown"];
   const signs = Array.isArray(raw.visual_signs) ? raw.visual_signs : [];
@@ -140,12 +160,21 @@ function normalise(raw, cropAsked) {
   if (!isFinite(conf)) conf = 0;
   if (conf > 1) conf = conf / 100;
   conf = Math.max(0, Math.min(1, conf));
+  let problem = clip(raw.problem || "مش واضح", 120);
+  let type = allowedTypes.includes(raw.type) ? raw.type : "unknown";
+  // تطبيع: رد معناه «مفيش أعراض» = سليمة، مش unknown
+  const NO_SYMPTOMS = ["لا توجد أعراض", "لا يوجد أعراض", "مفيش أعراض", "لا أعراض", "بدون أعراض", "لا تظهر أعراض", "سليمة", "صحية", "healthy", "no symptoms"];
+  if (type !== "healthy" && conf >= 0.6 && NO_SYMPTOMS.some((k) => problem.toLowerCase().includes(k))) {
+    type = "healthy";
+    problem = "الورقة سليمة";
+  }
   return {
     crop: clip(raw.crop || cropAsked, 60),
-    problem: clip(raw.problem || "مش واضح", 120),
-    type: allowedTypes.includes(raw.type) ? raw.type : "unknown",
+    problem: problem,
+    type: type,
     confidence: Math.round(conf * 100) / 100,
     visual_signs: signs.map((s) => clip(s, 160)).filter(Boolean).slice(0, 4),
+    alternatives: (Array.isArray(raw.alternatives) ? raw.alternatives : []).map((x) => clip(x, 60)).filter(Boolean).slice(0, 3),
     needs_another_photo: Boolean(raw.needs_another_photo),
     safe_steps: steps.map((s) => clip(s, 220)).filter(Boolean).slice(0, 5)
   };
@@ -189,7 +218,9 @@ async function callWorkersAI(env, mime, b64, crop, check, candidates) {
     parsed = parseJsonLoose(raw);
   }
   if (!parsed) return { error: "bad_json", raw: clip(typeof raw === "string" ? raw : JSON.stringify(raw || ""), 300) };
-  return normalise(parsed, crop);
+  const out = normalise(parsed, crop);
+  out.guide_match = guideMatch(out.problem, candidates);
+  return out;
 }
 
 export default {
@@ -203,12 +234,12 @@ export default {
     // سقف يومي بسيط داخل الـisolate (مش بديل عن سقف الحساب في Google، بس حماية من حلقة غلط في الصفحة)
     const today = new Date().toISOString().slice(0, 10);
     if (today !== dayKey) { dayKey = today; dayCount = 0; ipHits.clear(); }
-    if (dayCount >= DAILY_CAP) return json({ error: "daily_cap_reached" }, 429, origin);
+    if (dayCount >= (Number(env.DAILY_CAP) || DAILY_CAP)) return json({ error: "daily_cap_reached" }, 429, origin);
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const hour = Math.floor(Date.now() / 3600000);
     const rec = ipHits.get(ip);
-    if (rec && rec.hour === hour && rec.n >= PER_IP_HOURLY) return json({ error: "rate_limited" }, 429, origin);
+    if (rec && rec.hour === hour && rec.n >= (Number(env.PER_IP_HOURLY) || PER_IP_HOURLY)) return json({ error: "rate_limited" }, 429, origin);
     if (!rec || rec.hour !== hour) ipHits.set(ip, { hour: hour, n: 1 });
     else rec.n += 1;
 
@@ -301,6 +332,8 @@ export default {
     }
 
     dayCount += 1;
-    return json(enforceEvidence(normalise(parsed, crop)), 200, origin);
+    const gOut = enforceEvidence(normalise(parsed, crop));
+    gOut.guide_match = guideMatch(gOut.problem, candidates);
+    return json(gOut, 200, origin);
   }
 };

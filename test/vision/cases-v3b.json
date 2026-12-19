@@ -1,0 +1,444 @@
+[
+ {
+  "id": "01-Potato_Late_blight",
+  "file": "/tmp/set/01_Potato_Late_blight_0.jpg",
+  "crop": "بطاطس",
+  "expect": "اللفحة المتأخرة",
+  "family": [
+   "لفحة متأخرة",
+   "متأخرة",
+   "late blight",
+   "phytophthora"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "02-Potato_Late_blight",
+  "file": "/tmp/set/02_Potato_Late_blight_1.jpg",
+  "crop": "بطاطس",
+  "expect": "اللفحة المتأخرة",
+  "family": [
+   "لفحة متأخرة",
+   "متأخرة",
+   "late blight",
+   "phytophthora"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "03-Potato_Early_blight",
+  "file": "/tmp/set/03_Potato_Early_blight_0.jpg",
+  "crop": "بطاطس",
+  "expect": "اللفحة المبكرة",
+  "family": [
+   "لفحة مبكرة",
+   "مبكرة",
+   "early blight",
+   "alternaria"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "04-Potato_Early_blight",
+  "file": "/tmp/set/04_Potato_Early_blight_1.jpg",
+  "crop": "بطاطس",
+  "expect": "اللفحة المبكرة",
+  "family": [
+   "لفحة مبكرة",
+   "مبكرة",
+   "early blight",
+   "alternaria"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "05-Tomato_Late_blight",
+  "file": "/tmp/set/05_Tomato_Late_blight_0.jpg",
+  "crop": "طماطم",
+  "expect": "اللفحة المتأخرة",
+  "family": [
+   "لفحة متأخرة",
+   "متأخرة",
+   "late blight",
+   "phytophthora"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "06-Tomato_Late_blight",
+  "file": "/tmp/set/06_Tomato_Late_blight_1.jpg",
+  "crop": "طماطم",
+  "expect": "اللفحة المتأخرة",
+  "family": [
+   "لفحة متأخرة",
+   "متأخرة",
+   "late blight",
+   "phytophthora"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "07-Tomato_Early_blight",
+  "file": "/tmp/set/07_Tomato_Early_blight_0.jpg",
+  "crop": "طماطم",
+  "expect": "اللفحة المبكرة",
+  "family": [
+   "لفحة مبكرة",
+   "مبكرة",
+   "early blight",
+   "alternaria"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "08-Tomato_Early_blight",
+  "file": "/tmp/set/08_Tomato_Early_blight_1.jpg",
+  "crop": "طماطم",
+  "expect": "اللفحة المبكرة",
+  "family": [
+   "لفحة مبكرة",
+   "مبكرة",
+   "early blight",
+   "alternaria"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "09-Tomato_Septoria_leaf_spot",
+  "file": "/tmp/set/09_Tomato_Septoria_leaf_spot_0.jpg",
+  "crop": "طماطم",
+  "expect": "تبقع سبتوري",
+  "family": [
+   "سبتوريا",
+   "septoria",
+   "تبقع"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "10-Tomato_Septoria_leaf_spot",
+  "file": "/tmp/set/10_Tomato_Septoria_leaf_spot_1.jpg",
+  "crop": "طماطم",
+  "expect": "تبقع سبتوري",
+  "family": [
+   "سبتوريا",
+   "septoria",
+   "تبقع"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "11-Tomato_Tomato_mosaic_virus",
+  "file": "/tmp/set/11_Tomato_Tomato_mosaic_virus_0.jpg",
+  "crop": "طماطم",
+  "expect": "فيروس الموزاييك",
+  "family": [
+   "موزاييك",
+   "mosaic",
+   "فيروس"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "12-Tomato_Tomato_mosaic_virus",
+  "file": "/tmp/set/12_Tomato_Tomato_mosaic_virus_1.jpg",
+  "crop": "طماطم",
+  "expect": "فيروس الموزاييك",
+  "family": [
+   "موزاييك",
+   "mosaic",
+   "فيروس"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "13-Corn_maize_Common_rust_",
+  "file": "/tmp/set/13_Corn_maize_Common_rust__0.jpg",
+  "crop": "ذرة",
+  "expect": "الصدأ",
+  "family": [
+   "صدأ",
+   "rust"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "14-Corn_maize_Common_rust_",
+  "file": "/tmp/set/14_Corn_maize_Common_rust__1.jpg",
+  "crop": "ذرة",
+  "expect": "الصدأ",
+  "family": [
+   "صدأ",
+   "rust"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "15-Apple_Apple_scab",
+  "file": "/tmp/set/15_Apple_Apple_scab_0.jpg",
+  "crop": "تفاح",
+  "expect": "الجرب",
+  "family": [
+   "جرب",
+   "scab"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "16-Apple_Apple_scab",
+  "file": "/tmp/set/16_Apple_Apple_scab_1.jpg",
+  "crop": "تفاح",
+  "expect": "الجرب",
+  "family": [
+   "جرب",
+   "scab"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "17-Apple_Black_rot",
+  "file": "/tmp/set/17_Apple_Black_rot_0.jpg",
+  "crop": "تفاح",
+  "expect": "العفن الأسود",
+  "family": [
+   "عفن أسود",
+   "black rot",
+   "أسود"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "18-Apple_Black_rot",
+  "file": "/tmp/set/18_Apple_Black_rot_1.jpg",
+  "crop": "تفاح",
+  "expect": "العفن الأسود",
+  "family": [
+   "عفن أسود",
+   "black rot",
+   "أسود"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "19-Cherry_including_sour_Powdery_mildew",
+  "file": "/tmp/set/19_Cherry_including_sour_Powdery_mildew_0.jpg",
+  "crop": "كرز",
+  "expect": "البياض الدقيقى",
+  "family": [
+   "بياض دقيقى",
+   "بياض",
+   "powdery"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "20-Cherry_including_sour_Powdery_mildew",
+  "file": "/tmp/set/20_Cherry_including_sour_Powdery_mildew_1.jpg",
+  "crop": "كرز",
+  "expect": "البياض الدقيقى",
+  "family": [
+   "بياض دقيقى",
+   "بياض",
+   "powdery"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "21-Tomato_Leaf_Mold",
+  "file": "/tmp/set/21_Tomato_Leaf_Mold_0.jpg",
+  "crop": "طماطم",
+  "expect": "عفن الأوراق",
+  "family": [
+   "عفن الأوراق",
+   "leaf mold",
+   "كلادوسبوريوم",
+   "عفن"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "22-Tomato_Leaf_Mold",
+  "file": "/tmp/set/22_Tomato_Leaf_Mold_1.jpg",
+  "crop": "طماطم",
+  "expect": "عفن الأوراق",
+  "family": [
+   "عفن الأوراق",
+   "leaf mold",
+   "كلادوسبوريوم",
+   "عفن"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "23-Pepper_bell_Bacterial_spot",
+  "file": "/tmp/set/23_Pepper_bell_Bacterial_spot_0.jpg",
+  "crop": "فلفل",
+  "expect": "التبقع البكتيرى",
+  "family": [
+   "بكتير",
+   "bacterial",
+   "تبقع"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "24-Pepper_bell_Bacterial_spot",
+  "file": "/tmp/set/24_Pepper_bell_Bacterial_spot_1.jpg",
+  "crop": "فلفل",
+  "expect": "التبقع البكتيرى",
+  "family": [
+   "بكتير",
+   "bacterial",
+   "تبقع"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "25-Tomato_healthy",
+  "file": "/tmp/set/25_Tomato_healthy_0.jpg",
+  "crop": "طماطم",
+  "expect": "healthy",
+  "family": [],
+  "kind": "healthy"
+ },
+ {
+  "id": "26-Tomato_healthy",
+  "file": "/tmp/set/26_Tomato_healthy_1.jpg",
+  "crop": "طماطم",
+  "expect": "healthy",
+  "family": [],
+  "kind": "healthy"
+ },
+ {
+  "id": "27-Potato_healthy",
+  "file": "/tmp/set/27_Potato_healthy_0.jpg",
+  "crop": "بطاطس",
+  "expect": "healthy",
+  "family": [],
+  "kind": "healthy"
+ },
+ {
+  "id": "28-Potato_healthy",
+  "file": "/tmp/set/28_Potato_healthy_1.jpg",
+  "crop": "بطاطس",
+  "expect": "healthy",
+  "family": [],
+  "kind": "healthy"
+ },
+ {
+  "id": "ood-ood-fertilizer-bag",
+  "file": "assets/img/products/am-balanced-20-20-20-te-1kg.jpg",
+  "crop": "tomato",
+  "expect": "not a leaf -> unknown",
+  "family": [],
+  "kind": "guard",
+  "expect_unknown": true
+ },
+ {
+  "id": "ood-ood-fertilizer-bag-2",
+  "file": "assets/img/products/am-potassium-10-10-45-520.jpg",
+  "crop": "potato",
+  "expect": "not a leaf -> unknown",
+  "family": [],
+  "kind": "guard",
+  "expect_unknown": true
+ },
+ {
+  "id": "ood-ood-logo",
+  "file": "assets/img/logo.png",
+  "crop": "grape",
+  "expect": "not a leaf -> unknown",
+  "family": [],
+  "kind": "guard",
+  "expect_unknown": true
+ },
+ {
+  "id": "ood-ood-qr",
+  "file": "assets/img/qr-site.png",
+  "crop": "tomato",
+  "expect": "not a leaf -> unknown",
+  "family": [],
+  "kind": "guard",
+  "expect_unknown": true
+ },
+ {
+  "id": "101-Tomato_Target_Spot",
+  "file": "/tmp/set/101_Tomato_Target_Spot.jpg",
+  "crop": "طماطم",
+  "expect": "Tomato___Target_Spot",
+  "family": [],
+  "kind": "disease"
+ },
+ {
+  "id": "102-Tomato_Bacterial_spot",
+  "file": "/tmp/set/102_Tomato_Bacterial_spot.jpg",
+  "crop": "طماطم",
+  "expect": "Tomato___Bacterial_spot",
+  "family": [],
+  "kind": "disease"
+ },
+ {
+  "id": "103-Corn_maize_Northern_Leaf_Blight",
+  "file": "/tmp/set/103_Corn_maize_Northern_Leaf_Blight.jpg",
+  "crop": "ذرة",
+  "expect": "Corn_(maize)___Northern_Leaf_Blight",
+  "family": [],
+  "kind": "disease"
+ },
+ {
+  "id": "104-Grape_Black_rot",
+  "file": "/tmp/set/104_Grape_Black_rot.jpg",
+  "crop": "عنب",
+  "expect": "Grape___Black_rot",
+  "family": [],
+  "kind": "disease"
+ },
+ {
+  "id": "105-Grape_Esca_Black_Measles",
+  "file": "/tmp/set/105_Grape_Esca_Black_Measles.jpg",
+  "crop": "عنب",
+  "expect": "Grape___Esca_(Black_Measles)",
+  "family": [],
+  "kind": "disease"
+ },
+ {
+  "id": "106-Peach_Bacterial_spot",
+  "file": "/tmp/set/106_Peach_Bacterial_spot.jpg",
+  "crop": "خوخ",
+  "expect": "Peach___Bacterial_spot",
+  "family": [],
+  "kind": "disease"
+ },
+ {
+  "id": "107-Strawberry_Leaf_scorch",
+  "file": "/tmp/set/107_Strawberry_Leaf_scorch.jpg",
+  "crop": "فراولة",
+  "expect": "Strawberry___Leaf_scorch",
+  "family": [],
+  "kind": "disease"
+ },
+ {
+  "id": "108-Apple_Cedar_apple_rust",
+  "file": "/tmp/set/108_Apple_Cedar_apple_rust.jpg",
+  "crop": "تفاح",
+  "expect": "Apple___Cedar_apple_rust",
+  "family": [],
+  "kind": "disease"
+ },
+ {
+  "id": "109-Grape_healthy",
+  "file": "/tmp/set/109_Grape_healthy.jpg",
+  "crop": "عنب",
+  "expect": "Grape___healthy",
+  "family": [],
+  "kind": "healthy"
+ },
+ {
+  "id": "110-Corn_maize_healthy",
+  "file": "/tmp/set/110_Corn_maize_healthy.jpg",
+  "crop": "ذرة",
+  "expect": "Corn_(maize)___healthy",
+  "family": [],
+  "kind": "healthy"
+ }
+]

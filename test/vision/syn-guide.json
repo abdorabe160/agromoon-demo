@@ -1,0 +1,22 @@
+{
+ "Potato_Late_blight": ["لفحة متأخرة","الندوة المتأخرة","late blight","phytophthora","متأخرة"],
+ "Potato_Early_blight": ["لفحة مبكرة","اللفحة المبكرة","early blight","alternaria","مبكرة"],
+ "Tomato_Late_blight": ["لفحة متأخرة","الندوة المتأخرة","late blight","phytophthora","متأخرة"],
+ "Tomato_Early_blight": ["لفحة مبكرة","اللفحة المبكرة","early blight","alternaria","مبكرة"],
+ "Tomato_Septoria_leaf_spot": ["سبتوريا","septoria","تبقع سبتوري","سبتوري"],
+ "Tomato_Tomato_mosaic_virus": ["موزاييك","mosaic","فيروس موزاييك","تجعد","فيروس"],
+ "Corn_maize_Common_rust_": ["صدأ","rust"],
+ "Apple_Apple_scab": ["جرب","scab","venturia"],
+ "Apple_Black_rot": ["عفن أسود","black rot","botryosphaeria"],
+ "Cherry_including_sour_Powdery_mildew": ["بياض دقيقى","بياض دقيقي","powdery","بياض"],
+ "Tomato_Leaf_Mold": ["عفن الأوراق","عفن ورقى","leaf mold","كلادوسبوريوم","passalora","عفن أوراق"],
+ "Pepper_bell_Bacterial_spot": ["تبقع بكتيرى","بكتيرى","bacterial","xanthomonas","تبقع بكتيري"],
+ "Tomato_Target_Spot": ["تبقع مستهدف","target spot","كورينسبورا","corynespora","تبقع"],
+ "Tomato_Bacterial_spot": ["تبقع بكتيرى","بكتيرى","bacterial","xanthomonas","تبقع بكتيري"],
+ "Corn_maize_Northern_Leaf_Blight": ["لفحة الشمال","اللفحة الشمالية","northern leaf blight","exserohilum","شمالية"],
+ "Grape_Black_rot": ["عفن أسود","black rot","guignardia"],
+ "Grape_Esca_Black_Measles": ["إسكا","esca","black measles","الحصبة السوداء","اسكا"],
+ "Peach_Bacterial_spot": ["تبقع بكتيرى","بكتيرى","bacterial","xanthomonas","تبقع بكتيري"],
+ "Strawberry_Leaf_scorch": ["لفحة الأوراق","حرق الأوراق","leaf scorch","diplocarpon","لفحة"],
+ "Apple_Cedar_apple_rust": ["صدأ التفاح","cedar apple rust","gymnosporangium","صدأ"]
+}

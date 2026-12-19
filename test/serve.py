@@ -7,6 +7,7 @@ real Gemini call. The API key comes from the GEMINI_API_KEY env var; nothing is
 written to disk.
 """
 import json
+import re
 import mimetypes
 import os
 import sys
@@ -19,7 +20,7 @@ import urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = os.environ.get("GEMINI_API_KEY", "")
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
 
 SCHEMA = {
     "type": "object",
@@ -55,7 +56,20 @@ CANDS_BLOCK = '\nقائمة أسماء الأمراض والآفات المسج�
 PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "v2")
 
 
-def prompt_for(crop, candidates, check):
+def _v3_prompt():
+    import re
+    src = open(os.path.join(ROOT, "worker", "worker.js"), encoding="utf-8").read()
+    m = re.search(r"const PROMPT = `(.*?)`;", src, re.S)
+    return m.group(1) if m else ""
+
+
+def prompt_for(crop, candidates, check=False):
+    if PROMPT_VERSION == "v3":
+        lst = []  # التسمية حرة: قائمة الدليل مبقتش تتقال للموديل
+        cands = CANDS_BLOCK.replace("%LIST%", "\n".join("- " + c[:60] for c in lst)) if lst else ""
+        return (_v3_prompt().replace("%CROP%", crop or "غير محدد")
+                .replace("%CANDS%", cands)
+                .replace("%CHECK%", CHECK_HEALTHY if check else ""))
     if PROMPT_VERSION == "v1":
         return PROMPT_V1.replace("%CROP%", crop or "غير محدد")
     lst = [c for c in (candidates or []) if c][:12]
@@ -124,8 +138,30 @@ def call_gemini(image_bytes, mime, crop, candidates=None):
     return json.loads(text)
 
 
+def norm_ar(t):
+    t = str(t or "").lower()
+    t = re.sub(r"[\u064B-\u0652\u0640]", "", t)
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ى", "ي"), ("ة", "ه"), ("ئ", "ي"), ("ؤ", "و")):
+        t = t.replace(a, b)
+    t = re.sub(r"[^\w\u0600-\u06FF ]+", " ", t)
+    return " ".join(w[2:] if w.startswith("ال") and len(w) > 4 else w for w in t.split()).strip()
+
+
+def guide_match(problem, candidates):
+    p = norm_ar(problem)
+    if not p:
+        return None
+    for c in (candidates or []):
+        n = norm_ar(c)
+        if not n:
+            continue
+        if n in p or (len(p) >= 4 and p in n):
+            return c
+    return None
+
+
 def normalise(raw, crop_asked):
-    allowed = ["fungal", "pest", "deficiency", "stress", "unknown"]
+    allowed = ["fungal", "pest", "deficiency", "stress", "healthy", "unknown"]
     conf = raw.get("confidence", 0)
     try:
         conf = float(conf)
@@ -134,10 +170,18 @@ def normalise(raw, crop_asked):
     if conf > 1:
         conf = conf / 100.0
     conf = max(0.0, min(1.0, conf))
+    problem = str(raw.get("problem") or "مش واضح")[:120]
+    typ = raw.get("type") if raw.get("type") in allowed else "unknown"
+    # تطبيع: رد معناه «مفيش أعراض» = سليمة، مش unknown
+    NO_SYMPTOMS = ("لا توجد أعراض", "لا يوجد أعراض", "مفيش أعراض", "لا أعراض", "بدون أعراض",
+                   "لا تظهر أعراض", "لا توجد اعراض", "لا يوجد اعراض", "سليمة", "صحية", "healthy", "no symptoms")
+    if typ != "healthy" and conf >= 0.6 and any(k in problem.lower() for k in NO_SYMPTOMS):
+        typ = "healthy"
+        problem = "الورقة سليمة"
     return {
         "crop": str(raw.get("crop") or crop_asked)[:60],
-        "problem": str(raw.get("problem") or "مش واضح")[:120],
-        "type": raw.get("type") if raw.get("type") in allowed else "unknown",
+        "problem": problem,
+        "type": typ,
         "confidence": round(conf, 2),
         "visual_signs": [str(s)[:160] for s in (raw.get("visual_signs") or [])][:4],
         "needs_another_photo": bool(raw.get("needs_another_photo")),
@@ -227,6 +271,8 @@ class Handler(SimpleHTTPRequestHandler):
         started = time.time()
         try:
             result = enforce_evidence(normalise(call_gemini(image, mime or "image/jpeg", crop, candidates), crop))
+
+            result["guide_match"] = guide_match(result.get("problem"), candidates)
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "replace")[:300]
             self._json({"error": "upstream_error", "status": e.code, "detail": body}, 502)
