@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var URL_T = "data/treatments.json?v=20261219-13";
-  var URL_K = "data/disease-knowledge.json?v=20261219-39";
+  var URL_K = "data/disease-knowledge.json?v=20261219-40";
   var cropSel = document.getElementById("gd-crop");
   var disSel = document.getElementById("gd-disease");
   var out = document.getElementById("gd-out");
