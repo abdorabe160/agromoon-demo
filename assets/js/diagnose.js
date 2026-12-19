@@ -16,8 +16,8 @@
   var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
   // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
-  var GATE_URL = "data/book-gate.json?v=20261219-02";
-  var TREAT_URL = "data/treatments.json?v=20261219-12";
+  var GATE_URL = "data/book-gate.json?v=20261219-03";
+  var TREAT_URL = "data/treatments.json?v=20261219-13";
   // القيم دي احتياطية بس؛ القيم الفعلية بتيجي من labels.json → preprocess و answer_min بعد تحميله.
   var RESIZE = 288;
   var CROP = 256;
