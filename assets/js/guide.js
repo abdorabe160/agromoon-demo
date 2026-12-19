@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var URL_T = "data/treatments.json?v=20261219-13";
+  var URL_K = "data/disease-knowledge.json?v=20261219-14";
   var cropSel = document.getElementById("gd-crop");
   var disSel = document.getElementById("gd-disease");
   var out = document.getElementById("gd-out");
@@ -43,6 +44,56 @@
     return r;
   }
 
+
+  var kdata = null;
+
+  function kRow(label, value, page) {
+    var d = document.createElement("div");
+    d.className = "dx-k-row";
+    var b = document.createElement("b");
+    b.textContent = label;
+    d.appendChild(b);
+    if (Array.isArray(value)) {
+      var ul = document.createElement("ul");
+      ul.className = "dx-k-list";
+      value.forEach(function (v) {
+        var li = document.createElement("li");
+        li.textContent = v;
+        ul.appendChild(li);
+      });
+      d.appendChild(ul);
+    } else {
+      var p = document.createElement("p");
+      p.className = "dx-k-text";
+      p.textContent = value;
+      d.appendChild(p);
+    }
+    return d;
+  }
+
+  function knowledgeBlock(entry) {
+    if (!kdata) return null;
+    var k = (kdata.entries || []).filter(function (e) {
+      return e.crop_ar === entry.crop_ar && e.disease_ar === entry.disease;
+    })[0];
+    if (!k) return null;
+    var wrap = document.createElement("div");
+    wrap.className = "dx-know";
+    var h = document.createElement("h4");
+    h.textContent = "علامات تمييز المرض وظروفه ووقايته — من الكتاب صفحة " + k.page;
+    wrap.appendChild(h);
+    wrap.appendChild(kRow("علامات الإصابة فى الحقل", k.signs && k.signs.length ? k.signs : "غير موثق"));
+    wrap.appendChild(kRow("وقت ظهور الإصابة", k.timing || "غير موثق"));
+    wrap.appendChild(kRow("ظروف انتشار المرض", k.conditions || "غير موثق"));
+    wrap.appendChild(kRow("الوقاية والمقاومة الثقافية", k.cultural && k.cultural.length ? k.cultural : (k.cultural || "غير موثق")));
+    wrap.appendChild(kRow("توقيت المكافحة", k.control_timing || "غير موثق"));
+    var src = document.createElement("p");
+    src.className = "dx-k-src";
+    src.textContent = "المرجع: كتاب لجنة المبيدات ٢٠٢٥ — صفحة " + k.page;
+    wrap.appendChild(src);
+    return wrap;
+  }
+
   function render(entry) {
     out.textContent = "";
     if (!entry) {
@@ -61,6 +112,8 @@
     sub.className = "dx-doc-sub";
     sub.textContent = entry.crop_ar + " — " + entry.disease + " — صفحة " + entry.page + " من الكتاب";
     box.appendChild(sub);
+    var kb = knowledgeBlock(entry);
+    if (kb) box.appendChild(kb);
     var rows = document.createElement("div");
     rows.className = "dx-doc-rows";
     (entry.products || []).forEach(function (p) { rows.appendChild(row(p)); });
@@ -96,6 +149,11 @@
         : "";
     }
   }
+
+  fetch(URL_K, { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { kdata = j; if (data) pick(); })
+    .catch(function () { kdata = null; });
 
   fetch(URL_T, { headers: { Accept: "application/json" } })
     .then(function (r) { return r.json(); })

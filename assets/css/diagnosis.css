@@ -156,3 +156,13 @@
 .gd-field>span{color:var(--ink-3);font-size:.8rem}
 .gd-select{width:100%;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink-1);font-family:inherit;font-size:.95rem}
 .gd-empty{padding:14px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink-2);font-size:.9rem}
+
+/* معرفة المرض من الكتاب: علامات، ظروف، وقاية ثقافية */
+.dx-know{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,#2a3a2f);border-radius:12px;background:rgba(255,255,255,.02)}
+.dx-know h4{margin:0 0 10px;font-size:.86rem;color:var(--ink-2,#cfe6d4);font-weight:700;line-height:1.6}
+.dx-k-row{margin:0 0 10px}
+.dx-k-row b{display:block;font-size:.78rem;color:var(--ink-3,#9fb8a6);margin-bottom:4px}
+.dx-k-text{margin:0;font-size:.84rem;line-height:1.75}
+.dx-k-list{margin:0;padding-inline-start:18px;font-size:.84rem;line-height:1.75}
+.dx-k-list li{margin:0 0 3px}
+.dx-k-src{margin:6px 0 0;font-size:.72rem;color:var(--ink-3,#9fb8a6)}
