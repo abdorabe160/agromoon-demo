@@ -166,3 +166,4 @@
 .dx-k-list{margin:0;padding-inline-start:18px;font-size:.84rem;line-height:1.75}
 .dx-k-list li{margin:0 0 3px}
 .dx-k-src{margin:6px 0 0;font-size:.72rem;color:var(--ink-3,#9fb8a6)}
+.dx-k-src a{color:inherit;text-decoration:underline;text-underline-offset:2px}

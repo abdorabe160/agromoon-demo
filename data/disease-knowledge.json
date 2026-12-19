@@ -1,7 +1,7 @@
 {
  "updated": "2026-12-19",
  "source": "التوصيات المعتمدة لمكافحة الآفات الزراعية 2025 — لجنة مبيدات الآفات الزراعية، وزارة الزراعة واستصلاح الأراضى (405 صفحة)",
- "note": "كل بند مرتبط بصفحة الكتاب المطبوعة. اللي الكتاب مذكرش عنه حاجة مكتوب «غير موثق» ومش بنخمّن. العلاج الكيميائى فى data/treatments.json.",
+ "note": "كل بند مرتبط بمصدره: صفحة الكتاب المطبوعة، وأى مصدر خارجى بلينكه. اللي مفيش له مصدر مكتوب «غير موثق» ومش بنخمّن. العلاج الكيميائى فى data/treatments.json.",
  "fields": {
   "signs": "علامات الإصابة فى الحقل (مظهر الإصابة كما ورد فى الكتاب)",
   "timing": "ميعاد ظهور الإصابة",
@@ -41,13 +41,39 @@
     "محور السنابل المصابة يظهر عاريًا تمامًا من أى سنابل فى نهاية الموسم"
    ],
    "timing": "عند طرد السنابل، حيث تطرد السنابل المصابة مبكرًا.",
-   "conditions": "الكتاب يذكر انتقال الإصابة بالرياح بنقل جراثيم الفطر إلى السنابل السليمة فى مرحلة الإزهار.",
-   "cultural": "غير موثق",
+   "conditions": "الفطر محمول داخل البذرة ويصيب الأزهار ثم ينمو داخل البذرة الناتجة، والعدوى تتطلب جوًا باردًا ورطبًا وقت الإزهار.",
+   "cultural": [
+    "زراعة تقاوى معتمدة خالية من التفحم، وعدم استخدام تقاوى من حقول ظهر فيها المرض",
+    "استخدام أصناف مقاومة",
+    "معالجة التقاوى بالماء الساخن تقضى على الفطر المحمول داخل البذرة"
+   ],
    "control_timing": "معاملة التقاوى قبل الزراعة.",
    "refs": [
     {
      "type": "book",
      "page": 4
+    }
+   ],
+   "conditions_source": {
+    "title": "PNW Pest Management Handbooks — Wheat Loose Smut",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-loose-smut",
+    "type": "external"
+   },
+   "cultural_source": {
+    "title": "PNW Pest Management Handbooks — Wheat Loose Smut",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-loose-smut",
+    "type": "external"
+   },
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 4
+    },
+    {
+     "title": "PNW Pest Management Handbooks — Wheat Loose Smut",
+     "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-loose-smut",
+     "type": "external"
     }
    ]
   },
@@ -61,13 +87,38 @@
     "عند اشتداد الإصابة تظهر أجسام صغيرة سوداء هى الأجسام الثمرية للفطر"
    ],
    "timing": "أواخر فبراير وبداية مارس.",
-   "conditions": "غير موثق",
-   "cultural": "غير موثق",
+   "conditions": "أنسب مدى حرارى لتطور المرض 15–22°م ويتباطأ فوق 25°م، ويساعد على انتشاره كثافة الزراعة وارتفاع التسميد الآزوتى والرطوبة الجوية العالية.",
+   "cultural": [
+    "اختيار أصناف بمقاومة أعلى",
+    "تقليل بقاء الملقح بين المواسم: دورة زراعية، وحصاد القش، وقلب البقايا فى التربة، ومقاومة القمح المتطوع والعوائل من الحشائش"
+   ],
    "control_timing": "عند بداية ظهور الإصابة.",
    "refs": [
     {
      "type": "book",
      "page": 5
+    }
+   ],
+   "conditions_source": {
+    "title": "UC IPM — Powdery Mildew (Small Grains)",
+    "url": "https://ipm.ucanr.edu/agriculture/small-grains/powdery-mildew/",
+    "type": "external"
+   },
+   "cultural_source": {
+    "title": "UC IPM — Powdery Mildew (Small Grains)",
+    "url": "https://ipm.ucanr.edu/agriculture/small-grains/powdery-mildew/",
+    "type": "external"
+   },
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 5
+    },
+    {
+     "title": "UC IPM — Powdery Mildew (Small Grains)",
+     "url": "https://ipm.ucanr.edu/agriculture/small-grains/powdery-mildew/",
+     "type": "external"
     }
    ]
   },
@@ -81,13 +132,38 @@
     "مسح الورقة المصابة باليد يترك أثرًا على هيئة مسحوق أصفر"
    ],
    "timing": "يبدأ ظهور الأعراض على الأصناف القابلة للإصابة مع بداية النصف الثانى من فبراير، ويتطور المرض خلال مارس وإبريل.",
-   "conditions": "الكتاب يذكر توفر الظروف البيئية المناسبة ولم يحددها.",
-   "cultural": "غير موثق",
+   "conditions": "العدوى وتطور المرض فى أنسب صورة عند 10–18°م مع حوالى 6 ساعات ندى، والجيل الجديد من البثرات يظهر كل 10–14 يومًا. الفطر يبقى حيًا داخل النباتات المصابة بين المواسم، والملقح الرئيسى من زراعات الخريف المصابة وينتشر بالرياح. تتباطأ الإصابة عند 32°م أو أكثر أو مع قصر فترة الندى.",
+   "cultural": [
+    "زراعة صنف مقاوم هى أساس المكافحة، والأفضل صنف يجمع مقاومة كل مراحل النمو مع مقاومة النبات البالغ",
+    "القضاء على القمح المتطوع والزراعات المصابة التى تحمل الفطر بين المواسم"
+   ],
    "control_timing": "عند ظهور الإصابة.",
    "refs": [
     {
      "type": "book",
      "page": 5
+    }
+   ],
+   "conditions_source": {
+    "title": "WSU Wheat & Small Grains — Stripe Rust",
+    "url": "https://smallgrains.wsu.edu/disease-resources/foliar-fungal-diseases/stripe-rust/",
+    "type": "external"
+   },
+   "cultural_source": {
+    "title": "WSU Wheat & Small Grains — Stripe Rust",
+    "url": "https://smallgrains.wsu.edu/disease-resources/foliar-fungal-diseases/stripe-rust/",
+    "type": "external"
+   },
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 5
+    },
+    {
+     "title": "WSU Wheat & Small Grains — Stripe Rust",
+     "url": "https://smallgrains.wsu.edu/disease-resources/foliar-fungal-diseases/stripe-rust/",
+     "type": "external"
     }
    ]
   },
@@ -101,13 +177,39 @@
     "إصابة البادرات تؤدى إلى موتها، وإصابة النبات البالغ تسبب جفاف السنابل قبل إكتمال العقد"
    ],
    "timing": "فى مرحلة البادرة والنبات البالغ.",
-   "conditions": "الكتاب يذكر الأراضى المستصلحة خارج الوادى والأراضى التى تعانى من الجفاف.",
-   "cultural": "غير موثق",
+   "conditions": "فطريات تربة تعيش على بقايا القش، وترتبط الإصابة بارتفاع حرارة التربة فى الخريف وقلة رطوبتها وبالإجهاد المائى بعد الإزهار، وتكثر فى القمح الربيعى بدون حرث.",
+   "cultural": [
+    "تأخير زراعة القمح الشتوى أو تقديم الربيعى بحيث تكون حرارة التربة عند عمق البذرة 15°م أو أقل",
+    "دورة زراعية بالخروج من محاصيل الحبوب سنتين أو أكثر",
+    "الحرث بالقلب وتقليل معدل التقاوى وتقليل التسميد الآزوتى الخريفى"
+   ],
    "control_timing": "معاملة التقاوى قبل الزراعة.",
    "refs": [
     {
      "type": "book",
      "page": 7
+    }
+   ],
+   "conditions_source": {
+    "title": "PNW Pest Management Handbooks — Wheat Fusarium Root, Crown and Foot Rot",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-fusarium-root-crown-foot-rot-crown-rot-foot-rot-seedling-blight-dryland-foot",
+    "type": "external"
+   },
+   "cultural_source": {
+    "title": "PNW Pest Management Handbooks — Wheat Fusarium Root, Crown and Foot Rot",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-fusarium-root-crown-foot-rot-crown-rot-foot-rot-seedling-blight-dryland-foot",
+    "type": "external"
+   },
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 7
+    },
+    {
+     "title": "PNW Pest Management Handbooks — Wheat Fusarium Root, Crown and Foot Rot",
+     "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-fusarium-root-crown-foot-rot-crown-rot-foot-rot-seedling-blight-dryland-foot",
+     "type": "external"
     }
    ]
   },
@@ -121,13 +223,38 @@
     "موت النباتات قبل ظهورها فوق سطح التربة أو بمجرد ظهورها"
    ],
    "timing": "مرحلة البذرة والبادرات قبل وبعد ظهورها فوق سطح التربة.",
-   "conditions": "غير موثق",
-   "cultural": "غير موثق",
+   "conditions": "الفطر يعيش سنوات فى التربة وعلى بقايا الجذور ويصيب البذور والبادرة والجذور، والإصابة تقل كلما أسرع الإنبات واستقرت البادرة.",
+   "cultural": [
+    "الزراعة فى وقت تسمح فيه حرارة التربة (حوالى 10°م) بالإنبات السريع وتأسيس البادرة",
+    "استخدام تقاوى عالية الجودة وتسميد فوسفاتى مساعد"
+   ],
    "control_timing": "معاملة التقاوى قبل الزراعة.",
    "refs": [
     {
      "type": "book",
      "page": 7
+    }
+   ],
+   "conditions_source": {
+    "title": "PNW Pest Management Handbooks — Wheat Pythium Root Rot",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-pythium-root-rot",
+    "type": "external"
+   },
+   "cultural_source": {
+    "title": "PNW Pest Management Handbooks — Wheat Pythium Root Rot",
+    "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-pythium-root-rot",
+    "type": "external"
+   },
+   "sources": [
+    {
+     "title": "كتاب لجنة المبيدات ٢٠٢٥",
+     "type": "book",
+     "page": 7
+    },
+    {
+     "title": "PNW Pest Management Handbooks — Wheat Pythium Root Rot",
+     "url": "https://pnwhandbooks.org/plantdisease/host-disease/wheat-triticum-aestivum-pythium-root-rot",
+     "type": "external"
     }
    ]
   }

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var URL_T = "data/treatments.json?v=20261219-13";
-  var URL_K = "data/disease-knowledge.json?v=20261219-14";
+  var URL_K = "data/disease-knowledge.json?v=20261219-15";
   var cropSel = document.getElementById("gd-crop");
   var disSel = document.getElementById("gd-disease");
   var out = document.getElementById("gd-out");
@@ -87,10 +87,27 @@
     wrap.appendChild(kRow("ظروف انتشار المرض", k.conditions || "غير موثق"));
     wrap.appendChild(kRow("الوقاية والمقاومة الثقافية", k.cultural && k.cultural.length ? k.cultural : (k.cultural || "غير موثق")));
     wrap.appendChild(kRow("توقيت المكافحة", k.control_timing || "غير موثق"));
-    var src = document.createElement("p");
-    src.className = "dx-k-src";
-    src.textContent = "المرجع: كتاب لجنة المبيدات ٢٠٢٥ — صفحة " + k.page;
-    wrap.appendChild(src);
+    var srcWrap = document.createElement("div");
+    srcWrap.className = "dx-k-src";
+    var srcLab = document.createElement("span");
+    srcLab.textContent = "المراجع: ";
+    srcWrap.appendChild(srcLab);
+    (k.sources || [{ type: "book", page: k.page }]).forEach(function (s, i) {
+      if (i) srcWrap.appendChild(document.createTextNode(" · "));
+      if (s.type === "book") {
+        var b = document.createElement("span");
+        b.textContent = "كتاب لجنة المبيدات ٢٠٢٥ — صفحة " + (s.page || k.page);
+        srcWrap.appendChild(b);
+      } else {
+        var a = document.createElement("a");
+        a.href = s.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = s.title;
+        srcWrap.appendChild(a);
+      }
+    });
+    wrap.appendChild(srcWrap);
     return wrap;
   }
 
