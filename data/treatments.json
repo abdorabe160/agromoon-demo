@@ -6479,6 +6479,1164 @@
      }
     }
    ]
+  },
+  {
+   "crop": "guava",
+   "crop_ar": "الجوافة",
+   "disease": "المن",
+   "page": 242,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "3561",
+     "trade": "كارات زيوت CS%10",
+     "active": "Lambda-cyhalothrin",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 6,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "guava",
+   "crop_ar": "الجوافة",
+   "disease": "حلم صدأ أوراق الجوافة",
+   "page": 242,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "1748",
+     "trade": "أجنر SC%20",
+     "active": "Abamectin 2% + Spirodiclofen 18%",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "High Ib",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1672",
+     "trade": "بيومكتين EC%5",
+     "active": "Abamectin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "High Ib",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1548",
+     "trade": "ماجينكو EC%5",
+     "active": "Hexythiazox",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4435",
+     "trade": "بيومكتين استرا EC%5",
+     "active": "Abamectin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "514",
+     "trade": "أورتس SC%5",
+     "active": "Fenpyroximate",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "guava",
+   "crop_ar": "الجوافة",
+   "disease": "الحلم المبطط على ثمار الجوافة",
+   "page": 243,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "1748",
+     "trade": "أجنر SC%20",
+     "active": "Abamectin 2% + Spirodiclofen 18%",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "High Ib",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "514",
+     "trade": "أورتس SC%5",
+     "active": "Fenpyroximate",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1672",
+     "trade": "بيومكتين EC%5",
+     "active": "Abamectin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1548",
+     "trade": "ماجينكو EC%5",
+     "active": "Hexythiazox",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "3621",
+     "trade": "مكزوكس أبك WP%10",
+     "active": "Hexythiazox",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4432",
+     "trade": "سيبنر - اكستر EC%10",
+     "active": "Abamectin",
+     "dose": "15 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "guava",
+   "crop_ar": "الجوافة",
+   "disease": "تبقع الأوراق",
+   "page": 243,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "1192",
+     "trade": "اميستار توب SC%32.5",
+     "active": "Azoxystrobin 20% + Difenoconazole 12.5%",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2,
+      "eu": 0.1,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2918",
+     "trade": "ترولز EW%25",
+     "active": "Tebuconazole",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": null,
+      "eu": 0.02,
+      "epa": null
+     }
+    },
+    {
+     "reg": "3237",
+     "trade": "لاسيرتا ماكس SC%32.5",
+     "active": "Azoxystrobin 20% + Difenoconazole 12.5%",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 14,
+     "mrl": {
+      "codex": 2,
+      "eu": 0.1,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "pomegranate",
+   "crop_ar": "الرمان",
+   "disease": "المن",
+   "page": 244,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "3561",
+     "trade": "كارات زيوت CS%10",
+     "active": "Lambda-cyhalothrin",
+     "dose": "25 سم3/100 لتر ماء (الجرعة لا تقل عن 100 سم/لتر)",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "3612",
+     "trade": "بلوف CS%5",
+     "active": "Lambda-cyhalothrin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "pomegranate",
+   "crop_ar": "الرمان",
+   "disease": "البق الدقيقي",
+   "page": 244,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "3823",
+     "trade": "ليابورا SC%10",
+     "active": "Lambda-cyhalothrin",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4318",
+     "trade": "اوجيف WP%10",
+     "active": "Lambda-cyhalothrin",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "pomegranate",
+   "crop_ar": "الرمان",
+   "disease": "أبو دقيق الرمان",
+   "page": 245,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "1634",
+     "trade": "الفازد EC%10",
+     "active": "Alpha-cypermethrin",
+     "dose": "60 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 3,
+     "mrl": {
+      "codex": null,
+      "eu": 0.05,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2365",
+     "trade": "ايم النصر EC%10",
+     "active": "Alpha-cypermethrin",
+     "dose": "65 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.05,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1245",
+     "trade": "دايل (دى اف) DF%6.4",
+     "active": "Bacillus thuringiensis",
+     "dose": "200 جم/فدان",
+     "who": "U",
+     "phi_days": 0,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     },
+     "phi_note": "الجدول مبيذكرش فترة أمان"
+    },
+    {
+     "reg": "4041",
+     "trade": "لبرين EC%5",
+     "active": "Lambda-cyhalothrin",
+     "dose": "200 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 15,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2022",
+     "trade": "كاربولت النصر EC%2.5",
+     "active": "Lambda-cyhalothrin",
+     "dose": "400 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "apple",
+   "crop_ar": "التفاح",
+   "disease": "حفار ساق التفاح",
+   "page": 246,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "4278",
+     "trade": "فلويس EC%10",
+     "active": "Bifenthrin",
+     "dose": "110 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "apple",
+   "crop_ar": "التفاح",
+   "disease": "من التفاح الصوفى",
+   "page": 246,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "2352",
+     "trade": "كنوز SC%24",
+     "active": "Sulfoxaflor",
+     "dose": "175 سم3/فدان",
+     "who": "U",
+     "phi_days": 5,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.4,
+      "epa": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "crop": "apple",
+   "crop_ar": "التفاح",
+   "disease": "الأكاروس الأحمر الأوروبى (البيض الشتوى)",
+   "page": 247,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "1811",
+     "trade": "ابروش SC%5",
+     "active": "Fenpyroximate",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 30,
+     "mrl": {
+      "codex": 0.3,
+      "eu": 0.03,
+      "epa": 0.3
+     }
+    },
+    {
+     "reg": "174",
+     "trade": "كرد أويل EC%95",
+     "active": "Mineral oil",
+     "dose": "1.5 لتر/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4521",
+     "trade": "جوبس SC%20",
+     "active": "Etoxazole",
+     "dose": "15 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 14,
+     "mrl": {
+      "codex": 0.2,
+      "eu": 0.07,
+      "epa": 0.07
+     }
+    }
+   ]
+  },
+  {
+   "crop": "apple",
+   "crop_ar": "التفاح",
+   "disease": "الأكاروس الأحمر الأوروبى (الأطوار المتحركة)",
+   "page": 248,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "2073",
+     "trade": "دانيسرابا SC%20",
+     "active": "Cyflumetofen",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.3,
+      "eu": 0.4,
+      "epa": null
+     }
+    },
+    {
+     "reg": "3344",
+     "trade": "كانرفل SC%24",
+     "active": "Spirodiclofen",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2.4,
+      "eu": 0.8,
+      "epa": 0.8
+     }
+    },
+    {
+     "reg": "2100",
+     "trade": "اكاروتين EC%15",
+     "active": "Pyridaben",
+     "dose": "150 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 15,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.9,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2233",
+     "trade": "مينوهكسا EC%10",
+     "active": "Hexythiazox",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.4,
+      "eu": 1,
+      "epa": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "crop": "apple",
+   "crop_ar": "التفاح",
+   "disease": "العنكبوت الأحمر",
+   "page": 249,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "1175",
+     "trade": "اجروميك EC%1.8",
+     "active": "Abamectin",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 9,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1286",
+     "trade": "أرو EC%1.8",
+     "active": "Abamectin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 9,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2017",
+     "trade": "اكارى زد EC%5",
+     "active": "Fenpyroximate",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 0.3,
+      "eu": 0.3,
+      "epa": 0.3
+     }
+    },
+    {
+     "reg": "1159",
+     "trade": "أورتس سوبر EC%5",
+     "active": "Fenpyroximate",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 14,
+     "mrl": {
+      "codex": 0.3,
+      "eu": 0.3,
+      "epa": 0.3
+     }
+    },
+    {
+     "reg": "2876",
+     "trade": "سينوبيست EW%15",
+     "active": "Pyridaben",
+     "dose": "100 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.5,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2041",
+     "trade": "سبيروتكس SC%24",
+     "active": "Spirodiclofen",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2.4,
+      "eu": 0.8,
+      "epa": 0.8
+     }
+    },
+    {
+     "reg": "2532",
+     "trade": "سولو SC%24",
+     "active": "Bifenazate",
+     "dose": "70 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 1.2,
+      "eu": 7.0,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2835",
+     "trade": "فاير مايت WP%10",
+     "active": "Hexythiazox",
+     "dose": "20 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 0.4,
+      "eu": 1,
+      "epa": 0.4
+     }
+    },
+    {
+     "reg": "1986",
+     "trade": "كونتور SC%24",
+     "active": "Spirodiclofen",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2.4,
+      "eu": 0.8,
+      "epa": 0.8
+     }
+    },
+    {
+     "reg": "3089",
+     "trade": "كلوين وان SC%11",
+     "active": "Etoxazole",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 0.2,
+      "eu": 0.07,
+      "epa": 0.07
+     }
+    },
+    {
+     "reg": "3047",
+     "trade": "كلوفرين SC%40",
+     "active": "Spirodiclofen",
+     "dose": "15 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2.4,
+      "eu": 0.8,
+      "epa": 0.8
+     }
+    },
+    {
+     "reg": "3496",
+     "trade": "استرا مكتين EC%5",
+     "active": "Abamectin",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.03,
+      "epa": 0.01
+     }
+    },
+    {
+     "reg": "3499",
+     "trade": "نيمتون EC%1.8",
+     "active": "Abamectin",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.03,
+      "epa": 0.01
+     }
+    },
+    {
+     "reg": "3721",
+     "trade": "سيفلو SC%20",
+     "active": "Etoxazole",
+     "dose": "12.5 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 14,
+     "mrl": {
+      "codex": 0.2,
+      "eu": 0.07,
+      "epa": 0.07
+     }
+    },
+    {
+     "reg": "3505",
+     "trade": "سبيروم ايك SC%24",
+     "active": "Spirodiclofen",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 2.4,
+      "eu": 0.8,
+      "epa": 0.8
+     }
+    },
+    {
+     "reg": "4399",
+     "trade": "بيرلا SC%20",
+     "active": "Etoxazole",
+     "dose": "12.5 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 12,
+     "mrl": {
+      "codex": 0.2,
+      "eu": 0.07,
+      "epa": 0.07
+     }
+    },
+    {
+     "reg": "1930",
+     "trade": "ديفا EW%1.8",
+     "active": "Abamectin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 8,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.03,
+      "epa": 0.01
+     }
+    },
+    {
+     "reg": "4439",
+     "trade": "كونكور - بلس SC%24",
+     "active": "Spirodiclofen",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 2.4,
+      "eu": 0.8,
+      "epa": 0.8
+     }
+    },
+    {
+     "reg": "4644",
+     "trade": "أنتيف SC%24",
+     "active": "Spirodiclofen",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2.4,
+      "eu": 0.8,
+      "epa": 0.8
+     }
+    },
+    {
+     "reg": "4736",
+     "trade": "وادروك SC%20",
+     "active": "Etoxazole",
+     "dose": "12.5 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 12,
+     "mrl": {
+      "codex": 0.2,
+      "eu": 0.07,
+      "epa": 0.07
+     }
+    }
+   ]
+  },
+  {
+   "crop": "apple",
+   "crop_ar": "التفاح",
+   "disease": "البياض الدقيقى",
+   "page": 250,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "3035",
+     "trade": "اجروهاس EC%10",
+     "active": "Penconazole",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.2,
+      "epa": 0.2
+     }
+    },
+    {
+     "reg": "1401",
+     "trade": "بينكو EC%10",
+     "active": "Penconazole",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.2,
+      "epa": 0.2
+     }
+    },
+    {
+     "reg": "1054",
+     "trade": "تريفيمين EC%15",
+     "active": "Triflumizole",
+     "dose": "17.5 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.5,
+      "epa": null
+     }
+    },
+    {
+     "reg": "247",
+     "trade": "توبسين ام WP%70",
+     "active": "Thiophanate-methyl",
+     "dose": "65 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 2,
+      "eu": 0.5,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1906",
+     "trade": "تومبكس EW%25",
+     "active": "Tebuconazole",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 0.05,
+      "eu": 0.3,
+      "epa": 1
+     }
+    },
+    {
+     "reg": "2080",
+     "trade": "سوريل كزد WP%95",
+     "active": "Sulfur",
+     "dose": "10 جم/100 لتر ماء (دهان الجذوع)",
+     "who": "Low III",
+     "phi_days": 30,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2294",
+     "trade": "سيفرون WG%50",
+     "active": "Kresoxim-methyl",
+     "dose": "50 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.2,
+      "epa": 0.2
+     }
+    },
+    {
+     "reg": "3335",
+     "trade": "سيزر سيف SC%30",
+     "active": "Kresoxim-methyl",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.2,
+      "epa": 0.2
+     }
+    },
+    {
+     "reg": "2648",
+     "trade": "فانجو WG%50",
+     "active": "Pyraclostrobin",
+     "dose": "50 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 1.5,
+      "eu": 0.5,
+      "epa": 0.5
+     }
+    },
+    {
+     "reg": "4612",
+     "trade": "فانجو بيتا WG%50",
+     "active": "Pyraclostrobin",
+     "dose": "50 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 1.5,
+      "eu": 0.5,
+      "epa": 0.5
+     }
+    },
+    {
+     "reg": "3111",
+     "trade": "كانزا بير WG%38",
+     "active": "Boscalid 25% + Pyraclostrobin 13%",
+     "dose": "30 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 3,
+      "eu": 2,
+      "epa": 2
+     }
+    },
+    {
+     "reg": "2671",
+     "trade": "كاسو WG%50",
+     "active": "Kresoxim-methyl",
+     "dose": "50 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 15,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.2,
+      "epa": 0.2
+     }
+    },
+    {
+     "reg": "1319",
+     "trade": "كراون EC%25",
+     "active": "Propiconazole",
+     "dose": "15 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 8,
+     "mrl": {
+      "codex": null,
+      "eu": 0.15,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2735",
+     "trade": "كلوب WP%50",
+     "active": "Difenoconazole 6% + Thiophanate-methyl 44%",
+     "dose": "60 جم/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 1,
+      "eu": 0.8,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2556",
+     "trade": "ميجانوب WP%70",
+     "active": "Thiophanate-methyl",
+     "dose": "65 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2,
+      "eu": 0.5,
+      "epa": null
+     }
+    },
+    {
+     "reg": "597",
+     "trade": "ميكروشول سيبشبال WG%80",
+     "active": "Sulfur",
+     "dose": "250 جم/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1023",
+     "trade": "هستا WP%70",
+     "active": "Thiophanate-methyl",
+     "dose": "65 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 8,
+     "mrl": {
+      "codex": 2,
+      "eu": 0.5,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2989",
+     "trade": "سلفرزد WG%80",
+     "active": "Sulfur",
+     "dose": "200 جم/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 3,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1437",
+     "trade": "مونتورو EC%30",
+     "active": "Difenoconazole 15% + Propiconazole 15%",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 1,
+      "eu": 0.8,
+      "epa": null
+     }
+    },
+    {
+     "reg": "3722",
+     "trade": "بيكول EC%25",
+     "active": "Propiconazole",
+     "dose": "15 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": null,
+      "eu": 0.15,
+      "epa": null
+     }
+    },
+    {
+     "reg": "3857",
+     "trade": "هوركان بلس EC%25",
+     "active": "Pyraclostrobin",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": 1.5,
+      "eu": 0.5,
+      "epa": 0.5
+     }
+    },
+    {
+     "reg": "3867",
+     "trade": "فانجو اكسترا WG%50",
+     "active": "Pyraclostrobin",
+     "dose": "50 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": 1.5,
+      "eu": 0.5,
+      "epa": 0.5
+     }
+    },
+    {
+     "reg": "4012",
+     "trade": "إكس فاكتور SC%50",
+     "active": "Azoxystrobin 20% + Fluazinam 30%",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4113",
+     "trade": "مونتورو - اكس ال EC%50",
+     "active": "Difenoconazole 25% + Propiconazole 25%",
+     "dose": "20 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 70,
+     "mrl": {
+      "codex": 1,
+      "eu": 0.8,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4901",
+     "trade": "بولد فرى WG%50",
+     "active": "Kresoxim-methyl",
+     "dose": "50 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.2,
+      "epa": 0.2
+     }
+    },
+    {
+     "reg": "4694",
+     "trade": "أجرونتلت EC%25",
+     "active": "Propiconazole",
+     "dose": "15 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": null,
+      "eu": 0.15,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4956",
+     "trade": "الناريد WG%38",
+     "active": "Boscalid 25.2% + Pyraclostrobin 12.8%",
+     "dose": "30 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": 3,
+      "eu": 2,
+      "epa": 2
+     }
+    }
+   ]
   }
  ],
  "next_round": {
