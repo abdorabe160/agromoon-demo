@@ -30,6 +30,7 @@ def post(url, path, crop):
 
 def hit(js, case):
     if case["kind"] == "guard": return None
+    if case["kind"] == "healthy": return js.get("type") == "healthy"
     text = (str(js.get("problem","")) + " " + str(js.get("type","")) + " " + " ".join(js.get("visual_signs") or [])).lower()
     return any(k.lower() in text for k in case.get("family", []))
 

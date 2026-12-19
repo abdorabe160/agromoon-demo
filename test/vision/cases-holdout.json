@@ -1,0 +1,90 @@
+[
+ {
+  "id": "hold-apple_scab",
+  "file": "/tmp/pv/Apple___Apple_scab__00075aa8-d81a-4184-8541-b692b78d398a___FREC_Scab 3335.JPG",
+  "crop": "apple",
+  "expect": "apple scab",
+  "family": [
+   "جرب",
+   "scab"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "hold-cercospora_leaf_spot",
+  "file": "/tmp/pv/Corn_maize___Cercospora_leaf_spot_Gray_leaf_spot__00120a18-ff90-46e4-92fb-2b7a10345bd3___RS_GLSp 9357.JPG",
+  "crop": "corn",
+  "expect": "gray leaf spot",
+  "family": [
+   "تبقع",
+   "سيركوسبورا",
+   "cercospora",
+   "رمادى"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "hold-common_rust",
+  "file": "/tmp/pv/Corn_maize___Common_rust___RS_Rust 1563.JPG",
+  "crop": "corn",
+  "expect": "common rust",
+  "family": [
+   "صدأ",
+   "rust"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "hold-late_blight",
+  "file": "/tmp/pv/Potato___Late_blight__0051e5e8-d1c4-4a84-bf3a-a426cdad6285___RS_LB 4640.JPG",
+  "crop": "potato",
+  "expect": "late blight",
+  "family": [
+   "لفحة متأخرة",
+   "ندوة متأخرة",
+   "late blight"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "hold-septoria_leaf_spot",
+  "file": "/tmp/pv/Tomato___Septoria_leaf_spot__002533c1-722b-44e5-9d2e-91f7747b2543___Keller.St_CG 1831.JPG",
+  "crop": "tomato",
+  "expect": "septoria leaf spot",
+  "family": [
+   "تبقع",
+   "سبتوريا",
+   "septoria"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "hold-tomato_mosaic_virus",
+  "file": "/tmp/pv/Tomato___Tomato_mosaic_virus__000ec6ea-9063-4c33-8abe-d58ca8a88878___PSU_CG 2169.JPG",
+  "crop": "tomato",
+  "expect": "mosaic virus",
+  "family": [
+   "فيروس",
+   "فسيفساء",
+   "موزايك",
+   "mosaic"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "hold-healthy-potato",
+  "file": "/tmp/pv/Potato___healthy__00fc2ee5-729f-4757-8aeb-65c3355874f2___RS_HL 1864.JPG",
+  "crop": "potato",
+  "expect": "healthy",
+  "family": [],
+  "kind": "healthy"
+ },
+ {
+  "id": "hold-healthy-tomato",
+  "file": "/tmp/pv/Tomato___healthy__000146ff-92a4-4db6-90ad-8fce2ae4fddd___GH_HL Leaf 259.1.JPG",
+  "crop": "tomato",
+  "expect": "healthy",
+  "family": [],
+  "kind": "healthy"
+ }
+]
