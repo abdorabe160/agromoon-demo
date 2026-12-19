@@ -1329,7 +1329,8 @@
     box.appendChild(list);
     if (e.page_note) box.appendChild(el("p", "dx-doc-note", e.page_note));
     if ((e.products || []).length) {
-      box.appendChild(el("p", "dx-doc-note", "السطور دي " + e.products.length + " من جدول التوصيات في صفحة " + e.page + "؛ الجدول الكامل فيه منتجات مسجلة أكتر. مفيش منتج أو جرعة هنا من غير سطر مكتوب في الكتاب."));
+      box.appendChild(el("p", "dx-doc-note", "السطور دي " + e.products.length + " من جدول التوصيات في صفحة " + e.page + "."));
+      box.appendChild(el("p", "dx-doc-note", "مفيش منتج أو جرعة هنا من غير سطر مكتوب في الكتاب. الجدول الكامل في صفحة الكتاب فيه منتجات مسجلة أكتر من اللي معروضة."));
     }
     box.appendChild(el("p", "dx-doc-buy", "التوريد: محلات المبيدات الزراعية المعتمدة والجمعيات الزراعية. الكتاب مبيذكرش أسماء محلات ولا أسعار، والصفحة مش هتخترعها."));
     var warn = el("div", "dx-doc-warn");
