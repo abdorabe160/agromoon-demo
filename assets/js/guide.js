@@ -82,7 +82,8 @@
     var wrap = document.createElement("div");
     wrap.className = "dx-know";
     var h = document.createElement("h4");
-    h.textContent = "علامات تمييز المرض وظروفه ووقايته — من الكتاب";
+    var hasExt = (k.sources || []).some(function (s) { return s.type !== "book"; });
+    h.textContent = "علامات تمييز المرض وظروفه ووقايته — " + (hasExt ? "من الكتاب ومن مصادر موثقة" : "من الكتاب");
     wrap.appendChild(h);
     wrap.appendChild(kRow("علامات الإصابة فى الحقل", k.signs && k.signs.length ? k.signs : "غير موثق", k.page, "kn-signs"));
     wrap.appendChild(kRow("وقت ظهور الإصابة", k.timing || "غير موثق", k.page, "kn-timing"));
