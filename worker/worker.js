@@ -101,6 +101,37 @@ function promptFor(crop, candidates, check) {
     .replace("%CHECK%", check ? CHECK_HEALTHY : "");
 }
 
+
+// حارس أدلة ثابت في السيرفر: الاسم العام مش تشخيص، حتى لو الموديل تجاهل التعليمات.
+// الصورة لوحدها عمرها ما تطلع توصية مبيد من غير اسم محدد + علامات كفاية.
+const GENERIC_HEADS = ["بقع", "بقعة", "عفن", "احمرار", "اصفرار", "تغير لون", "تغيّر لون", "تشوه", "ذبول", "حشرة", "حشرات", "مشكلة", "مش واضح", "نقص عنصر", "اجهاد", "إجهاد", "اعراض", "أعراض", "ضرر", "تلف"];
+
+function looksGeneric(problem) {
+  const p = String(problem || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").trim();
+  if (!p) return true;
+  const specific = ["بياض", "لفحة", "ندوة", "صدأ", "جرب", "تبقع", "تفحم", "عفن اسود", "عفن رمادى", "انثراكنوز", "تجعد", "تقزم", "تقرح", "تصمغ", "عنكبوت", "اكاروس", "حلم", "تربس", "ذبابه", "ذبابة", "دوده", "دودة", "نيماتودا", "فيروس", "بكتيريا", "سوسه", "سوسة", "قشريه", "قشرية", "حفار", "من "];
+  for (const k of specific) if (p.indexOf(k) >= 0) return false;
+  for (const g of GENERIC_HEADS) {
+    const gn = g.replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+    if (p === gn || p.indexOf(gn) === 0) return true;
+  }
+  return p.length <= 8;
+}
+
+function enforceEvidence(out) {
+  if (!out || out.error) return out;
+  if (out.type === "healthy") return out;
+  if (looksGeneric(out.problem)) {
+    return Object.assign({}, out, {
+      problem: "مش واضح — الأدلة في الصورة مش كفاية",
+      type: "unknown",
+      confidence: Math.min(Number(out.confidence) || 0, 0.35),
+      needs_another_photo: true
+    });
+  }
+  return out;
+}
+
 function normalise(raw, cropAsked) {
   const allowedTypes = ["fungal", "pest", "deficiency", "stress", "healthy", "unknown"];
   const signs = Array.isArray(raw.visual_signs) ? raw.visual_signs : [];
@@ -218,7 +249,7 @@ export default {
       }
       if (out.error) return json(out, 502, origin);
       dayCount += 1;
-      return json(out, 200, origin);
+      return json(enforceEvidence(out), 200, origin);
     }
 
     const model = env.GEMINI_MODEL || MODEL_DEFAULT;
@@ -270,6 +301,6 @@ export default {
     }
 
     dayCount += 1;
-    return json(normalise(parsed, crop), 200, origin);
+    return json(enforceEvidence(normalise(parsed, crop)), 200, origin);
   }
 };

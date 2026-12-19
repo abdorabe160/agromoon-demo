@@ -2336,7 +2336,13 @@
     var treatmentRecord = !healthy && treatmentInfo && treatmentInfo.classes ? treatmentInfo.classes[top.label] : null;
     var officialRef = treatmentInfo && treatmentInfo.reference ? treatmentInfo.reference : null;
     var treatment = null;
-    if (!healthy) {
+    // خطوات الرش بتتعرض بس لما القراءة تكون واثقة. أقل من CONFIDENT الكارت بيتقفل،
+    // ودليل التوصيات بيفضل متاح لوحده (كارت المعرفة + صفحة الدليل).
+    var confidentRead = healthy || top.score >= CONFIDENT;
+    if (!healthy && !confidentRead) {
+      notes.push("درجة القراءة أقل من الحد اللي يسمح بعرض خطوات رش، فالكارت ده استرشادي بس. دليل التوصيات متاح لوحده لما تحدد المحصول والمرض بنفسك أو مع المهندس.");
+    }
+    if (!healthy && confidentRead) {
       var treatmentSteps = treatmentRecord ? treatmentRecord.first_steps : [];
       var bookHref = officialRef && officialRef.book_url ? officialRef.book_url : "";
       if (bookHref && treatmentRecord && treatmentRecord.pdf_page) bookHref += "#page=" + treatmentRecord.pdf_page;

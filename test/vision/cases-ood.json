@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ood-fertilizer-bag",
+  "file": "assets/img/products/am-balanced-20-20-20-te-1kg.jpg",
+  "crop": "tomato",
+  "expect": "not a leaf -> unknown",
+  "family": [],
+  "kind": "guard",
+  "expect_unknown": true
+ },
+ {
+  "id": "ood-fertilizer-bag-2",
+  "file": "assets/img/products/am-potassium-10-10-45-520.jpg",
+  "crop": "potato",
+  "expect": "not a leaf -> unknown",
+  "family": [],
+  "kind": "guard",
+  "expect_unknown": true
+ },
+ {
+  "id": "ood-logo",
+  "file": "assets/img/logo.png",
+  "crop": "grape",
+  "expect": "not a leaf -> unknown",
+  "family": [],
+  "kind": "guard",
+  "expect_unknown": true
+ },
+ {
+  "id": "ood-qr",
+  "file": "assets/img/qr-site.png",
+  "crop": "tomato",
+  "expect": "not a leaf -> unknown",
+  "family": [],
+  "kind": "guard",
+  "expect_unknown": true
+ }
+]

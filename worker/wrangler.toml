@@ -8,3 +8,13 @@ binding = "AI"
 
 [vars]
 CF_VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
+
+# بيئة تجربة: نفس الكود، اسم worker مختلف، عشان نقارن البرومبت الجديد قبل ما يلمس الإنتاج.
+[env.staging]
+name = "agromoon-vision-staging"
+
+[env.staging.ai]
+binding = "AI"
+
+[env.staging.vars]
+CF_VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
