@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var URL_T = "data/treatments.json?v=20261219-13";
-  var URL_K = "data/disease-knowledge.json?v=20261219-75";
+  var URL_K = "data/disease-knowledge.json?v=20261219-78";
   var cropSel = document.getElementById("gd-crop");
   var disSel = document.getElementById("gd-disease");
   var out = document.getElementById("gd-out");
@@ -158,6 +158,18 @@
     pick();
   }
 
+  function param(k) {
+    try { return new URLSearchParams(location.search).get(k) || ""; } catch (e) { return ""; }
+  }
+
+  function syncUrl() {
+    try {
+      var q = "?crop=" + encodeURIComponent(cropSel.value) +
+              "&disease=" + encodeURIComponent(disSel.value);
+      history.replaceState(null, "", location.pathname + q);
+    } catch (e) {}
+  }
+
   function pick() {
     var crop = cropSel.value, dis = disSel.value;
     var entry = (data.entries || []).filter(function (e) {
@@ -169,6 +181,7 @@
         ? entry.products.length + " سطر مسجل في جدول الكتاب لده المرض. الجدول الكامل في صفحة " + entry.page + " فيه منتجات مسجلة أكتر من اللي معروضة."
         : "";
     }
+    syncUrl();
   }
 
   fetch(URL_K, { headers: { Accept: "application/json" } })
@@ -180,6 +193,7 @@
     .then(function (r) { return r.json(); })
     .then(function (j) {
       data = j;
+      var qc = param("crop"), qd = param("disease");
       var crops = [];
       (j.entries || []).forEach(function (e) {
         if (crops.indexOf(e.crop_ar) < 0) crops.push(e.crop_ar);
@@ -191,6 +205,14 @@
         cropSel.appendChild(o);
       });
       fillDiseases();
+      if (qc) {
+        var hasCrop = Array.prototype.some.call(cropSel.options, function (o) { return o.value === qc; });
+        if (hasCrop) { cropSel.value = qc; fillDiseases(); }
+        if (qd) {
+          var hasDis = Array.prototype.some.call(disSel.options, function (o) { return o.value === qd; });
+          if (hasDis) { disSel.value = qd; pick(); }
+        }
+      }
     })
     .catch(function () {
       out.textContent = "";
