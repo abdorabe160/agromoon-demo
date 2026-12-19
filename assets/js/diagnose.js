@@ -16,8 +16,8 @@
   var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
   // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
-  var GATE_URL = "data/book-gate.json?v=20261219-01";
-  var TREAT_URL = "data/treatments.json?v=20261219-02";
+  var GATE_URL = "data/book-gate.json?v=20261219-02";
+  var TREAT_URL = "data/treatments.json?v=20261219-03";
   // القيم دي احتياطية بس؛ القيم الفعلية بتيجي من labels.json → preprocess و answer_min بعد تحميله.
   var RESIZE = 288;
   var CROP = 256;
@@ -847,7 +847,7 @@
 
   function loadBookIndex() {
     if (bookPromise) return bookPromise;
-    bookPromise = fetch("data/book-reference.json?v=20261219-01", { headers: { Accept: "application/json" } })
+    bookPromise = fetch("data/book-reference.json?v=20261219-02", { headers: { Accept: "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error("book " + r.status); return r.json(); })
       .then(function (book) {
         var crops = {};
@@ -2706,7 +2706,7 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261219-01", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261219-02", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
