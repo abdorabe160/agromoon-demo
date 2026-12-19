@@ -1,0 +1,230 @@
+{
+ "summary": {
+  "cases": 11,
+  "scored": 9,
+  "hits": 2,
+  "accuracy_on_scored": 0.222,
+  "vague_with_high_confidence": 2
+ },
+ "rows": [
+  {
+   "id": "t-late-blight",
+   "expect": "late blight",
+   "kind": "disease",
+   "problem": "بقعة بنية",
+   "type": "fungal",
+   "confidence": 0.7,
+   "needs_another_photo": false,
+   "signs": [
+    "ورقة فيها بقعة بنية دائرية",
+    "اللون البني واضح في وسط الورقة",
+    "حواف البقعة مش واضحة",
+    "الورقة مش ملتفة ولا فيها زغب"
+   ],
+   "ms": 7464,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": true
+  },
+  {
+   "id": "t-spider-mites",
+   "expect": "spider mites",
+   "kind": "pest",
+   "problem": "مش واضح",
+   "type": "unknown",
+   "confidence": 0.4,
+   "needs_another_photo": true,
+   "signs": [
+    "ورقة نبات طماطم",
+    "لون الورقة غير متساوٍ",
+    "الورقة مش نضيفة تمامًا",
+    "مش باين عليها علامات مرضية واضحة"
+   ],
+   "ms": 4898,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": true
+  },
+  {
+   "id": "maize-mg",
+   "expect": "magnesium deficiency",
+   "kind": "deficiency",
+   "problem": "نقص عنصر",
+   "type": "deficiency",
+   "confidence": 0.7,
+   "needs_another_photo": false,
+   "signs": [
+    "أوراق فيها خطوط بنية وبنية فاتحة",
+    "بقع بنية على الأوراق",
+    "تغير لون الأوراق من الأخضر إلى البني"
+   ],
+   "ms": 6244,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": true,
+   "vague": false
+  },
+  {
+   "id": "t-early-blight",
+   "expect": "early blight",
+   "kind": "disease",
+   "problem": "بقع بنية على الورقة",
+   "type": "fungal",
+   "confidence": 0.7,
+   "needs_another_photo": false,
+   "signs": [
+    "بقع بنية دائرية على الورقة",
+    "نقط سودا صغيرة داخل البقع"
+   ],
+   "ms": 7218,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": false
+  },
+  {
+   "id": "apple-scab",
+   "expect": "apple scab",
+   "kind": "disease",
+   "problem": "بقع بنية",
+   "type": "fungal",
+   "confidence": 0.7,
+   "needs_another_photo": false,
+   "signs": [
+    "ورقة خضراء فيها بقع بنية داكنة",
+    "البقع متوزعة على سطح الورقة",
+    "حواف الورقة سليمة"
+   ],
+   "ms": 4820,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": true
+  },
+  {
+   "id": "squash-pm",
+   "expect": "powdery mildew",
+   "kind": "disease",
+   "problem": "مش واضح",
+   "type": "unknown",
+   "confidence": 0.4,
+   "needs_another_photo": true,
+   "signs": [
+    "ورقة خضراء",
+    "مش واضحة المشكلة",
+    "ممكن يكون فيها حشرات صغيرة"
+   ],
+   "ms": 3708,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": true
+  },
+  {
+   "id": "potato-lb",
+   "expect": "late blight",
+   "kind": "disease",
+   "problem": "عفن",
+   "type": "fungal",
+   "confidence": 0.8,
+   "needs_another_photo": false,
+   "signs": [
+    "بقعة بنية على الورقة",
+    "الورقة فيها تغير لون واضح"
+   ],
+   "ms": 3326,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": false
+  },
+  {
+   "id": "grape-erineum",
+   "expect": "erineum mite",
+   "kind": "pest",
+   "problem": "أكاروس الحلم",
+   "type": "pest",
+   "confidence": 0.8,
+   "needs_another_photo": false,
+   "signs": [
+    "انتفاخات بارزة على سطح الورقة",
+    "زغب أبيض على السطح السفلي للورقة",
+    "تغير في شكل الورقة مع وجود نقاط صغيرة بارزة"
+   ],
+   "ms": 3947,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": true,
+   "vague": false
+  },
+  {
+   "id": "grape-interveinal",
+   "expect": "leafroll/virus or K deficiency (NOT black rot)",
+   "kind": "notblackrot",
+   "problem": "احمرار بين العروق",
+   "type": "stress",
+   "confidence": 0.6,
+   "needs_another_photo": false,
+   "signs": [
+    "احمرار منتشر بين العروق",
+    "العروق نفسها خضراء",
+    "تغيّر لون غير متساوي في الورقة"
+   ],
+   "ms": 3772,
+   "http": 200,
+   "error": null,
+   "scored": true,
+   "hit": false,
+   "vague": false
+  },
+  {
+   "id": "corn-cobs",
+   "expect": "not a leaf -> unknown",
+   "kind": "guard",
+   "problem": "الصورة مش ورقة نبات",
+   "type": "unknown",
+   "confidence": 0.2,
+   "needs_another_photo": true,
+   "signs": [
+    "الصورة مش ورقة نبات، دي صورة كوز ذرة",
+    "مفيش أعراض مرضية ظاهرة"
+   ],
+   "ms": 4401,
+   "http": 200,
+   "error": null,
+   "scored": false,
+   "hit": null,
+   "vague": false
+  },
+  {
+   "id": "cotton-leaf",
+   "expect": "unsupported crop leaf",
+   "kind": "guard",
+   "problem": "حشرة",
+   "type": "pest",
+   "confidence": 0.8,
+   "needs_another_photo": true,
+   "signs": [
+    "ورقة متقطعة ومبتلعة",
+    "حشرات صغيرة على الورقة",
+    "تقطيع غير منتظم في الورقة"
+   ],
+   "ms": 5216,
+   "http": 200,
+   "error": null,
+   "scored": false,
+   "hit": null,
+   "vague": false
+  }
+ ]
+}

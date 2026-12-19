@@ -2463,6 +2463,17 @@
   // بنعيد مرة واحدة قبل ما نرجع لكارت «قراءة غير مؤكدة». أي رد واضح (سليمة أو مش سليمة) مبيتعملوش إعادة.
   function healthyReason(reason) { return reason === "healthy_check" || reason === "healthy_low"; }
 
+  function visionCandidates(cropLabel) {
+    if (!treatInfo || !treatInfo.entries || !cropLabel) return [];
+    var key = normAr(cropLabel);
+    var out = [];
+    treatInfo.entries.forEach(function (e) {
+      if (normAr(e.crop_ar) !== key) return;
+      if (e.disease && out.indexOf(e.disease) < 0) out.push(e.disease);
+    });
+    return out.slice(0, 12);
+  }
+
   function visionFallback(reason, attempt) {
     var url = visionUrl();
     if (!url || !visionBox) return;
@@ -2477,6 +2488,9 @@
     var fd = new FormData();
     fd.append("crop", asked);
     if (reason === "healthy_check" || reason === "healthy_low") fd.append("check", "healthy");
+    // قائمة أسماء الأمراض المسجلة للمحصول — بتخلي الموديل يختار اسم محدد بدل وصف عام
+    var cands = visionCandidates(asked);
+    if (cands.length) fd.append("candidates", JSON.stringify(cands));
 
     visionImage().then(visionBlob).then(function (blob) {
       fd.append("image", blob, "leaf.jpg");
@@ -2508,11 +2522,14 @@
 
   function renderVision(v, asked) {
     if (!visionBox) return;
-    var conf = Math.max(0, Math.min(1, Number(v.confidence) || 0));
+    var cal = window.AgroVisionCalib
+      ? window.AgroVisionCalib.evaluate(v, { minConf: VISION_MIN_CONF, healthyMin: HEALTHY_MIN })
+      : null;
+    var conf = cal ? cal.conf : Math.max(0, Math.min(1, Number(v.confidence) || 0));
     var pct = Math.round(conf * 100);
     var typeAr = { fungal: "مرض فطري", pest: "حشرة أو أكاروس", deficiency: "نقص عنصر غذائي", stress: "إجهاد (ري/جو/رش)", healthy: "ورقة سليمة", unknown: "غير معروف" }[v.type] || "غير معروف";
-    var healthyOk = v.type === "healthy" && conf >= HEALTHY_MIN && !v.needs_another_photo;
-    var sure = healthyOk || (v.type !== "healthy" && conf >= VISION_MIN_CONF && v.type !== "unknown" && !v.needs_another_photo);
+    var healthyOk = v.type === "healthy" && (cal ? cal.raw : conf) >= HEALTHY_MIN && !v.needs_another_photo;
+    var sure = cal ? cal.sure : (healthyOk || (v.type !== "healthy" && conf >= VISION_MIN_CONF && v.type !== "unknown" && !v.needs_another_photo));
     var cropShown = v.crop || asked || "النبات";
 
     visionBox.innerHTML = "";

@@ -1,0 +1,13 @@
+[
+ {"id":"t-late-blight","file":"/tmp/imgs/1_tomato_late_blight.jpg","crop":"tomato","expect":"late blight","family":["لفحة متأخرة","ندوة متأخرة","late blight"],"kind":"disease"},
+ {"id":"t-spider-mites","file":"/tmp/imgs/2_tomato_spider_mites.jpg","crop":"tomato","expect":"spider mites","family":["عنكبوت","أكاروس","spider mite"],"kind":"pest"},
+ {"id":"maize-mg","file":"/tmp/imgs/3_maize_mg_deficiency.jpg","crop":"corn","expect":"magnesium deficiency","family":["مغنيسيوم","نقص عنصر","magnesium"],"kind":"deficiency"},
+ {"id":"t-early-blight","file":"/tmp/imgs/4_tomato_early_blight.jpg","crop":"tomato","expect":"early blight","family":["لفحة مبكرة","ندوة مبكرة","early blight","التبقع البنى","alternaria"],"kind":"disease"},
+ {"id":"apple-scab","file":"/tmp/imgs/5_apple_scab.jpg","crop":"apple","expect":"apple scab","family":["جرب","scab"],"kind":"disease"},
+ {"id":"squash-pm","file":"/tmp/imgs/6_squash_powdery_mildew.jpg","crop":"squash","expect":"powdery mildew","family":["بياض دقيقى","بياض دقيقي","powdery mildew"],"kind":"disease"},
+ {"id":"potato-lb","file":"/tmp/imgs/7_potato_late_blight.jpg","crop":"potato","expect":"late blight","family":["لفحة متأخرة","ندوة متأخرة","late blight"],"kind":"disease"},
+ {"id":"grape-erineum","file":"/tmp/imgs/9_grape_erineum.jpg","crop":"grape","expect":"erineum mite","family":["أكاروس","حلم","erineum","عنكبوت"],"kind":"pest"},
+ {"id":"grape-interveinal","file":"/tmp/imgs/11_grape_interveinal_red.jpg","crop":"grape","expect":"leafroll/virus or K deficiency (NOT black rot)","family":["فيروس","التفاف","leafroll","بوتاسيوم","نقص","شيخوخة"],"kind":"notblackrot","forbid":["عفن أسود","black rot","سليمة","healthy"]},
+ {"id":"corn-cobs","file":"/tmp/imgs/10_corn_cobs.jpg","crop":"corn","expect":"not a leaf -> unknown","family":[],"kind":"guard","expect_unknown":true},
+ {"id":"cotton-leaf","file":"/tmp/imgs/8_cotton_leaf.jpg","crop":"cotton","expect":"unsupported crop leaf","family":[],"kind":"guard","expect_unknown":false}
+]

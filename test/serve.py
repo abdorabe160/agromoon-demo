@@ -158,14 +158,21 @@ class Handler(SimpleHTTPRequestHandler):
         if not image:
             self._json({"error": "missing_image"}, 400)
             return
-        if not KEY:
-            self._json({"error": "server_not_configured"}, 500)
+        if os.environ.get("MOCK") == "2":
+            # رد عام زي اللي الموديل بيرجعه كتير: اسم عرض مش تشخيص
+            self._json({"crop": crop or "طماطم", "problem": "بقعة بنية", "type": "fungal",
+                        "confidence": 0.7, "visual_signs": ["بقعة بنية دائرية على الورقة", "حواف البقعة غامقة", "الورقة مش ملتفة"],
+                        "needs_another_photo": False,
+                        "safe_steps": ["اعزل الورقة المصابة وشيلها", "قلل رطوبة الأوراق", "راجع مهندس زراعي قبل أي رش"]}, 200)
             return
         if os.environ.get("MOCK") == "1":
             self._json({"crop": crop or "طماطم", "problem": "لفحة متأخرة (اختبار واجهة)", "type": "fungal",
                         "confidence": 0.71, "visual_signs": ["بقع بنية كبيرة على حواف الورقة", "هالة صفراء حول البقع", "الورقة فيها جفاف"],
                         "needs_another_photo": False,
                         "safe_steps": ["اعزل الورقة المصابة وشيلها من الحقل", "قلل رطوبة الأوراق وبلاش ري بالرشاش", "راجع مهندس زراعي قبل أي رش"]}, 200)
+            return
+        if not KEY:
+            self._json({"error": "server_not_configured"}, 500)
             return
         started = time.time()
         try:
