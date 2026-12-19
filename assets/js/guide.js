@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var URL_T = "data/treatments.json?v=20261219-13";
-  var URL_K = "data/disease-knowledge.json?v=20261219-15";
+  var URL_K = "data/disease-knowledge.json?v=20261219-16";
   var cropSel = document.getElementById("gd-crop");
   var disSel = document.getElementById("gd-disease");
   var out = document.getElementById("gd-out");
@@ -47,11 +47,12 @@
 
   var kdata = null;
 
-  function kRow(label, value, page) {
+  function kRow(label, value, page, clip) {
     var d = document.createElement("div");
     d.className = "dx-k-row";
     var b = document.createElement("b");
     b.textContent = label;
+    if (clip) b.setAttribute("data-clip", clip);
     d.appendChild(b);
     if (Array.isArray(value)) {
       var ul = document.createElement("ul");
@@ -66,6 +67,7 @@
       var p = document.createElement("p");
       p.className = "dx-k-text";
       p.textContent = value;
+      if (clip && value === "غير موثق") p.setAttribute("data-clip", "kn-undocumented");
       d.appendChild(p);
     }
     return d;
@@ -80,17 +82,18 @@
     var wrap = document.createElement("div");
     wrap.className = "dx-know";
     var h = document.createElement("h4");
-    h.textContent = "علامات تمييز المرض وظروفه ووقايته — من الكتاب صفحة " + k.page;
+    h.textContent = "علامات تمييز المرض وظروفه ووقايته — من الكتاب";
     wrap.appendChild(h);
-    wrap.appendChild(kRow("علامات الإصابة فى الحقل", k.signs && k.signs.length ? k.signs : "غير موثق"));
-    wrap.appendChild(kRow("وقت ظهور الإصابة", k.timing || "غير موثق"));
-    wrap.appendChild(kRow("ظروف انتشار المرض", k.conditions || "غير موثق"));
-    wrap.appendChild(kRow("الوقاية والمقاومة الثقافية", k.cultural && k.cultural.length ? k.cultural : (k.cultural || "غير موثق")));
-    wrap.appendChild(kRow("توقيت المكافحة", k.control_timing || "غير موثق"));
+    wrap.appendChild(kRow("علامات الإصابة فى الحقل", k.signs && k.signs.length ? k.signs : "غير موثق", k.page, "kn-signs"));
+    wrap.appendChild(kRow("وقت ظهور الإصابة", k.timing || "غير موثق", k.page, "kn-timing"));
+    wrap.appendChild(kRow("ظروف انتشار المرض", k.conditions || "غير موثق", k.page, "kn-conditions"));
+    wrap.appendChild(kRow("الوقاية والمقاومة الثقافية", k.cultural && k.cultural.length ? k.cultural : (k.cultural || "غير موثق"), k.page, "kn-cultural"));
+    wrap.appendChild(kRow("توقيت المكافحة", k.control_timing || "غير موثق", k.page, "kn-control"));
     var srcWrap = document.createElement("div");
     srcWrap.className = "dx-k-src";
     var srcLab = document.createElement("span");
     srcLab.textContent = "المراجع: ";
+    srcLab.setAttribute("data-clip", "kn-sources");
     srcWrap.appendChild(srcLab);
     (k.sources || [{ type: "book", page: k.page }]).forEach(function (s, i) {
       if (i) srcWrap.appendChild(document.createTextNode(" · "));
