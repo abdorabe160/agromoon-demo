@@ -148,3 +148,11 @@
 .dx-doc-buy{margin:10px 0 0;color:var(--ink-2);font-size:.8rem}
 .dx-doc-warn{margin-top:12px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(255,196,0,.08);border:1px solid rgba(255,196,0,.35);color:#ffe2a3;font-size:.82rem;line-height:1.6}
 .dx-doc-warn strong{color:#ffd166}
+
+/* دليل التوصيات */
+.gd-pickers{display:grid;gap:12px;margin:18px 0 16px}
+@media(min-width:640px){.gd-pickers{grid-template-columns:1fr 1fr}}
+.gd-field{display:grid;gap:6px}
+.gd-field>span{color:var(--ink-3);font-size:.8rem}
+.gd-select{width:100%;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink-1);font-family:inherit;font-size:.95rem}
+.gd-empty{padding:14px;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink-2);font-size:.9rem}
