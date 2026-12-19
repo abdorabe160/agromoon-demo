@@ -35,7 +35,7 @@ SCHEMA = {
     "required": ["crop", "problem", "type", "confidence", "visual_signs", "needs_another_photo", "safe_steps"],
 }
 
-PROMPT = """أنت مساعد تشخيص زراعي لمزارع مصري. الصورة صورة ورقة أو نبات فيها مشكلة.
+PROMPT_V1 = """أنت مساعد تشخيص زراعي لمزارع مصري. الصورة صورة ورقة أو نبات فيها مشكلة.
 المحصول اللي اختاره المزارع: %CROP%
 
 اقرا الصورة وارجع النتيجة بالمخطط المطلوب، وكل النصوص بالعربي المصري البسيط:
@@ -50,14 +50,59 @@ PROMPT = """أنت مساعد تشخيص زراعي لمزارع مصري. ال�
 لو الصورة مش نبات أو مش ورقة نبات: type = unknown، problem = "الصورة مش واضحة كنبات"، needs_another_photo = true.
 متخمنش اسم مرض بثقة عالية من غير علامات واضحة في الصورة."""
 
+PROMPT_V2 = 'أنت مساعد تشخيص زراعي لمزارع مصري. الصورة صورة ورقة أو نبات فيها مشكلة.\nالمحصول اللي اختاره المزارع: %CROP%\n%CANDS%\nالمطلوب منك تشخيص باسم محدد، مش وصف عام:\n- ممنوع تحط في problem وصف عام زي «بقعة بنية» أو «بقع» أو «عفن» أو «احمرار» أو «اصفرار» أو «تغير لون» أو «حشرة» أو «مشكلة». لازم اسم مرض أو حشرة أو نقص عنصر معروف.\n- لو في قائمة مرشحين فوق، اختار منها بالظبط الاسم اللي أقرب للي شايفه. لو مفيش قائمة، اكتب الاسم المتعارف عليه بالعربي المصري.\n- لو مش قادر تحدد اسم محدد من العلامات اللي شايفها: problem = "مش واضح"، type = "unknown"، confidence أصغر من 0.35، needs_another_photo = true.\n- قيم confidence كده: 0.85–0.95 لو فيه علامتين مميزتين أو أكتر للمرض وواضحين في الصورة؛ 0.65–0.8 لو علامة قوية واحدة؛ 0.45–0.6 لو العلامات موحية بس؛ أقل من 0.45 لو مش متأكد.\n- visual_signs: من 2 لـ 4 نقاط تصف اللي شايفه في الصورة نفسها، وفيها علامة واحدة على الأقل هى سبب تسمية المرض.\n- safe_steps: من 2 لـ 5 خطوات آمنة عملية. ممنوع تذكر أي اسم مبيد أو جرعة أو مادة كيميائية؛ قل "راجع مهندس زراعي أو ملصق العبوة" بدلًا من كده.\n- crop: المحصول اللي تشوفه فعلًا في الصورة (لو مختلف عن اللي اختاره المزارع، اكتب اللي تشوفه).\n\nلو الصورة مش نبات أو مش ورقة نبات: type = unknown، problem = "الصورة مش ورقة نبات"، needs_another_photo = true، confidence أصغر من 0.3.\nلو الصورة كوز أو ثمرة أو ساق أو تربة أو إيد أو نبات كامل من بعيد: متشخصش أي مرض ورقة ومتذكرش اسم مرض خالص.\n\nقواعد «سليمة» — مهمة جدًا:\n- type = healthy و problem = "الورقة سليمة" بس لو الورقة نضيفة فعلًا: مفيش انتفاخ ولا بثور ولا زغب ولا بقع ولا تغيّر في اللون أو الملمس.\n- ممنوع تقول سليمة لو شايف أي انتفاخ (بثور) أو زغب أو بقع أو خطوط أو تجاعيد غير طبيعية، حتى لو خفيفة أو على جزء صغير من الورقة. في الحالة دي لازم تحدد المشكلة (pest أو fungal) وتقول العلامات اللي شوفتها.\n- الأكاروس والبياض الزغبي بيبدأوا خفيف وباينين كأن الورقة سليمة من بعيد. بص على السطحين: الانتفاخات البارزة من فوق ومعاها زغب على السفلي علامة إصابة مش سلامة.\n- للعنب تحديدًا: انتفاخات على السطح العلوي وتحت الورقة زغب أبيض أو لبني كثيف = أكاروس الحلم (pest، problem: "أكاروس الحلم"). بقع صفراء باهتة على العلوي مع زغب رمادي أو أبيض = البياض الزغبي (fungal، problem: "بياض زغبي"). الاتنين مش سليمة، ومتقولش عنهم سليمة أبدًا.\nقواعد تفريق مهمة (لما الصورة فيها تغيّر لون مش بقع):\n- احمرار أو اصفرار بين العروق في ورق العنب مش «عفن أسود». لازم تفرّق كده:\n  * العفن الأسود: بقع بنية دائرية واضحة على الورقة، وجواها نقط سودا صغيرة (أجسام الفطر)، والحافة بتبقى بنية غامقة.\n  * فيروس الالتفاف (leafroll): احمرار (أو اصفرار في الأصناف البيضا) بين العروق، والعروق نفسها تفضل خضرا، والورقة بتلتف لتحت وتتقصف، من غير أي بقع أو نقط سودا.\n  * نقص البوتاسيوم: احتراق على حواف الورقة مع اصفرار أو احمرار بين العروق، وبيبدأ في الأوراق القديمة الأول.\n  * الشيخوخة الطبيعية: تغيّر لون متساوي في أوراق القاعدة في آخر الموسم من غير بقع ولا التفاف.\n  لو الأعراض بين العروق من غير بقع ونقط سودا: متقولش «عفن أسود». اكتب أقرب سبب (فيروس أو نقص بوتاسيوم أو شيخوخة) واذكر إن التأكيد محتاج فحص معملي أو مهندس.\n- نفس المبدأ في أي محصول: تغيّر لون منتشر بين العروق ≠ بقعة مرضية. البقعة ليها حدود وحافة، والنقص أو الفيروس منتشر ومتماثل على الورقة.\n%CHECK%'
+CANDS_BLOCK = '\nقائمة أسماء الأمراض والآفات المسجلة للمحصول ده في دليل التوصيات (اختار منها لو ممكن):\n%LIST%\n'
+PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "v2")
 
-def call_gemini(image_bytes, mime, crop):
+
+def prompt_for(crop, candidates, check):
+    if PROMPT_VERSION == "v1":
+        return PROMPT_V1.replace("%CROP%", crop or "غير محدد")
+    lst = [c for c in (candidates or []) if c][:12]
+    cands = CANDS_BLOCK.replace("%LIST%", "\n".join("- " + str(c)[:60] for c in lst)) if lst else ""
+    return PROMPT_V2.replace("%CROP%", crop or "غير محدد").replace("%CANDS%", cands).replace("%CHECK%", "")
+
+
+
+GENERIC_HEADS = ["بقع", "بقعة", "عفن", "احمرار", "اصفرار", "تغير لون", "تشوه", "ذبول", "حشرة", "حشرات", "مشكلة", "مش واضح", "نقص عنصر", "إجهاد", "أعراض", "ضرر", "تلف"]
+SPECIFIC = ["بياض", "لفحة", "ندوة", "صدأ", "جرب", "تبقع", "تفحم", "انثراكنوز", "تجعد", "تقزم", "تقرح", "تصمغ", "عنكبوت", "أكاروس", "اكاروس", "حلم", "تربس", "ذبابة", "دودة", "نيماتودا", "فيروس", "بكتيريا", "سوسة", "قشرية", "حفار"]
+
+
+def _norm(t):
+    t = str(t or "")
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ى", "ي"), ("ة", "ه")):
+        t = t.replace(a, b)
+    return " ".join(t.split())
+
+
+def looks_generic(problem):
+    p = _norm(problem)
+    if not p:
+        return True
+    if any(_norm(k) in p for k in SPECIFIC):
+        return False
+    if any(p == _norm(g) or p.startswith(_norm(g)) for g in GENERIC_HEADS):
+        return True
+    return len(p) <= 8
+
+
+def enforce_evidence(out):
+    if not out or out.get("error") or out.get("type") == "healthy":
+        return out
+    if looks_generic(out.get("problem")):
+        out = dict(out)
+        out.update({"problem": "مش واضح — الأدلة في الصورة مش كفاية", "type": "unknown",
+                    "confidence": min(float(out.get("confidence") or 0), 0.35), "needs_another_photo": True})
+    return out
+
+
+def call_gemini(image_bytes, mime, crop, candidates=None):
     import base64
     body = {
         "contents": [{
             "role": "user",
             "parts": [
-                {"text": PROMPT.replace("%CROP%", crop or "غير محدد")},
+                {"text": prompt_for(crop, candidates)},
                 {"inline_data": {"mime_type": mime, "data": base64.b64encode(image_bytes).decode()}},
             ],
         }],
@@ -145,7 +190,7 @@ class Handler(SimpleHTTPRequestHandler):
         msg = BytesParser(policy=email_policy).parsebytes(
             b"Content-Type: " + ctype.encode() + b"\r\n\r\n" + raw
         )
-        image, mime, crop = None, "", ""
+        image, mime, crop, candidates = None, "", "", []
         for part in msg.walk():
             if part.get_content_maintype() == "multipart":
                 continue
@@ -155,6 +200,11 @@ class Handler(SimpleHTTPRequestHandler):
                 mime = part.get_content_type()
             elif name == "crop":
                 crop = (part.get_payload(decode=True) or b"").decode("utf-8", "replace").strip()
+            elif name == "candidates":
+                try:
+                    candidates = json.loads((part.get_payload(decode=True) or b"[]").decode("utf-8", "replace"))
+                except Exception:
+                    candidates = []
         if not image:
             self._json({"error": "missing_image"}, 400)
             return
@@ -176,7 +226,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         started = time.time()
         try:
-            result = normalise(call_gemini(image, mime or "image/jpeg", crop), crop)
+            result = enforce_evidence(normalise(call_gemini(image, mime or "image/jpeg", crop, candidates), crop))
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", "replace")[:300]
             self._json({"error": "upstream_error", "status": e.code, "detail": body}, 502)
