@@ -2028,6 +2028,68 @@
      }
     }
    ]
+  },
+  {
+   "crop": "tomato",
+   "crop_ar": "الطماطم",
+   "disease": "حشرة توتا أبسليوتا",
+   "page": 67,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "1364",
+     "trade": "أجرى WG%50",
+     "active": "Bacillus Thuringiensis",
+     "dose": "500 جم/فدان",
+     "who": "U",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1109",
+     "trade": "أفيرم SG%5",
+     "active": "Emamectin benzoate",
+     "dose": "120 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 5,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.02,
+      "epa": 0.007
+     }
+    },
+    {
+     "reg": "1394",
+     "trade": "اكيو EC%10",
+     "active": "Novaluron",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 1,
+      "eu": 1,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1829",
+     "trade": "الفيردي SC%24",
+     "active": "Metafumizone",
+     "dose": "100 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.6,
+      "eu": 0.6,
+      "epa": 0.6
+     }
+    }
+   ]
   }
  ],
  "next_round": {
