@@ -1655,7 +1655,7 @@
   },
   {
    "crop": "mango",
-   "crop_ar": "الماجنو",
+   "crop_ar": "المانجو",
    "disease": "البق الدقيقى",
    "page": 213,
    "kind": "حشرات",
@@ -1677,7 +1677,7 @@
   },
   {
    "crop": "mango",
-   "crop_ar": "الماجنو",
+   "crop_ar": "المانجو",
    "disease": "الحشرات القشرية",
    "page": 214,
    "kind": "حشرات",
@@ -1712,7 +1712,7 @@
   },
   {
    "crop": "mango",
-   "crop_ar": "الماجنو",
+   "crop_ar": "المانجو",
    "disease": "ذباب الفاكهة",
    "page": 214,
    "kind": "حشرات",
@@ -1747,7 +1747,7 @@
   },
   {
    "crop": "mango",
-   "crop_ar": "الماجنو",
+   "crop_ar": "المانجو",
    "disease": "البياض الدقيقى",
    "page": 215,
    "kind": "فطريات",
@@ -1808,7 +1808,7 @@
   },
   {
    "crop": "mango",
-   "crop_ar": "الماجنو",
+   "crop_ar": "المانجو",
    "disease": "لفحة الأزهار الأنثراكنوز",
    "page": 217,
    "kind": "فطريات",
@@ -5598,6 +5598,884 @@
       "codex": 1,
       "eu": 0.5,
       "epa": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "crop": "cauliflower",
+   "crop_ar": "القرنبيط",
+   "disease": "دودة ورق القطن",
+   "page": 184,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "3827",
+     "trade": "اجروميكم WG%5.7",
+     "active": "Emamectin benzoate",
+     "dose": "60 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.003,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "3908",
+     "trade": "ايمانزو EC%2.3",
+     "active": "Emamectin benzoate",
+     "dose": "230 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.003,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "3991",
+     "trade": "كريزلر WG%5.7",
+     "active": "Emamectin benzoate",
+     "dose": "60 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 9,
+     "mrl": {
+      "codex": null,
+      "eu": 0.003,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "4037",
+     "trade": "رايو WG%5.7",
+     "active": "Emamectin benzoate",
+     "dose": "60 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.003,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "4068",
+     "trade": "جيتانو WG%5.7",
+     "active": "Emamectin benzoate",
+     "dose": "60 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.003,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "4453",
+     "trade": "كواند WG%5.7",
+     "active": "Emamectin benzoate",
+     "dose": "60 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.003,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "4967",
+     "trade": "بلندو-اكسترا EW%10",
+     "active": "Beta-Cyfluthrin",
+     "dose": "60 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 0.08,
+      "eu": 0.01,
+      "epa": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "crop": "cauliflower",
+   "crop_ar": "القرنبيط",
+   "disease": "الذبابة البيضاء",
+   "page": 185,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "3303",
+     "trade": "روبيك WP%50",
+     "active": "Acetamiprid 22.7% + Bifenthrin 27.3%",
+     "dose": "25 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 0.4,
+      "eu": 0.06,
+      "epa": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "crop": "cauliflower",
+   "crop_ar": "القرنبيط",
+   "disease": "العفن الأبيض الأسكلروتينى",
+   "page": 186,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "4271",
+     "trade": "بوجاتى SC%50",
+     "active": "Fluazinam",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": 0.01
+     }
+    }
+   ]
+  },
+  {
+   "crop": "artichoke",
+   "crop_ar": "الخرشوف",
+   "disease": "دودة ورق القطن",
+   "page": 187,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "4436",
+     "trade": "ايجى سيكت EC%5",
+     "active": "Lambda-Cyhalothrin",
+     "dose": "200 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 15,
+     "mrl": {
+      "codex": null,
+      "eu": 0.15,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "spinach",
+   "crop_ar": "السبانخ",
+   "disease": "دودة ورق القطن",
+   "page": 189,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "3303",
+     "trade": "روبيك WP%50",
+     "active": "Acetamiprid 22.7% + Bifenthrin 27.3%",
+     "dose": "25 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": 0.6,
+      "epa": 3
+     }
+    },
+    {
+     "reg": "4551",
+     "trade": "فلاكـس-اكسترا SC%15",
+     "active": "Indoxacarb",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 5,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": 14
+     }
+    }
+   ]
+  },
+  {
+   "crop": "strawberry",
+   "crop_ar": "الفراولة",
+   "disease": "العنكبوت الأحمر",
+   "page": 191,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "1691",
+     "trade": "جرميك جولد SC%8.4",
+     "active": "Abamectin",
+     "dose": "60 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 0.15,
+      "eu": 0.15,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "2935",
+     "trade": "اكارى نيل WP%20",
+     "active": "Pyridaben",
+     "dose": "100 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 3,
+     "mrl": {
+      "codex": null,
+      "eu": 0.05,
+      "epa": 2.5
+     }
+    },
+    {
+     "reg": "1215",
+     "trade": "أوبيرون SC%24",
+     "active": "Spiromesifen",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.02,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4489",
+     "trade": "سيدر جولد ماكس SC%20",
+     "active": "Etoxazole",
+     "dose": "15 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 15,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "protected",
+   "crop_ar": "الزراعات المحمية",
+   "disease": "نيماتودا التربة (معقمات)",
+   "page": 196,
+   "kind": "نيماتودا",
+   "products": [
+    {
+     "reg": "1747",
+     "trade": "أجروميلسون ان اى EC%94.1",
+     "active": "1,3 Dichloropropene 60.8% + Chloropicrin 33.3%",
+     "dose": "31.3 سم3/متر2 (تعقيم تربة أراضى مفتوحة)",
+     "who": "Mod II",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "1965",
+     "trade": "بلادين EC%94.8",
+     "active": "Dimethyl disulfide",
+     "dose": "50 جم/متر2 (تعقيم تربة أراضى مفتوحة)",
+     "who": "Mod II",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1469",
+     "trade": "سناالى SL%51",
+     "active": "Metam Sodium",
+     "dose": "100 سم3/متر2 (تعقيم تربة - صوب)",
+     "who": "Mod II",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": 0.1,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "protected",
+   "crop_ar": "الزراعات المحمية",
+   "disease": "نيماتودا التربة (مكافحة)",
+   "page": 197,
+   "kind": "نيماتودا",
+   "products": [
+    {
+     "reg": "594",
+     "trade": "راجبى GR%10",
+     "active": "Cadusafos",
+     "dose": "5 جم/متر2 (الصوب)",
+     "who": "Mod II",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1099",
+     "trade": "راجبى CS%20",
+     "active": "Cadusafos",
+     "dose": "2.5 سم3/متر2 (الصوب)",
+     "who": "Mod II",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "turf",
+   "crop_ar": "المسطحات الخضراء",
+   "disease": "آفات المسطحات الخضراء",
+   "page": 198,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "2495",
+     "trade": "دولف اكس EC%5",
+     "active": "Lambda-cyhalothrin",
+     "dose": "375 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    },
+    {
+     "reg": "3511",
+     "trade": "تريو SE%20",
+     "active": "Etoxazole 10% + Fenpropathrin 10%",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4674",
+     "trade": "سكار بلس SC%30",
+     "active": "Buprofezin 10% + Imidacloprid 20%",
+     "dose": "200 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "turf",
+   "crop_ar": "المسطحات الخضراء",
+   "disease": "تبقع أوراق",
+   "page": 198,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "2346",
+     "trade": "هيدواى EC%16.65",
+     "active": "Azoxystrobin 6.25% + Propiconazole 10.4%",
+     "dose": "3.75 لتر/فدان",
+     "who": "U",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1706",
+     "trade": "ديسنيت SC%32.5",
+     "active": "Azoxystrobin 20% + Difenoconazole 12.5%",
+     "dose": "3.75 لتر/فدان",
+     "who": "Low III",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "citrus",
+   "crop_ar": "الموالح",
+   "disease": "الأشنات",
+   "page": 208,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "1571",
+     "trade": "اسيكوب WP%85",
+     "active": "Copper oxychloride",
+     "dose": "300 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 20,
+      "epa": null
+     }
+    },
+    {
+     "reg": "602",
+     "trade": "كوبرا 4,3 WP%84.3",
+     "active": "Copper oxychloride",
+     "dose": "300 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 20,
+     "mrl": {
+      "codex": null,
+      "eu": 20,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "citrus",
+   "crop_ar": "الموالح",
+   "disease": "التصمغ",
+   "page": 208,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "45",
+     "trade": "الابيت WP%80",
+     "active": "Fosetyl-Aluminium",
+     "dose": "250 جم/100 لتر ماء (رش)",
+     "who": "U",
+     "phi_days": 75,
+     "mrl": {
+      "codex": null,
+      "eu": 75,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1919",
+     "trade": "فاسترتو WP%80",
+     "active": "Fosetyl-Aluminium",
+     "dose": "1 كجم/فدان (دهان)",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 75,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "citrus",
+   "crop_ar": "الموالح",
+   "disease": "أعفان الثمار بعد الجمع",
+   "page": 209,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "4869",
+     "trade": "تيتيكاوى SC%50",
+     "active": "Thiabendazole",
+     "dose": "900 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 7,
+      "eu": 7,
+      "epa": 10
+     }
+    }
+   ]
+  },
+  {
+   "crop": "citrus",
+   "crop_ar": "الموالح",
+   "disease": "نيماتودا التدهور البطئ (في الأشجار المثمرة)",
+   "page": 210,
+   "kind": "نيماتودا",
+   "products": [
+    {
+     "reg": "594",
+     "trade": "راجبى GR%10",
+     "active": "Cadusafos",
+     "dose": "24 كجم/فدان نثراً على سطح التربة والخبط جيدا والرى بعد المعاملة خلال فبراير ومارس",
+     "who": "Mod II",
+     "phi_days": 100,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "122",
+     "trade": "فايديت SL%24",
+     "active": "Oxamyl",
+     "dose": "4 لتر/فدان (مرتين)",
+     "who": "High Ib",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 5,
+      "eu": 0.01,
+      "epa": 3
+     }
+    }
+   ]
+  },
+  {
+   "crop": "citrus",
+   "crop_ar": "الموالح",
+   "disease": "نيماتودا التدهور البطئ (في الغرس الحديث)",
+   "page": 211,
+   "kind": "نيماتودا",
+   "products": [
+    {
+     "reg": "564",
+     "trade": "فايديت GR%10",
+     "active": "Oxamyl",
+     "dose": "25 كجم/فدان",
+     "who": "Mod II",
+     "phi_days": 35,
+     "mrl": {
+      "codex": 5,
+      "eu": 0.01,
+      "epa": 3
+     }
+    }
+   ]
+  },
+  {
+   "crop": "citrus",
+   "crop_ar": "الموالح",
+   "disease": "عفن السرة (البرتقال)",
+   "page": 212,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "2113",
+     "trade": "ديبيرو EC%30",
+     "active": "Difenoconazole 15% + Propiconazole 15%",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 15,
+     "mrl": {
+      "codex": 0.6,
+      "eu": 0.6,
+      "epa": 0.68
+     }
+    },
+    {
+     "reg": "1274",
+     "trade": "هيبو كوفر SC%62",
+     "active": "Copper hydroxide",
+     "dose": "125 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 20,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4956",
+     "trade": "اماريد WG%38",
+     "active": "Boscalid 25.2% + Pyraclostrobin 12.8%",
+     "dose": "50 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 2,
+      "eu": 2,
+      "epa": 2
+     }
+    }
+   ]
+  },
+  {
+   "crop": "mango",
+   "crop_ar": "المانجو",
+   "disease": "العفن الهبابى",
+   "page": 218,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "1256",
+     "trade": "ستاركوير WP%50",
+     "active": "Copper oxychloride",
+     "dose": "300 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 90,
+     "mrl": {
+      "codex": null,
+      "eu": 20,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "date_palm",
+   "crop_ar": "النخيل",
+   "disease": "سوسة النخيل الحمراء",
+   "page": 237,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "1468",
+     "trade": "هاتشى EC%15",
+     "active": "Tolfenpyrad",
+     "dose": "3 سم3/1 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4642",
+     "trade": "بالميتو جولد EC%25",
+     "active": "Citronella oil 5% + Jasmine oil 5% + Mineral oil 15%",
+     "dose": "60 سم3/1 لتر ماء (حقن)",
+     "who": "U",
+     "phi_days": 8,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "date_palm",
+   "crop_ar": "النخيل",
+   "disease": "أكاروس غبار النخيل",
+   "page": 238,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "1986",
+     "trade": "كونتور SC%24",
+     "active": "Spirodiclofen",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.02,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4439",
+     "trade": "كونتور بلس SC%24",
+     "active": "Spirodiclofen",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.02,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "cycas",
+   "crop_ar": "نخيل السايكس",
+   "disease": "ابو دقيق السايكس",
+   "page": 238,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "2493",
+     "trade": "كاستلو EC%10",
+     "active": "Lufenuron",
+     "dose": "80 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4982",
+     "trade": "دوجما بلس EC%7.5",
+     "active": "Acetamiprid 5% + Bifenthrin 2.5%",
+     "dose": "100 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "olive",
+   "crop_ar": "الزيتون",
+   "disease": "الحشرات القشرية",
+   "page": 239,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "237",
+     "trade": "سوبر مصروانا EC%94",
+     "active": "Mineral oil",
+     "dose": "1.5 لتر/100 لتر ماء",
+     "who": "U",
+     "phi_days": 12,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "olive",
+   "crop_ar": "الزيتون",
+   "disease": "دودة أوراق الزيتون",
+   "page": 240,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "1245",
+     "trade": "دايل (دى اف) DF%6.4",
+     "active": "Bacillus thuringiensis",
+     "dose": "200 جم/فدان",
+     "who": "U",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "olive",
+   "crop_ar": "الزيتون",
+   "disease": "تبقع الأوراق",
+   "page": 240,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "306",
+     "trade": "نصر كوبر WP%85",
+     "active": "Copper oxychloride",
+     "dose": "250 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 21,
+     "mrl": {
+      "codex": null,
+      "eu": 30,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "guava",
+   "crop_ar": "الجوافة",
+   "disease": "الحشرة القشرية الرخوة (البولفيناريا)",
+   "page": 241,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "176",
+     "trade": "ابوليوم %80 مايونيز",
+     "active": "Mineral oil",
+     "dose": "2.5 لتر/100 لتر ماء (رش شتوى)",
+     "who": "U",
+     "phi_days": 8,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "174",
+     "trade": "كزد اويل EC%95",
+     "active": "Mineral oil",
+     "dose": "1.5 لتر/100 لتر ماء (رش صيفى)",
+     "who": "U",
+     "phi_days": 12,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4377",
+     "trade": "فريش اويل %80 مايونيز",
+     "active": "Mineral oil",
+     "dose": "2.5 لتر/100 لتر ماء (رش شتوى)",
+     "who": "U",
+     "phi_days": 8,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
      }
     }
    ]
