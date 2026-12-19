@@ -4227,6 +4227,203 @@
      }
     }
    ]
+  },
+  {
+   "crop": "courgette",
+   "crop_ar": "الكوسة",
+   "disease": "نيماتودا تعقد الجذور",
+   "page": 140,
+   "kind": "نيماتودا",
+   "products": [
+    {
+     "reg": "2941",
+     "trade": "فليبيوم برايم SC%40",
+     "active": "Fluopyram",
+     "dose": "250 سم3/فدان",
+     "who": "U",
+     "phi_days": 40,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.5,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1616",
+     "trade": "تريفوجو SC%2",
+     "active": "Abamectin",
+     "dose": "2.5 لتر/فدان",
+     "who": "Mod II",
+     "phi_days": 4,
+     "mrl": {
+      "codex": 0.04,
+      "eu": 0.03,
+      "epa": 0.05
+     }
+    },
+    {
+     "reg": "4983",
+     "trade": "أورتوجا هوب GR%15",
+     "active": "Fosthiazate",
+     "dose": "9 كجم/فدان",
+     "who": "Mod II",
+     "phi_days": 60,
+     "mrl": {
+      "codex": null,
+      "eu": 0.02,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "courgette",
+   "crop_ar": "الكوسة",
+   "disease": "الذبابة البيضاء",
+   "page": 140,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "2352",
+     "trade": "كلورز SC%24",
+     "active": "Sulfoxaflor",
+     "dose": "100 سم3/فدان",
+     "who": "U",
+     "phi_days": 5,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.5,
+      "epa": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "crop": "courgette",
+   "crop_ar": "الكوسة",
+   "disease": "البياض الدقيقى",
+   "page": 141,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "603",
+     "trade": "أتش سلفر WP%80",
+     "active": "Sulfur",
+     "dose": "250 جم/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 3,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1662",
+     "trade": "اجروزول EC%10",
+     "active": "Penconazole",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": null,
+      "eu": 0.1,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2979",
+     "trade": "سكان إكس EW%35",
+     "active": "Prochloraz 25% + Tetraconazole 10%",
+     "dose": "30 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.05,
+      "epa": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "crop": "pumpkin",
+   "crop_ar": "القرع العسلى",
+   "disease": "البياض الدقيقى",
+   "page": 142,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "3912",
+     "trade": "سكوروك EC%25",
+     "active": "Difenoconazole",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 21,
+     "mrl": {
+      "codex": null,
+      "eu": 0.2,
+      "epa": 0.7
+     }
+    },
+    {
+     "reg": "3832",
+     "trade": "شوتنج EC%30",
+     "active": "Difenoconazole 15% + Propiconazole 15%",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 15,
+     "mrl": {
+      "codex": null,
+      "eu": 0.2,
+      "epa": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "crop": "pumpkin",
+   "crop_ar": "القرع العسلى",
+   "disease": "البياض الزغبى",
+   "page": 143,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "3977",
+     "trade": "أورى توب SC%32.5",
+     "active": "Azoxystrobin 20% + Difenoconazole 12.5%",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 21,
+     "mrl": {
+      "codex": 1,
+      "eu": 0.2,
+      "epa": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "crop": "summer_squash",
+   "crop_ar": "كوسة اللب",
+   "disease": "دودة ورق القطن",
+   "page": 143,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "3793",
+     "trade": "ابدون EC%2.3",
+     "active": "Emamectin benzoate",
+     "dose": "250 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 1,
+     "mrl": {
+      "codex": 0.007,
+      "eu": 0.007,
+      "epa": 0.05
+     }
+    }
+   ]
   }
  ],
  "next_round": {
