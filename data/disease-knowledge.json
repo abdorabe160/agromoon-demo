@@ -6271,14 +6271,19 @@
     "عادة تصاب الأوراق القديمة وعند شدة الإصابة تتجعد هذه الأوراق وتسقط"
    ],
    "timing": "يزداد المرض من ديسمبر إلى فبراير.",
-   "conditions": "غير وثق",
-   "cultural": "غير وثق",
+   "conditions": "المرض يسببه Cercospora sawadae ويظهر كبقع بنية غير منتظمة مشبعة بالماء على السطح السفلى للورقة مع لون مصفر على السطح العلوى؛ والأوراق الأكبر سنًا هى الأكثر إصابة، والأوراق الشديدة الإصابة تتجعد ثم تسقط.",
+   "cultural": "الرش بالمانكوزيب أو الديثان-إم-٤٥ بتركيز ٠٫٢٪ على فترات شهرية؛ مع جمع الأوراق المتساقطة وإبادتها للحد من اللقاح.",
    "control_timing": "عند ظهور المرض.",
    "sources": [
     {
      "title": "كتاب لجنة المبيدات ٢٠٢٥",
      "type": "book",
      "page": 243
+    },
+    {
+     "title": "TNAU — IPM Schedule for Guava Pests (Cercospora leaf spot)",
+     "type": "web",
+     "url": "https://agritech.tnau.ac.in/horticulture/pdf/tech_bulletin/national/IPM-GUAVA-Revised-Sept2011.pdf"
     }
    ]
   },
