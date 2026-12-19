@@ -17,7 +17,7 @@
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
   // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
   var GATE_URL = "data/book-gate.json?v=20261219-01";
-  var TREAT_URL = "data/treatments.json?v=20261219-01";
+  var TREAT_URL = "data/treatments.json?v=20261219-02";
   // القيم دي احتياطية بس؛ القيم الفعلية بتيجي من labels.json → preprocess و answer_min بعد تحميله.
   var RESIZE = 288;
   var CROP = 256;
@@ -1320,7 +1320,7 @@
       row.appendChild(top);
       row.appendChild(el("p", "dx-doc-meta", "المادة الفعالة: " + p.active));
       row.appendChild(el("p", "dx-doc-meta", "الجرعة: " + p.dose));
-      var tail = "فترة الأمان قبل الحصاد: " + phiText(p.phi_days);
+      var tail = "فترة الأمان قبل الحصاد: " + (p.phi_days ? phiText(p.phi_days) : (p.phi_note || "مش مكتوبة في جدول الكتاب"));
       if (p.phi_note) tail += " (" + p.phi_note + ")";
       if (p.who) tail += " · تصنيف السمية: " + p.who;
       row.appendChild(el("p", "dx-doc-meta", tail));

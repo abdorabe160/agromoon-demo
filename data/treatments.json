@@ -885,6 +885,230 @@
      }
     }
    ]
+  },
+  {
+   "crop": "onion",
+   "crop_ar": "البصل",
+   "disease": "التربس",
+   "page": 10,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "1180",
+     "trade": "بيليو EC %50",
+     "active": "Pyridaryl",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2552",
+     "trade": "ديليجيت WG% 25",
+     "active": "Spinetoram",
+     "dose": "50 جم/فدان",
+     "who": "U",
+     "phi_days": 1,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.05,
+      "epa": 2
+     }
+    },
+    {
+     "reg": "1329",
+     "trade": "رادينت SC% 12",
+     "active": "Spinetoram",
+     "dose": "120 سم3/فدان",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.05,
+      "epa": 2
+     }
+    },
+    {
+     "reg": "4283",
+     "trade": "كت داون WG %50",
+     "active": "Flonicamid",
+     "dose": "80 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": null,
+      "eu": 0.03,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "garlic",
+   "crop_ar": "الثوم",
+   "disease": "التربس",
+   "page": 16,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "4116",
+     "trade": "رايتنج WG %5.7",
+     "active": "Emamectin benzoate",
+     "dose": "60 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 30,
+     "mrl": {
+      "codex": null,
+      "eu": 0.02,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "eggplant",
+   "crop_ar": "الباذنجان",
+   "disease": "العفن الرمادى",
+   "page": 122,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "4214",
+     "trade": "ترن أوف WG %62.5",
+     "active": "Cyprodinil 37.5% + Fludioxanil 25%",
+     "dose": "60 جم/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 1,
+      "eu": 1.5,
+      "epa": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "crop": "eggplant",
+   "crop_ar": "الباذنجان",
+   "disease": "الذبابة البيضاء",
+   "page": 122,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "1688",
+     "trade": "بريمو SC% 10",
+     "active": "Etofenprox",
+     "dose": "187.5 سم3/فدان",
+     "who": "U",
+     "phi_days": 6,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "watermelon",
+   "crop_ar": "البطيخ",
+   "disease": "العنكبوت الأحمر",
+   "page": 144,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "2418",
+     "trade": "ارامكتين EC%1.8",
+     "active": "Abamectin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 5,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.01,
+      "epa": 0.005
+     }
+    },
+    {
+     "reg": "1748",
+     "trade": "اجزر SC%20",
+     "active": "Abamectin 2% + Spirodiclofen 18%",
+     "dose": "80 سم3/فدان",
+     "who": "High Ib",
+     "phi_days": 5,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.01,
+      "epa": 0.005
+     }
+    },
+    {
+     "reg": "1788",
+     "trade": "اكارتس SC%5",
+     "active": "Fenpyroximate",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 10,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": 0.1
+     }
+    }
+   ]
+  },
+  {
+   "crop": "strawberry",
+   "crop_ar": "الفراولة",
+   "disease": "دودة ورق القطن",
+   "page": 190,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "1364",
+     "trade": "أجرى WG% 50",
+     "active": "Bacillus thuringiensis",
+     "dose": "250 جم/فدان (فقس حديث)",
+     "who": "U",
+     "phi_days": 0,
+     "phi_note": "مفيش فترة أمان مكتوبة في الجدول",
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1732",
+     "trade": "روكسي EC%10",
+     "active": "Novaluron",
+     "dose": "300 سم3/فدان",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 0.5,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "3285",
+     "trade": "ونسور SC%24",
+     "active": "Methoxyfenozide",
+     "dose": "37.5 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2,
+      "eu": 2,
+      "epa": 2
+     }
+    }
+   ]
   }
  ],
  "next_round": {
