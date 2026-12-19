@@ -15,7 +15,7 @@ try {
   /* لو الملف مش متاح، فيه نص بديل تحت */
 }
 
-var CACHE = "agromoon-v24";
+var CACHE = "agromoon-v25";
 var SHELL = [
   "./",
   "./index.html",
