@@ -12,7 +12,8 @@ const OUT = process.argv[4] || "/downloads/doc-card.png";
   const page = await browser.newPage();
   await page.setViewport({ width: 900, height: 1400, deviceScaleFactor: 1 });
   page.on("console", (m) => { if (m.type() === "error") console.log("PAGE ERR", m.text().slice(0, 200)); });
-  await page.goto("http://127.0.0.1:8000/diagnose.html", { waitUntil: "networkidle2" });
+  const BASE = process.env.DX_BASE || "http://127.0.0.1:8000";
+  await page.goto(BASE + "/diagnose.html", { waitUntil: "networkidle2" });
   await new Promise((r) => setTimeout(r, 1200));
 
   const picked = await page.evaluate((src) => {
