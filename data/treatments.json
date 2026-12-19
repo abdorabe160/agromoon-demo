@@ -2090,31 +2090,752 @@
      }
     }
    ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "دودة درنات البطاطس (فى الحقل)",
+   "page": 93,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "3259",
+     "trade": "أجرى اندوكس EC%15",
+     "active": "Indoxacarb",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.02,
+      "epa": 0.01
+     }
+    },
+    {
+     "reg": "2093",
+     "trade": "أفوست WG%30",
+     "active": "Indoxacarb",
+     "dose": "50 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.02,
+      "epa": 0.01
+     }
+    },
+    {
+     "reg": "3782",
+     "trade": "أجريورون EC%5",
+     "active": "Lufenuron",
+     "dose": "160 سم3/فدان",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2389",
+     "trade": "بيدلايس EC%5",
+     "active": "Lufenuron",
+     "dose": "160 سم3/فدان",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "دودة ورق القطن",
+   "page": 95,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "2115",
+     "trade": "ايماتوكس EC%2",
+     "active": "Emamectin benzoate",
+     "dose": "100 سم3/فدان",
+     "who": "Low III",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1726",
+     "trade": "بيتافات SC%14.5",
+     "active": "Indoxacarb",
+     "dose": "110 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.02,
+      "epa": 0.01
+     }
+    },
+    {
+     "reg": "1812",
+     "trade": "جاسبر ME%3.5",
+     "active": "Emamectin benzoate",
+     "dose": "120 سم3/فدان",
+     "who": "Low III",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "العنكبوت الأحمر",
+   "page": 96,
+   "kind": "أكاروسات",
+   "products": [
+    {
+     "reg": "1093",
+     "trade": "ايلاون EC%1.8",
+     "active": "Abamectin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.005,
+      "eu": 0.01,
+      "epa": 0.01
+     }
+    },
+    {
+     "reg": "3563",
+     "trade": "أجرينت SC%8.4",
+     "active": "Abamectin",
+     "dose": "60 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.005,
+      "eu": 0.01,
+      "epa": 0.01
+     }
+    },
+    {
+     "reg": "3741",
+     "trade": "أوبيلو EW%5",
+     "active": "Abamectin",
+     "dose": "25 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.005,
+      "eu": 0.01,
+      "epa": 0.01
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "القشرة السوداء (فطريات التربة)",
+   "page": 97,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "1710",
+     "trade": "اميستو SC%25",
+     "active": "Azoxystrobin",
+     "dose": "1 لتر/طن درنات",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": 7,
+      "eu": 7,
+      "epa": 8
+     }
+    },
+    {
+     "reg": "2455",
+     "trade": "إيمستوبرايم FS%5",
+     "active": "Penflufen",
+     "dose": "40 سم3/100 كجم درنات",
+     "who": "U",
+     "phi_days": 65,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1182",
+     "trade": "سيبست FS%10",
+     "active": "Fludioxonil",
+     "dose": "200 سم3/طن درنات",
+     "who": "U",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": 5,
+      "eu": 5,
+      "epa": 6
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "أعفان الجذور وموت البادرات",
+   "page": 98,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "3975",
+     "trade": "أنتيجرال SL%30",
+     "active": "Hymexazol 25% + Metalaxyl-M 5%",
+     "dose": "1 لتر/م3 ماء (معاملة درنات)",
+     "who": "U",
+     "phi_days": 6,
+     "mrl": {
+      "codex": 0.05,
+      "eu": 0.02,
+      "epa": 0.02
+     }
+    },
+    {
+     "reg": "3710",
+     "trade": "فلويميد SC%24",
+     "active": "Thifluzamide",
+     "dose": "80 سم3/100 كجم درنات",
+     "who": "U",
+     "phi_days": 90,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    },
+    {
+     "reg": "4524",
+     "trade": "ريستارت توب SL%30",
+     "active": "Hymexazol",
+     "dose": "1 لتر/م3 ماء (معاملة درنات)",
+     "who": "U",
+     "phi_days": 70,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.02,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "الذبول الفيوزاريومى",
+   "page": 99,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "1182",
+     "trade": "سيبست FS%10",
+     "active": "Fludioxonil",
+     "dose": "200 سم3/طن تقاوى",
+     "who": "U",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": 5,
+      "eu": 5,
+      "epa": 6
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "العفن الابيض الاسكليوتينى",
+   "page": 100,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "1102",
+     "trade": "شيرلان SC%50",
+     "active": "Fluazinam",
+     "dose": "50 سم3/100 م3 تربة",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.02,
+      "epa": 0.02
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "العفن الجاف",
+   "page": 101,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "3240",
+     "trade": "ديبو SL%10",
+     "active": "Imazalil",
+     "dose": "150 سم3/طن درنات",
+     "who": "Low III",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 9,
+      "eu": 0.01,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "الندوة المبكرة البدرية",
+   "page": 102,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "698",
+     "trade": "اكواچن برو WG%52.5",
+     "active": "Cymoxanil 30% + Famoxadone 22.5%",
+     "dose": "40 جم/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 15,
+     "mrl": {
+      "codex": 0.05,
+      "eu": 0.01,
+      "epa": 0.02
+     }
+    },
+    {
+     "reg": "744",
+     "trade": "نادول WP%80",
+     "active": "Mancozeb",
+     "dose": "250 جم/100 لتر ماء",
+     "who": "U",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 0.2,
+      "eu": 0.3,
+      "epa": 0.2
+     }
+    },
+    {
+     "reg": "1035",
+     "trade": "أندكس WP%77",
+     "active": "Copper hydroxide",
+     "dose": "250 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 5,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "الندوة المتأخرة",
+   "page": 106,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "1040",
+     "trade": "أزوميل أم زد WP%72",
+     "active": "Mancozeb 64% + Metalaxyl 8%",
+     "dose": "250 جم/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 5,
+     "mrl": {
+      "codex": 0.2,
+      "eu": 0.3,
+      "epa": 0.2
+     }
+    },
+    {
+     "reg": "2985",
+     "trade": "أنتيما SC%50",
+     "active": "Fluazinam",
+     "dose": "50 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.02,
+      "eu": 0.02,
+      "epa": null
+     }
+    },
+    {
+     "reg": "1146",
+     "trade": "اوكسى بلس WP%47.89",
+     "active": "Copper oxychloride",
+     "dose": "250 جم/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": 5,
+      "eu": 5,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "potato",
+   "crop_ar": "البطاطس",
+   "disease": "نيماتودا تعقد الجذور",
+   "page": 111,
+   "kind": "نيماتودا",
+   "products": [
+    {
+     "reg": "4333",
+     "trade": "بيست ميكاب EC%20",
+     "active": "Ethoprophos",
+     "dose": "2 لتر/فدان",
+     "who": "Mod II",
+     "phi_days": 70,
+     "mrl": {
+      "codex": 0.05,
+      "eu": 0.05,
+      "epa": 0.02
+     }
+    },
+    {
+     "reg": "122",
+     "trade": "فايديت SL%24",
+     "active": "Oxamyl",
+     "dose": "3 لتر/فدان (مرتين)",
+     "who": "High Ib",
+     "phi_days": 60,
+     "mrl": {
+      "codex": 0.01,
+      "eu": 0.001,
+      "epa": 0.1
+     }
+    },
+    {
+     "reg": "1099",
+     "trade": "راجبى CS%20",
+     "active": "Cadusafos",
+     "dose": "2.5 لتر/فدان",
+     "who": "Mod II",
+     "phi_days": 70,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "tomato",
+   "crop_ar": "الطماطم",
+   "disease": "ديدان ثمار الطماطم",
+   "page": 73,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "1109",
+     "trade": "أفيرم SG%5",
+     "active": "Emamectin benzoate",
+     "dose": "80 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 0.007,
+      "eu": 0.02,
+      "epa": 0.02
+     }
+    },
+    {
+     "reg": "1394",
+     "trade": "اكيو EC%10",
+     "active": "Novaluron",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": null,
+      "eu": 1,
+      "epa": 1
+     }
+    },
+    {
+     "reg": "1301",
+     "trade": "امبيرو EC%0.5",
+     "active": "Emamectin benzoate",
+     "dose": "80 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.007,
+      "eu": 0.02,
+      "epa": 0.02
+     }
+    }
+   ]
+  },
+  {
+   "crop": "tomato",
+   "crop_ar": "الطماطم",
+   "disease": "صانعات الأنفاق (جنس ليرومايزا)",
+   "page": 74,
+   "kind": "حشرات",
+   "products": [
+    {
+     "reg": "555",
+     "trade": "أفيست إس SP%50",
+     "active": "Thiocyclam hydrogen oxalate",
+     "dose": "500 جم/فدان",
+     "who": "Mod II",
+     "phi_days": 5,
+     "mrl": {
+      "codex": null,
+      "eu": 0.01,
+      "epa": null
+     }
+    },
+    {
+     "reg": "584",
+     "trade": "فابكومب EC%1.8",
+     "active": "Abamectin",
+     "dose": "40 سم3/100 لتر ماء",
+     "who": "Mod II",
+     "phi_days": 6,
+     "mrl": {
+      "codex": 0.05,
+      "eu": 0.02,
+      "epa": null
+     }
+    },
+    {
+     "reg": "2580",
+     "trade": "إيتاميك EC%1.8",
+     "active": "Abamectin",
+     "dose": "160 سم3/فدان",
+     "who": "Mod II",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 0.05,
+      "eu": 0.02,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "tomato",
+   "crop_ar": "الطماطم",
+   "disease": "أعفان الثمار",
+   "page": 77,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "3484",
+     "trade": "براسيا SC%50",
+     "active": "Fenhexamid",
+     "dose": "600 سم3/فدان",
+     "who": "U",
+     "phi_days": 7,
+     "mrl": {
+      "codex": 2,
+      "eu": 2,
+      "epa": 2
+     }
+    }
+   ]
+  },
+  {
+   "crop": "tomato",
+   "crop_ar": "الطماطم",
+   "disease": "أعفان الجذور وموت البادرات",
+   "page": 78,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "1012",
+     "trade": "أزاكوبر SL%72.2",
+     "active": "Propamocarb hydrochloride",
+     "dose": "1 سم3/لتر ماء (معاملة بذرة بالشتل)",
+     "who": "U",
+     "phi_days": 15,
+     "mrl": {
+      "codex": 2,
+      "eu": 4,
+      "epa": 2
+     }
+    },
+    {
+     "reg": "2564",
+     "trade": "اتربو WP%80",
+     "active": "Tebuconazole",
+     "dose": "2 جم/10 لتر ماء",
+     "who": "Low III",
+     "phi_days": 45,
+     "mrl": {
+      "codex": 0.6,
+      "eu": 2,
+      "epa": 0.6
+     }
+    },
+    {
+     "reg": "1898",
+     "trade": "بينك أس SL%30",
+     "active": "Hymexazol",
+     "dose": "1 سم3/لتر ماء (معاملة بذرة بالشتل)",
+     "who": "U",
+     "phi_days": 45,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "tomato",
+   "crop_ar": "الطماطم",
+   "disease": "البياض الدقيقى",
+   "page": 79,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "2564",
+     "trade": "اتربو WP%80",
+     "active": "Tebuconazole",
+     "dose": "15 جم/100 لتر ماء",
+     "who": "Low III",
+     "phi_days": 3,
+     "mrl": {
+      "codex": 0.6,
+      "eu": 2,
+      "epa": 0.6
+     }
+    },
+    {
+     "reg": "2047",
+     "trade": "إسكودو جولد SC%24",
+     "active": "Azoxystrobin 8% + Tebuconazole 16%",
+     "dose": "125 سم3/100 لتر ماء",
+     "who": "U",
+     "phi_days": 3,
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "tomato",
+   "crop_ar": "الطماطم",
+   "disease": "أمراض التربة",
+   "page": 87,
+   "kind": "فطريات",
+   "products": [
+    {
+     "reg": "4985",
+     "trade": "إبريم WP%13",
+     "active": "Bacillus amyloliquefaciens Strain F Z B 24",
+     "dose": "155 جم/فدان (معاملة تربة)",
+     "who": "U",
+     "phi_days": 0,
+     "phi_note": "الجدول مبيذكرش فترة أمان",
+     "mrl": {
+      "codex": null,
+      "eu": null,
+      "epa": null
+     }
+    }
+   ]
+  },
+  {
+   "crop": "tomato",
+   "crop_ar": "الطماطم",
+   "disease": "نيماتودا تعقد الجذور",
+   "page": 88,
+   "kind": "نيماتودا",
+   "products": [
+    {
+     "reg": "1927",
+     "trade": "أوكسينيم النصر SL%24",
+     "active": "Oxamyl",
+     "dose": "3 لتر/فدان (رشتين) شتلات غير معاملة",
+     "who": "High Ib",
+     "phi_days": 40,
+     "mrl": {
+      "codex": 2,
+      "eu": 0.01,
+      "epa": 2
+     }
+    },
+    {
+     "reg": "122",
+     "trade": "فايديت SL%24",
+     "active": "Oxamyl",
+     "dose": "2 لتر/فدان (رشتين) شتلات معاملة",
+     "who": "High Ib",
+     "phi_days": 10,
+     "mrl": {
+      "codex": 2,
+      "eu": 0.002,
+      "epa": 2
+     }
+    },
+    {
+     "reg": "2415",
+     "trade": "فيبروتكت SL%24",
+     "active": "Oxamyl",
+     "dose": "3 لتر/فدان (رشتين)",
+     "who": "High Ib",
+     "phi_days": 50,
+     "mrl": {
+      "codex": 2,
+      "eu": 0.002,
+      "epa": 2
+     }
+    }
+   ]
   }
  ],
  "next_round": {
   "note": "الصفحات دي لسه محتاجة قراءة بصرية وتحويل لسطور علاج. رقم الصفحة في book-reference هو صفحة العنوان؛ جدول التوصيات ممكن يكون في نفس الصفحة أو اللي بعدها، فالمطلوب يتأكد بالعين.",
   "crops": {
-   "potato": [
-    93,
-    95,
-    96,
-    97,
-    98,
-    99,
-    100,
-    101,
-    106,
-    111
-   ],
+   "potato": [],
    "tomato": [
-    67,
-    73,
-    74,
-    77,
-    78,
-    79,
-    87
+    67
    ],
    "cucumber": [
     124,
