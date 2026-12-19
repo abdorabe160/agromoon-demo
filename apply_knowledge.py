@@ -20,7 +20,7 @@ have=set(idx)
 def complete(e):
     s = e.get('signs') or []
     c = e.get('cultural')
-    ok_c = bool(c) and (isinstance(c,list) and len(c)>0 or isinstance(c,str) and c not in ('غير موثق',''))
+    ok_c = bool(c) and (isinstance(c,list) and len(c)>0 or isinstance(c,str) and c not in ('غير وثق','غير موثق',''))
     return bool(s) and ok_c and bool(e.get('control_timing')) and bool(e.get('timing'))
 comp=[x for x in gate if x in have and complete(idx[x])]
 part=[x for x in gate if x in have and not complete(idx[x])]
