@@ -133,6 +133,65 @@ function enforceEvidence(out) {
   return out;
 }
 
+// خطوات آمنة عامة: بتُستخدم بدل أي توصية علاج لما الاسم مش مطابق لفهرس أمراض المحصول.
+const SAFE_GENERIC = [
+  "شيل الأجزاء المصابة واتخلص منها بعيد عن الحقل (متستخدمهاش في الكومبوست).",
+  "مترشش أي مبيد قبل ما يتأكد السبب — الرش العشوائي بيكلف وبيضر.",
+  "باعد بين النباتات وحسّن التهوية، وقلل رطوبة الورق وقت الري.",
+  "صوّر الورقة المصابة تاني عن قرب في نور طبيعي، أو ورّي الصورة لمهندس زراعة قريب."
+];
+
+// أسماء بديلة: نفس المرض باسم مختلف بين كلام الموديل وأسماء دليل لجنة المبيدات.
+// ممنوع هنا أي تحويل بين مرضين مختلفين — بس اختلاف تسمية.
+const ALIASES = [
+  ["لفحه متاخره", "الندوة المتاخرة"],
+  ["لفحه متاخر", "الندوة المتاخرة"],
+  ["لفحه مبكره", "الندوة المبكرة البدرية"],
+  ["التبقع الهدفى", "الندوة المبكرة البدرية"],
+  ["تبقع هدفى", "الندوة المبكرة البدرية"],
+  ["تبقع اوراق التفاح", "الجرب"],
+  ["جرب تفاح", "الجرب"],
+  ["بياض زغبى", "البياض الزغبى"],
+  ["بياض دقيقى", "البياض الدقيقى"]
+];
+
+function applyAlias(problem) {
+  const p = normAr(problem);
+  if (!p) return problem;
+  for (const [from, to] of ALIASES) {
+    const f = normAr(from);
+    if (f && (p === f || p.indexOf(f) >= 0)) return to;
+  }
+  return problem;
+}
+
+// بوابة الفهرس: الاسم الراجع لازم يتطابق مع أمراض المحصول المسجّلة في دليل التوصيات قبل أي خطوة علاج.
+// مفيش تطابق → مفيش توصية مبيد: الاسم اللي قاله الموديل بيفضل ظاهر كاحتمال أولي، والخطوات تبقى آمنة عامة.
+function indexGate(out, candidates) {
+  if (!out || out.error) return out;
+  if (out.type === "healthy") return out;
+  const list = Array.isArray(candidates) ? candidates.filter(Boolean) : [];
+  if (!list.length) return out; // الصفحة مبعتتش فهرس المحصول — مفيش مطابقة تتعمل
+  const aliased = applyAlias(out.problem);
+  const match = guideMatch(aliased, list) || out.guide_match;
+  if (match) {
+    return Object.assign({}, out, {
+      problem: match,
+      guide_match: match,
+      index_ok: true,
+      safe_steps: out.safe_steps.length ? out.safe_steps : SAFE_GENERIC.slice()
+    });
+  }
+  return Object.assign({}, out, {
+    index_ok: false,
+    no_guide_entry: true,
+    model_guess: clip(out.problem, 120),
+    confidence: Math.min(Number(out.confidence) || 0, 0.5),
+    needs_another_photo: false,
+    safe_steps: SAFE_GENERIC.slice()
+  });
+}
+
 function normAr(t) {
   return String(t || "").toLowerCase()
     .replace(/[\u064B-\u0652\u0640]/g, "")
@@ -223,6 +282,62 @@ async function callWorkersAI(env, mime, b64, crop, check, candidates) {
   return out;
 }
 
+// القراءة الأساسية: Google Gemini. بيرجع { error } لو فشل (سقف/وقت/خطأ/رد مش مفهوم)
+// عشان المسار الرئيسي يحوّل على احتياطي Cloudflare.
+async function callGemini(env, key, mime, b64, crop, check, candidates) {
+  const model = env.GEMINI_MODEL || MODEL_DEFAULT;
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+  const body = {
+    contents: [{
+      role: "user",
+      parts: [
+        { text: promptFor(crop, candidates, check) },
+        { inline_data: { mime_type: mime, data: b64 } }
+      ]
+    }],
+    generationConfig: {
+      temperature: 0.2,
+      maxOutputTokens: 900,
+      responseMimeType: "application/json",
+      responseSchema: SCHEMA
+    },
+    safetySettings: []
+  };
+  const ms = Number(env.GEMINI_TIMEOUT_MS) || 20000;
+  const signal = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(ms) : undefined;
+  let res;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body),
+      signal: signal
+    });
+  } catch (e) {
+    const name = String((e && e.name) || "");
+    return { error: (name === "TimeoutError" || name === "AbortError") ? "gemini_timeout" : "gemini_unreachable" };
+  }
+  if (res.status === 429) return { error: "gemini_quota" };
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    return { error: "gemini_http_" + res.status, detail: clip(detail, 200) };
+  }
+  const data = await res.json().catch(() => null);
+  const text = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+    data.candidates[0].content.parts && data.candidates[0].content.parts.map((p) => p.text || "").join("");
+  if (!text) return { error: "gemini_empty" };
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    return { error: "gemini_bad_json" };
+  }
+  const out = enforceEvidence(normalise(parsed, crop));
+  out.guide_match = guideMatch(out.problem, candidates);
+  out.provider = "gemini";
+  return out;
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -252,7 +367,7 @@ export default {
     const file = form.get("image");
     const crop = clip(form.get("crop") || "", 40);
     let candidates = [];
-    try { candidates = JSON.parse(clip(form.get("candidates") || "", 800) || "[]"); } catch (e) { candidates = []; }
+    try { candidates = JSON.parse(clip(form.get("candidates") || "", 2000) || "[]"); } catch (e) { candidates = []; }
     if (!Array.isArray(candidates)) candidates = [];
     const check = String(form.get("check") || "") === "healthy";
     if (!file || typeof file === "string") return json({ error: "missing_image" }, 400, origin);
@@ -260,8 +375,8 @@ export default {
     if (file.size > MAX_BYTES) return json({ error: "too_large" }, 413, origin);
 
     const key = env.GEMINI_API_KEY;
-    const useCF = !key && Boolean(env.AI);
-    if (!key && !useCF) return json({ error: "server_not_configured" }, 500, origin);
+    const hasCF = Boolean(env.AI);
+    if (!key && !hasCF) return json({ error: "server_not_configured" }, 500, origin);
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     let b64 = "";
@@ -271,69 +386,30 @@ export default {
     }
     b64 = btoa(b64);
 
-    if (useCF) {
-      let out;
+    // 1) Gemini أساسي
+    let out = null;
+    let geminiFail = "";
+    if (key) {
+      out = await callGemini(env, key, file.type, b64, crop, check, candidates);
+      if (out && out.error) { geminiFail = out.error; out = null; }
+    }
+
+    // 2) فشل Gemini (سقف/وقت/خطأ/رد مش مفهوم) → احتياطي Workers AI بنفس الصورة ونفس الـprompt
+    if (!out && hasCF) {
       try {
         out = await callWorkersAI(env, file.type, b64, crop, check, candidates);
       } catch (e) {
-        return json({ error: "upstream_error", detail: clip(String(e && e.message || e), 200) }, 502, origin);
+        return json({ error: "upstream_error", detail: clip(String((e && e.message) || e), 160), gemini: geminiFail || null }, 502, origin);
       }
-      if (out.error) return json(out, 502, origin);
-      dayCount += 1;
-      return json(enforceEvidence(out), 200, origin);
+      if (out && out.error) return json({ error: out.error, gemini: geminiFail || null }, 502, origin);
+      if (out) { out.provider = "cloudflare"; out.fallback_from = geminiFail || null; }
     }
-
-    const model = env.GEMINI_MODEL || MODEL_DEFAULT;
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
-    const body = {
-      contents: [{
-        role: "user",
-        parts: [
-          { text: promptFor(crop, candidates, check) },
-          { inline_data: { mime_type: file.type, data: b64 } }
-        ]
-      }],
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 900,
-        responseMimeType: "application/json",
-        responseSchema: SCHEMA
-      },
-      safetySettings: []
-    };
-
-    let res;
-    try {
-      res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify(body)
-      });
-    } catch (e) {
-      return json({ error: "upstream_unreachable" }, 502, origin);
-    }
-
-    if (res.status === 429) return json({ error: "quota_exceeded" }, 429, origin);
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      return json({ error: "upstream_error", status: res.status, detail: clip(detail, 300) }, 502, origin);
-    }
-
-    const data = await res.json().catch(() => null);
-    const text = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
-      data.candidates[0].content.parts && data.candidates[0].content.parts.map((p) => p.text || "").join("");
-    if (!text) return json({ error: "empty_answer" }, 502, origin);
-
-    let parsed;
-    try {
-      parsed = JSON.parse(text);
-    } catch (e) {
-      return json({ error: "bad_json", raw: clip(text, 300) }, 502, origin);
+    if (!out) {
+      const code = geminiFail === "gemini_quota" ? "quota_exceeded" : (geminiFail || "upstream_error");
+      return json({ error: code }, 502, origin);
     }
 
     dayCount += 1;
-    const gOut = enforceEvidence(normalise(parsed, crop));
-    gOut.guide_match = guideMatch(gOut.problem, candidates);
-    return json(gOut, 200, origin);
+    return json(indexGate(out, candidates), 200, origin);
   }
 };

@@ -2503,7 +2503,7 @@
       if (normAr(e.crop_ar) !== key) return;
       if (e.disease && out.indexOf(e.disease) < 0) out.push(e.disease);
     });
-    return out.slice(0, 12);
+    return out.slice(0, 40);
   }
 
   function visionFallback(reason, attempt) {
