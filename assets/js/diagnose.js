@@ -937,19 +937,6 @@
     }
 
     if (cfg.disclaimer) {
-      if (v.no_guide_entry) {
-      var ng = el("p", "dx-agro-line");
-      ng.appendChild(el("strong", null, "مفيش توصية معتمدة مسجلة: "));
-      ng.appendChild(document.createTextNode("الاسم ده مش مسجل في دليل لجنة المبيدات، فمفيش أي مبيد أو جرعة هنا — بس خطوات آمنة."));
-      visionBox.appendChild(ng);
-    }
-    if (v.provider === "cloudflare" && v.fallback_from) {
-      var fb = el("p", "dx-agro-line");
-      fb.appendChild(el("strong", null, "القراءة دي من الموديل الاحتياطي: "));
-      fb.appendChild(document.createTextNode("الموديل الأساسي مش متاح دلوقتي، فالصورة اترفعت للموديل الاحتياطي. النتيجة إرشادية زي العادي."));
-      visionBox.appendChild(fb);
-    }
-
     var warn = el("p", "dx-disclaimer");
       warn.appendChild(el("strong", null, "مهم: "));
       warn.appendChild(document.createTextNode(cfg.disclaimer));
@@ -2591,6 +2578,18 @@
     head.appendChild(badge);
     visionBox.appendChild(head);
 
+    if (v.no_guide_entry) {
+      var ng = el("p", "dx-agro-line");
+      ng.appendChild(el("strong", null, "مفيش توصية معتمدة مسجلة: "));
+      ng.appendChild(document.createTextNode("الاسم ده مش مسجل في دليل لجنة المبيدات، فمفيش أي مبيد أو جرعة هنا — بس خطوات آمنة."));
+      visionBox.appendChild(ng);
+    }
+    if (v.provider === "cloudflare" && v.fallback_from) {
+      var fb = el("p", "dx-agro-line");
+      fb.appendChild(el("strong", null, "القراءة دي من الموديل الاحتياطي: "));
+      fb.appendChild(document.createTextNode("الموديل الأساسي مش متاح دلوقتي، فالصورة اترفعت للموديل الاحتياطي. النتيجة إرشادية زي العادي."));
+      visionBox.appendChild(fb);
+    }
     var warn = el("p", "dx-disclaimer");
     warn.appendChild(el("strong", null, "مهم: "));
     warn.appendChild(document.createTextNode(
