@@ -937,7 +937,20 @@
     }
 
     if (cfg.disclaimer) {
-      var warn = el("p", "dx-disclaimer");
+      if (v.no_guide_entry) {
+      var ng = el("p", "dx-agro-line");
+      ng.appendChild(el("strong", null, "مفيش توصية معتمدة مسجلة: "));
+      ng.appendChild(document.createTextNode("الاسم ده مش مسجل في دليل لجنة المبيدات، فمفيش أي مبيد أو جرعة هنا — بس خطوات آمنة."));
+      visionBox.appendChild(ng);
+    }
+    if (v.provider === "cloudflare" && v.fallback_from) {
+      var fb = el("p", "dx-agro-line");
+      fb.appendChild(el("strong", null, "القراءة دي من الموديل الاحتياطي: "));
+      fb.appendChild(document.createTextNode("الموديل الأساسي مش متاح دلوقتي، فالصورة اترفعت للموديل الاحتياطي. النتيجة إرشادية زي العادي."));
+      visionBox.appendChild(fb);
+    }
+
+    var warn = el("p", "dx-disclaimer");
       warn.appendChild(el("strong", null, "مهم: "));
       warn.appendChild(document.createTextNode(cfg.disclaimer));
       result.appendChild(warn);
@@ -2419,7 +2432,7 @@
 
   function visionNote() {
     return visionOn()
-      ? " الصورة بتترفع لموديل رؤية خارجي على كلاودفلير (Cloudflare Workers AI) بس لما القراءة المحلية متبقاش واثقة، أو المحصول مش مدعوم، أو القراءة تقول إن الورقة سليمة."
+      ? " الصورة بتترفع لموديل رؤية خارجي على السيرفر بس لما القراءة المحلية متبقاش واثقة، أو المحصول مش مدعوم، أو القراءة تقول إن الورقة سليمة."
       : "";
   }
 
@@ -2581,7 +2594,7 @@
     var warn = el("p", "dx-disclaimer");
     warn.appendChild(el("strong", null, "مهم: "));
     warn.appendChild(document.createTextNode(
-      "دي قراءة من موديل رؤية خارجي (Cloudflare Workers AI) بعد ما القراءة المحلية مكانتش كفاية. الصورة اترفعت للسيرفر وقت القراءة بس ومفيش نسخة بتتحفظ عندنا. النتيجة إرشادية مش تشخيص مؤكد، ومش بديل عن مهندس زراعة." +
+      "دي قراءة من موديل رؤية خارجي على السيرفر بعد ما القراءة المحلية مكانتش كفاية. الصورة اترفعت للسيرفر وقت القراءة بس ومفيش نسخة بتتحفظ عندنا. النتيجة إرشادية مش تشخيص مؤكد، ومش بديل عن مهندس زراعة." +
       (asked && v.crop && asked !== v.crop ? " الموديل شاف المحصول " + v.crop + " مش " + asked + "." : "")
     ));
     visionBox.appendChild(warn);
