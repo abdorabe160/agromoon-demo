@@ -705,6 +705,7 @@
   function clearPreview() {
     document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
     runToken += 1;
+    visionClear();
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       previewUrl = null;
@@ -771,6 +772,19 @@
       });
       photoCropSel.appendChild(g2);
     }
+    var remembered = recallCrop();
+    if (remembered && photoCropSel.querySelector('option[value="' + remembered + '"]')) {
+      photoCropSel.value = remembered;
+      updatePhotoCropNote();
+    }
+  }
+
+  var CROP_MEMO_KEY = "agromoon:last-photo-crop";
+  function rememberCrop(value) {
+    try { if (value) localStorage.setItem(CROP_MEMO_KEY, value); } catch (e) {}
+  }
+  function recallCrop() {
+    try { return localStorage.getItem(CROP_MEMO_KEY) || ""; } catch (e) { return ""; }
   }
 
   function updatePhotoCropNote() {
@@ -1676,7 +1690,7 @@
         if (step.done) break;
         chunks.push(step.value);
         loaded += step.value.length;
-        var pct = total ? Math.round((loaded / total) * 100) : Math.min(95, Math.round(loaded / 226000));
+        var pct = total ? Math.min(99, Math.round((loaded / total) * 100)) : Math.min(95, Math.round(loaded / 226000));
         // كل تعديل في النص بيخلي speak.js يعيد فحص الصفحة، فبنحدّث كل 5% بس.
         if (Math.floor(pct / 5) === shown) continue;
         shown = Math.floor(pct / 5);
@@ -1988,6 +2002,9 @@
   // كم فئة محلية (موديل أساسي + موديل متخصص) متاحة للمحصول ده؟ لو أقل من ٥ مفيش قرار محلي،
   // لأن الموديل بيجبر أي ورقة تدخل في أقرب فئة موجودة (مثال: ورقة عنب محمرة اتقالت «عفن أسود»).
   var LOCAL_MIN_CLASSES = 5;
+  // محاصيل ليها موديل متخصص (متدرّب على المحصول نفسه): القرار المحلي منها حتى لو فئاتها أقل من خمس،
+  // لأن قاعدة الخمس فئات اتحطت للموديل العام اللي بيجبر الورقة على أقرب فئة من 28 فئة.
+  var SPECIALIST_CROPS = { corn: 1, rice: 1, wheat: 1 };
   function localClassCount(cropId) {
     var n = 0;
     if (data && data.model && data.model.labels) {
@@ -2037,7 +2054,7 @@
       visionFallback("unsupported_crop");
       return;
     }
-    if (localClassCount(photoCropSel.value) < LOCAL_MIN_CLASSES) {
+    if (localClassCount(photoCropSel.value) < LOCAL_MIN_CLASSES && !SPECIALIST_CROPS[photoCropSel.value]) {
       // المحصول عنده أقل من ٥ فئات محلية: مفيش قرار من الموديل المحلي، الصورة بتروح للموديل الخارجي على طول.
       var fewOption = photoCropSel.options[photoCropSel.selectedIndex];
       if (result) result.hidden = true;
@@ -2429,6 +2446,13 @@
     });
   }
 
+  // كارت القراءة التانية لازم يتمسح مع كل صورة جديدة، وإلا نتيجة الصورة القديمة تفضل ظاهرة تحت صورة تانية.
+  function visionClear() {
+    if (!visionBox) return;
+    visionBox.hidden = true;
+    visionBox.innerHTML = "";
+  }
+
   function visionFrame(title, msg) {
     visionBox.innerHTML = "";
     visionBox.className = "dx-result dx-vision";
@@ -2452,6 +2476,8 @@
           ? "مش قادر أوصل لموديل الرؤية دلوقتي."
           : "موديل الرؤية مش متاح دلوقتي.";
     visionFrame("القراءة التانية مش متاحة", note + " القراءة المحلية اللي فوق زي ما هي، والإرشاد اليدوي شغال.");
+    aiBadgeSet("القراءة التانية مش متاحة", "warn");
+    setStatus(note + " القراءة المحلية اللي فوق زي ما هي.", true);
   }
 
   function visionImage() {
@@ -2599,6 +2625,8 @@
     }
 
     visionBox.appendChild(el("p", "dx-foot", "الموديل ده مش بحدد مبيدات ولا جرعات. راجع مهندسًا زراعيًا وملصق العبوة قبل أي رش."));
+    aiBadgeSet("قراءة تانية جاهزة", "");
+    setStatus("قراءة الموديل الخارجي جاهزة تحت. القراءة المحلية فوق زي ما هي.", false);
     visionBox.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -2652,6 +2680,7 @@
   if (photoCropSel) {
     photoCropSel.addEventListener("change", function () {
       updatePhotoCropNote();
+      rememberCrop(photoCropSel.value);
       if (photoCropSel.value && !selectedPhoto) warmUp(photoCropSel.value);
       if (cropSel && cropSel.value !== photoCropSel.value) {
         cropSel.value = photoCropSel.value;
