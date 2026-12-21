@@ -1432,6 +1432,8 @@
   }
 
   function warmUp(cropId) {
+    // 2026-12-21: مفيش موديل محلي في المسار، فمفيش تحميل مسبق ولا تحميل عند اختيار المحصول.
+    if (GOOGLE_ONLY) return;
     if (!netAllowsWarm()) return;
     if (!warmShown && modelBytesPromise && !modelBytesDone && !session) {
       warmShown = true;
