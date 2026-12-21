@@ -2005,6 +2005,12 @@
   // محاصيل ليها موديل متخصص (متدرّب على المحصول نفسه): القرار المحلي منها حتى لو فئاتها أقل من خمس،
   // لأن قاعدة الخمس فئات اتحطت للموديل العام اللي بيجبر الورقة على أقرب فئة من 28 فئة.
   var SPECIALIST_CROPS = { corn: 1, rice: 1, wheat: 1 };
+  // درجة ثقة الموديل المتخصص اللي بعدها بنعتبره هو القارئ الأساسي، ومبنبعتش الصورة لموديل خارجي
+  // (المتخصص أدق في محصوله من الموديل العام — اتقاس على الذرة: 90% صح مقابل قراءة خارجية غلط 90%).
+  var SPECIALIST_TRUST = 0.85;
+  // إجماع الموديلين للذرة: لو المتخصص المحلي والقراءة الخارجية اختلفوا في اسم المرض،
+  // مبنعرضش اسم واثق — بنقول «مش واضح» ونذكر الاتنين. الأزواج المتلخبطة بس (تبقع رمادي/لفحة/صدأ).
+  var lastLocalTop = null;
   function localClassCount(cropId) {
     var n = 0;
     if (data && data.model && data.model.labels) {
@@ -2206,6 +2212,7 @@
       return;
     }
     aiTopRender(list);
+    lastLocalTop = list[0] || null;
     aiProgress(null, "");
 
     var leafWarn = leafWarningText;
@@ -2273,6 +2280,14 @@
       aiBadgeSet("القراءة مش واثقة — درجة الموديل " + pctText, "warn", ["القراءة مش واثقة، درجة الموديل", pctText]);
       aiProgress(null, "الدرجة أقل من حد العرض (" + Math.round(top.min * 100) + "%)، فمفيش تشخيص. تحت في خطوات آمنة تجمع بيها معلومات لحد ما الصورة تبقى أوضح.");
       lowScoreGuidance(top, entry, pctText, list);
+      var specPrefix = { corn: "Corn___", rice: "Rice___", wheat: "Wheat___" }[expectedCropId];
+      var specialistTrusted = Boolean(SPECIALIST_CROPS[expectedCropId] && specPrefix &&
+        top.score >= SPECIALIST_TRUST && String(top.label).indexOf(specPrefix) === 0);
+      if (specialistTrusted) {
+        // الموديل المتخصص بتاع المحصول ده واثق — مفيش استدعاء خارجي يخالفه.
+        setStatus("قراءة الموديل المتخصص لمحصول " + entry.crop + " — درجة " + pctText + ". مفيش قراءة خارجية.", false);
+        return;
+      }
       visionFallback("low_confidence");
       return;
     }
@@ -2552,7 +2567,40 @@
     });
   }
 
+  // مقارنة اسمين بالعربي بعد التطبيع (نفس منطق مطابقة الدليل)
+  function nameKey(t) {
+    var p = normAr(t);
+    if (p.indexOf("صد") >= 0) return "rust";
+    if (p.indexOf("لفح") >= 0) return "blight";
+    if (p.indexOf("تبقع") >= 0 || p.indexOf("رماد") >= 0) return "gray";
+    if (p.indexOf("بياض") >= 0) return "mildew";
+    if (p.indexOf("عفن") >= 0) return "rot";
+    if (p.indexOf("جرب") >= 0) return "scab";
+    if (p.indexOf("سليم") >= 0) return "healthy";
+    return p.slice(0, 14);
+  }
+  // محاصيل/أزواج بيتطبق عليها الإجماع (المتلخبطة بس)
+  function consensusCrop(cropId) { return cropId === "corn" || cropId === "grape" || cropId === "apple"; }
+  function consensusCheck(askedCropId, v) {
+    if (!consensusCrop(askedCropId) || !lastLocalTop || !lastLocalTop.ar) return null;
+    var localName = String(lastLocalTop.ar).split("/").pop().trim();
+    var ka = nameKey(localName), kb = nameKey(v.problem);
+    if (!ka || !kb || ka === kb) return null;
+    return { local: localName, localScore: lastLocalTop.score, external: v.problem };
+  }
+
   function renderVision(v, asked) {
+    var conflict = consensusCheck(asked, v);
+    if (conflict) {
+      v = Object.assign({}, v, {
+        problem: "مش واضح — الموديلين مختلفين",
+        type: "unknown",
+        confidence: Math.min(Number(v.confidence) || 0, 0.35),
+        needs_another_photo: true,
+        alternatives: [],
+        conflict: conflict
+      });
+    }
     if (!visionBox) return;
     var cal = window.AgroVisionCalib
       ? window.AgroVisionCalib.evaluate(v, { minConf: VISION_MIN_CONF, healthyMin: HEALTHY_MIN })
@@ -2578,6 +2626,12 @@
     head.appendChild(badge);
     visionBox.appendChild(head);
 
+    if (v.conflict) {
+      var cf = el("p", "dx-agro-line");
+      cf.appendChild(el("strong", null, "الموديلين مختلفين: "));
+      cf.appendChild(document.createTextNode("قراءة الجهاز قالت «" + v.conflict.local + "» وقراءة السيرفر قالت «" + v.conflict.external + "»، فمفيش اسم مؤكد. صوّر الورقة أقرب في نور طبيعي أو اسأل مهندس زراعي."));
+      visionBox.appendChild(cf);
+    }
     if (v.no_guide_entry) {
       var ng = el("p", "dx-agro-line");
       ng.appendChild(el("strong", null, "مفيش توصية معتمدة مسجلة: "));
