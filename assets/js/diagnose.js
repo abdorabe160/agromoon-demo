@@ -2582,7 +2582,9 @@
   // محاصيل/أزواج بيتطبق عليها الإجماع (المتلخبطة بس)
   function consensusCrop(cropId) { return cropId === "corn" || cropId === "grape" || cropId === "apple"; }
   function consensusCheck(askedCropId, v) {
-    if (!consensusCrop(askedCropId) || !lastLocalTop || !lastLocalTop.ar) return null;
+    // asked ممكن ييجي اسم المحصول بالعربي، فبناخد معرف المحصول المختار من القائمة نفسها.
+    var cropId = (photoCropSel && photoCropSel.value) || askedCropId;
+    if (!consensusCrop(cropId) || !lastLocalTop || !lastLocalTop.ar) return null;
     var localName = String(lastLocalTop.ar).split("/").pop().trim();
     var ka = nameKey(localName), kb = nameKey(v.problem);
     if (!ka || !kb || ka === kb) return null;
