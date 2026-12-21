@@ -18,7 +18,15 @@ const ALLOWED_ORIGINS = [
 ];
 
 const MAX_BYTES = 6 * 1024 * 1024; // 6 ميجا بعد التصغير في المتصفح
-const MODEL_DEFAULT = "gemini-3.1-flash-lite";
+// 2026-12-21: 3.1-flash-lite بقى بيرجع 503 UNAVAILABLE في 10 من 10 محاولات (سعة عند جوجل، مش حصة)،
+// و3.5-flash-lite على نفس المفتاح بيرد عادي. الافتراضي اتحوّل عشان كده.
+const MODEL_DEFAULT = "gemini-3.5-flash-lite";
+// قائمة الموديلات بالترتيب، الأفضل الأول. أي اسم هنا لازم يكون اتشاف بيرد 200 على المفتاح ده.
+// 3.5-flash-lite: رد 200. 3.1-flash-lite: رد 200 النهاردة قبل ما يقع في 503. أسماء تانية زي
+// gemini-3.1-flash و gemini-2.5-flash-lite رجّعت 404، فمش موجودة هنا.
+const MODELS_DEFAULT = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+// آخر موديل رد بنجاح في نفس الـisolate: بنبدأ بيه المرة الجاية عشان ما نمشيش القائمة كلها كل صورة.
+let lastGoodModel = null;
 const DAILY_CAP = 200; // سقف أمان يومي (يتعدل من env للتجربة)
 const PER_IP_HOURLY = 20; // يتعدل من env للتجربة
 
@@ -288,8 +296,7 @@ async function callWorkersAI(env, mime, b64, crop, check, candidates) {
 
 // القراءة الأساسية: Google Gemini. بيرجع { error } لو فشل (سقف/وقت/خطأ/رد مش مفهوم)
 // عشان المسار الرئيسي يحوّل على احتياطي Cloudflare.
-async function geminiOnce(env, key, mime, b64, crop, check, candidates, timeoutMs) {
-  const model = env.GEMINI_MODEL || MODEL_DEFAULT;
+async function geminiOnce(env, key, mime, b64, crop, check, candidates, timeoutMs, model) {
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
   const body = {
     contents: [{
@@ -344,17 +351,50 @@ async function geminiOnce(env, key, mime, b64, crop, check, candidates, timeoutM
 
 // 503 (زحمة على الموديل) وtimeout وأخطاء الشبكة مؤقتة عادةً: بنعيد محاولة واحدة قبل ما ننزل
 // على الموديل الاحتياطي. المحاولة التانية بمهلة أقصر عشان أقصى انتظار كلي يفضل معقول.
-const GEMINI_RETRYABLE = /^gemini_(http_5\d\d|timeout|unreachable|empty|bad_json)$/;
+// أخطاء بتستاهل نجرب موديل تاني: زحمة (503)، حصة/معدل (429)، موديل مش موجود (404)،
+// وقت/شبكة، أو رد مش مفهوم. خطأ في الطلب نفسه (400/401/403) مش هيتحل بموديل تاني.
+const GEMINI_RETRYABLE = /^gemini_(quota|http_404|http_429|http_5\d\d|timeout|unreachable|empty|bad_json)$/;
 
+function modelList(env) {
+  const raw = String(env.GEMINI_MODELS || "").trim();
+  let list = raw ? raw.split(",").map(function (m) { return m.trim(); }).filter(Boolean) : MODELS_DEFAULT.slice();
+  if (env.GEMINI_MODEL) list = [env.GEMINI_MODEL].concat(list.filter(function (m) { return m !== env.GEMINI_MODEL; }));
+  if (lastGoodModel && list.indexOf(lastGoodModel) >= 0) {
+    list = [lastGoodModel].concat(list.filter(function (m) { return m !== lastGoodModel; }));
+  }
+  return list;
+}
+
+// ميزانية الانتظار الكلية لجوجل ~٣٥ ثانية (١٥ + ١٢ + ٨) عشان مهلة الصفحة (٦٠ ثانية) تفضل مريحة.
 async function callGemini(env, key, mime, b64, crop, check, candidates) {
-  const first = await geminiOnce(env, key, mime, b64, crop, check, candidates, Number(env.GEMINI_TIMEOUT_MS) || 20000);
-  if (!first.error) return first;
-  if (!GEMINI_RETRYABLE.test(first.error)) return first;
-  await new Promise(function (r) { setTimeout(r, 600); });
-  const second = await geminiOnce(env, key, mime, b64, crop, check, candidates, Number(env.GEMINI_RETRY_TIMEOUT_MS) || 12000);
-  if (!second.error) return second;
-  second.retried_from = first.error;
-  return second;
+  const list = modelList(env);
+  const tried = [];
+  const timeouts = [Number(env.GEMINI_TIMEOUT_MS) || 15000, Number(env.GEMINI_RETRY_TIMEOUT_MS) || 12000];
+  for (let i = 0; i < list.length; i++) {
+    const model = list[i];
+    const out = await geminiOnce(env, key, mime, b64, crop, check, candidates, timeouts[Math.min(i, timeouts.length - 1)], model);
+    if (!out.error) {
+      lastGoodModel = model;
+      out.model = model;
+      out.tried = tried.concat([model]);
+      return out;
+    }
+    tried.push(model + ":" + out.error);
+    if (!GEMINI_RETRYABLE.test(out.error)) { out.tried = tried; return out; }
+  }
+  // محاولة أخيرة قصيرة على آخر موديل في القائمة قبل التحويل للاحتياطي.
+  const last = list[list.length - 1];
+  await new Promise(function (r) { setTimeout(r, 500); });
+  const finalTry = await geminiOnce(env, key, mime, b64, crop, check, candidates, 8000, last);
+  if (!finalTry.error) {
+    lastGoodModel = last;
+    finalTry.model = last;
+    finalTry.tried = tried.concat([last]);
+    return finalTry;
+  }
+  tried.push(last + ":" + finalTry.error);
+  finalTry.tried = tried;
+  return finalTry;
 }
 
 export default {
@@ -412,9 +452,10 @@ export default {
     // 1) Gemini أساسي
     let out = null;
     let geminiFail = "";
+    let geminiTried = null;
     if (key) {
       out = await callGemini(env, key, file.type, b64, crop, check, candidates);
-      if (out && out.error) { geminiFail = out.error; out = null; }
+      if (out && out.error) { geminiFail = out.error; geminiTried = out.tried || null; out = null; }
     }
 
     // 2) فشل Gemini (سقف/وقت/خطأ/رد مش مفهوم) → احتياطي Workers AI بنفس الصورة ونفس الـprompt
@@ -425,7 +466,7 @@ export default {
         return json({ error: "upstream_error", detail: clip(String((e && e.message) || e), 160), gemini: geminiFail || null }, 502, origin);
       }
       if (out && out.error) return json({ error: out.error, gemini: geminiFail || null }, 502, origin);
-      if (out) { out.provider = "cloudflare"; out.fallback_from = geminiFail || null; }
+      if (out) { out.provider = "cloudflare"; out.fallback_from = geminiFail || null; out.tried = geminiTried; }
     }
     if (!out) {
       const code = geminiFail === "gemini_quota" ? "quota_exceeded" : (geminiFail || "upstream_error");
