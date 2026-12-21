@@ -43,7 +43,9 @@
   var VISION_URL = "https://agromoon-vision.abdorabe160.workers.dev/";
   var VISION_MAX_EDGE = 1024;
   var VISION_QUALITY = 0.85;
-  var VISION_TIMEOUT_MS = 30000;
+  var VISION_TIMEOUT_MS = 60000;
+  // المحاولة التانية أقصر عمدًا: أقصى انتظار كلي يبقى حوالي ٨٠ ثانية، مش دقيقتين.
+  var VISION_RETRY_TIMEOUT_MS = 20000;
   var VISION_MIN_CONF = 0.45; // تحت كده بنقول صريح إن القراءة مش مؤكدة
 
   // فحص الصورة: هل دي صورة نبات؟ (الأرقام اللي تحت هي حدود الفحص، ومكتوبة في التعليق اللي فوق الدالة)
@@ -2536,17 +2538,40 @@
     attempt = attempt || 0;
     var token = runToken;
     var asked = visionCropLabel();
-    visionFrame("بنرفع الصورة لموديل رؤية خارجي…",
+    // المحاولة الأولى ٦٠ ثانية، والتانية ٢٠ بس: أقصى انتظار بيبقى حوالي ٨٠ ثانية، مش دقيقتين.
+    var waitMs = attempt ? VISION_RETRY_TIMEOUT_MS : VISION_TIMEOUT_MS;
+    visionFrame(attempt ? "بنعيد المحاولة مع موديل الرؤية…" : "بنرفع الصورة لموديل رؤية خارجي…",
       "القراءة المحلية مش كفاية للحالة دي، فبنجرب موديل رؤية على السيرفر. الصورة بتتصغّر على جهازك الأول وبتترفع مرة واحدة، ومفيش نسخة بتتحفظ عندنا.");
 
+    // عدّاد ظاهر: الانتظار الطويل من غير رقم بيبان كأن الصفحة واقفة.
+    var waitLine = el("p", "dx-ai-msg", "");
+    waitLine.setAttribute("aria-live", "off");
+    visionBox.appendChild(waitLine);
+    var startedAt = Date.now();
+    function paintWait() {
+      var secs = Math.round((Date.now() - startedAt) / 1000);
+      waitLine.textContent = (attempt ? "محاولة تانية وأخيرة: " : "بنستنى رد الموديل: ") + secs + " من " +
+        Math.round(waitMs / 1000) + " ثانية" +
+        (attempt ? "." : "، ولو ما ردّش بنجرب مرة تانية لوحدنا.");
+    }
+    paintWait();
+    var waitTimer = setInterval(paintWait, 5000);
+    function stopWait() { clearInterval(waitTimer); }
+
     var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, VISION_TIMEOUT_MS);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, waitMs);
     var fd = new FormData();
     fd.append("crop", asked);
     if (reason === "healthy_check" || reason === "healthy_low") fd.append("check", "healthy");
     // قائمة أسماء الأمراض المسجلة للمحصول — بتخلي الموديل يختار اسم محدد بدل وصف عام
     var cands = visionCandidates(asked);
     if (cands.length) fd.append("candidates", JSON.stringify(cands));
+
+    // إعادة واحدة بس لكل سبب (مهلة، شبكة، رد مش صالح)، وبعدها بنقول النتيجة بصراحة.
+    // الحصة (quota) مستثناة: إعادة المحاولة مش هتغيّرها.
+    function retryOnce() {
+      setTimeout(function () { if (token === runToken) visionFallback(reason, 1); }, 900);
+    }
 
     visionImage().then(visionBlob).then(function (blob) {
       fd.append("image", blob, "leaf.jpg");
@@ -2555,23 +2580,26 @@
       return r.json().then(function (j) { return { status: r.status, ok: r.ok, body: j }; }, function () { return { status: r.status, ok: false, body: null }; });
     }).then(function (res) {
       clearTimeout(timer);
+      stopWait();
       if (token !== runToken) return;
       var code = res.body && res.body.error;
       if (!res.ok || code) {
         if (window.console && console.warn) console.warn("vision fallback", code || res.status, reason);
-        if (healthyReason(reason) && !attempt) { setTimeout(function () { if (token === runToken) visionFallback(reason, 1); }, 900); return; }
-        visionError(code === "quota_exceeded" || code === "daily_cap_reached" || code === "rate_limited" ? "quota" : "server");
+        var quota = code === "quota_exceeded" || code === "daily_cap_reached" || code === "rate_limited";
+        if (!quota && !attempt) { retryOnce(); return; }
+        visionError(quota ? "quota" : "server");
         return;
       }
       var body = res.body || {};
       var unusable = !body.type || body.type === "unknown" || body.needs_another_photo;
-      if (healthyReason(reason) && unusable && !attempt) { setTimeout(function () { if (token === runToken) visionFallback(reason, 1); }, 900); return; }
+      if (unusable && !attempt) { retryOnce(); return; }
       renderVision(res.body, asked);
     }).catch(function (err) {
       clearTimeout(timer);
+      stopWait();
       if (token !== runToken) return;
       if (window.console && console.warn) console.warn("vision fallback error", err);
-      if (healthyReason(reason) && !attempt) { setTimeout(function () { if (token === runToken) visionFallback(reason, 1); }, 900); return; }
+      if (!attempt) { retryOnce(); return; }
       visionError(err && err.name === "AbortError" ? "timeout" : "network");
     });
   }
