@@ -2,21 +2,11 @@ name = "agromoon-vision"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
-# موديل الرؤية على حساب كلاودفلير نفسه (بدون أي مفتاح خارجي)
-[ai]
-binding = "AI"
-
+# 2026-12-21: ربط Workers AI اتشال — كل القراءة على جوجل، ومفيش مزوّد تاني في مسار التشخيص.
 [vars]
-CF_VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
-
-# بيئة تجربة: نفس الكود، اسم worker مختلف، عشان نقارن البرومبت الجديد قبل ما يلمس الإنتاج.
-[env.staging]
-name = "agromoon-vision-staging"
-
-[env.staging.ai]
-binding = "AI"
-
-[env.staging.vars]
-CF_VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
 PER_IP_HOURLY = "500"
 DAILY_CAP = "2000"
+
+# بيئة تجربة: نفس الكود، اسم worker مختلف.
+[env.staging]
+name = "agromoon-vision-staging"

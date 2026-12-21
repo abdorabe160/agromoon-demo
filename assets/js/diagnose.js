@@ -803,6 +803,8 @@
     })));
     photoCropNote.textContent = !cropId
       ? "اختار المحصول قبل قراءة الصورة عشان ما ننسبش الورقة لمحصول مختلف."
+      : GOOGLE_ONLY
+        ? "اختيار المحصول يقلل خلط أنواع الأوراق. القراءة بتروح لموديل رؤية على السيرفر، والنتيجة ترجيح من الصورة مش تأكيد نهائي."
       : !modelCropIds[cropId]
         ? "المحصول ده مش مدعوم بقراءة الصورة. اختياره بيفتح الإرشاد اليدوي بنفس المحصول بدل قراءة الصورة."
         : hasHealthyClass
@@ -2003,6 +2005,9 @@
 
   // كم فئة محلية (موديل أساسي + موديل متخصص) متاحة للمحصول ده؟ لو أقل من ٥ مفيش قرار محلي،
   // لأن الموديل بيجبر أي ورقة تدخل في أقرب فئة موجودة (مثال: ورقة عنب محمرة اتقالت «عفن أسود»).
+  // 2026-12-21: المستخدم طلب إن الحمل كله على جوجل. الموديل المحلي كان بيعرض اسم مرض من مصدر
+  // مش جوجل، فاتشال من مسار التشخيص: كل صورة بتروح لموديل الرؤية على جوجل على طول.
+  var GOOGLE_ONLY = true;
   var LOCAL_MIN_CLASSES = 5;
   // محاصيل ليها موديل متخصص (متدرّب على المحصول نفسه): القرار المحلي منها حتى لو فئاتها أقل من خمس،
   // لأن قاعدة الخمس فئات اتحطت للموديل العام اللي بيجبر الورقة على أقرب فئة من 28 فئة.
@@ -2036,51 +2041,24 @@
       setStatus("اختار المحصول اللي في الصورة الأول عشان الموديل ما يخلطش بين الأنواع.", false);
       return;
     }
-    if (!modelCropIds[photoCropSel.value]) {
-      // مسار المحاصيل اللي مالهاش فئات في الموديل: مفيش قراءة صورة، بنحوّل على الإرشاد اليدوي بنفس المحصول.
-      var unsupportedOption = photoCropSel.options[photoCropSel.selectedIndex];
-      var unsupportedLabel = unsupportedOption ? unsupportedOption.textContent : "المحصول ده";
-      var supportedNames = [];
-      Array.prototype.forEach.call(photoCropSel.querySelectorAll("optgroup[data-supported='1'] option"), function (o) {
-        supportedNames.push(o.textContent);
-      });
+    if (GOOGLE_ONLY) {
+      // مسار واحد لكل المحاصيل: مفيش قراءة محلية بتدّي اسم مرض، الصورة بتروح لموديل الرؤية على جوجل.
       if (result) result.hidden = true;
       aiShow(true);
-      aiBadgeSet("بنقرا الصورة بموديل رؤية أوسع", "warn");
+      aiBadgeSet("بنقرا الصورة بموديل رؤية", "warn");
       aiProgress(null, "");
       aiTopClear();
       guardSet(null);
       qualitySet([]);
       heatClear();
       aiRejectLines([
-        "موديل القراءة على الجهاز متدرّب على أوراق " + supportedNames.join("، ") + " بس، و" + unsupportedLabel + " مش من ضمنهم.",
-        "عشان كده بنبعت الصورة لموديل رؤية أوسع يقراها. لو ما رجعش نتيجة واضحة، الإرشاد اليدوي تحت جاهز."
+        "قراءة الصورة بقت على موديل رؤية واحد (جوجل) لكل المحاصيل، ومفيش قراءة على الجهاز.",
+        "لو ما رجعش نتيجة واضحة، الإرشاد اليدوي تحت جاهز."
       ]);
       if (cropSel && cropSel.value !== photoCropSel.value) cropSel.value = photoCropSel.value;
-      setStatus("بنقرا الصورة بموديل رؤية أوسع للمحصول ده.", false);
+      setStatus("بنقرا الصورة بموديل الرؤية.", false);
       openManual();
-      visionFallback("unsupported_crop");
-      return;
-    }
-    if (localClassCount(photoCropSel.value) < LOCAL_MIN_CLASSES && !SPECIALIST_CROPS[photoCropSel.value]) {
-      // المحصول عنده أقل من ٥ فئات محلية: مفيش قرار من الموديل المحلي، الصورة بتروح للموديل الخارجي على طول.
-      var fewOption = photoCropSel.options[photoCropSel.selectedIndex];
-      if (result) result.hidden = true;
-      aiShow(true);
-      aiBadgeSet("بنقرا الصورة بموديل رؤية أوسع", "warn");
-      aiProgress(null, "");
-      aiTopClear();
-      guardSet(null);
-      qualitySet([]);
-      heatClear();
-      aiRejectLines([
-        "الموديل المحلي عنده أقل من خمس فئات للمحصول ده، فمينفعش يقرر من الصورة من غير ما يجبر الورقة على أقرب فئة.",
-        "عشان كده بنبعت الصورة لموديل رؤية أوسع يقراها. لو ما رجعش نتيجة واضحة، الإرشاد اليدوي تحت جاهز."
-      ]);
-      if (cropSel && cropSel.value !== photoCropSel.value) cropSel.value = photoCropSel.value;
-      setStatus("بنقرا الصورة بموديل رؤية أوسع للمحصول ده.", false);
-      openManual();
-      visionFallback("few_classes");
+      visionFallback("google_only");
       return;
     }
     var token = runToken;
@@ -2194,8 +2172,8 @@
         // بدل ما نقفل الصفحة. نفس المسار اللي بيتستخدم للمحاصيل اللي مالهاش فئات محلية كفاية.
         if (visionUrl() && visionBox) {
           aiBadgeSet("القراءة المحلية مش متاحة", "warn");
-          aiError("موديل القراءة المحلي مش متاح دلوقتي، فبنبعت الصورة لموديل رؤية خارجي يقراها. الصورة بتتصغّر على جهازك الأول وبتترفع مرة واحدة.");
-          setStatus("بنقرا الصورة بموديل رؤية خارجي بدل الموديل المحلي.", false);
+          aiError("بنبعت الصورة لموديل رؤية على السيرفر يقراها. الصورة بتتصغّر على جهازك الأول وبتترفع مرة واحدة.");
+          setStatus("بنقرا الصورة بموديل الرؤية.", false);
           visionFallback("local_model_unavailable");
           return;
         }
@@ -2485,7 +2463,7 @@
     visionBox.dataset.kind = "vision";
     visionBox.hidden = false;
     var head = el("div", "dx-result-head");
-    head.appendChild(el("span", "eyebrow", "قراءة تانية — موديل رؤية خارجي"));
+    head.appendChild(el("span", "eyebrow", "قراءة الصورة — موديل رؤية (جوجل)"));
     head.appendChild(el("h2", null, title));
     visionBox.appendChild(head);
     if (msg) visionBox.appendChild(el("p", "dx-ai-msg", msg));
@@ -2541,7 +2519,7 @@
     // المحاولة الأولى ٦٠ ثانية، والتانية ٢٠ بس: أقصى انتظار بيبقى حوالي ٨٠ ثانية، مش دقيقتين.
     var waitMs = attempt ? VISION_RETRY_TIMEOUT_MS : VISION_TIMEOUT_MS;
     visionFrame(attempt ? "بنعيد المحاولة مع موديل الرؤية…" : "بنرفع الصورة لموديل رؤية خارجي…",
-      "القراءة المحلية مش كفاية للحالة دي، فبنجرب موديل رؤية على السيرفر. الصورة بتتصغّر على جهازك الأول وبتترفع مرة واحدة، ومفيش نسخة بتتحفظ عندنا.");
+      "بنجرب موديل رؤية على السيرفر (جوجل). الصورة بتتصغّر على جهازك الأول وبتترفع مرة واحدة، ومفيش نسخة بتتحفظ عندنا.");
 
     // عدّاد ظاهر: الانتظار الطويل من غير رقم بيبان كأن الصفحة واقفة.
     var waitLine = el("p", "dx-ai-msg", "");
@@ -2585,6 +2563,12 @@
       var code = res.body && res.body.error;
       if (!res.ok || code) {
         if (window.console && console.warn) console.warn("vision fallback", code || res.status, reason);
+        // كل موديلات جوجل فشلت: مفيش موديل تاني نجرّبه، فإعادة المحاولة مش هتغيّر حاجة —
+        // بنقول «مش واضح» ونفتح الإرشاد اليدوي على طول.
+        if (code === "all_models_failed") {
+          renderNoAnswer(res.body && res.body.tried, asked);
+          return;
+        }
         var quota = code === "quota_exceeded" || code === "daily_cap_reached" || code === "rate_limited";
         if (!quota && !attempt) { retryOnce(); return; }
         visionError(quota ? "quota" : "server");
@@ -2628,10 +2612,29 @@
     return { local: localName, localScore: lastLocalTop.score, external: v.problem };
   }
 
+  // مفيش قراءة من أي موديل: «مش واضح» + الإرشاد اليدوي، من غير اسم مرض ومن غير انتظار.
+  function renderNoAnswer(tried, asked) {
+    if (window.console && window.console.warn) console.warn("all google models failed", tried || null);
+    renderVision({
+      provider: "none",
+      problem: "مش واضح",
+      type: "unknown",
+      confidence: 0,
+      needs_another_photo: false,
+      alternatives: [],
+      visual_signs: [],
+      safe_steps: [],
+      no_model_answer: true,
+      weak_fallback: true,
+      tried: tried || null
+    }, asked);
+    openManual();
+  }
+
   function renderVision(v, asked) {
     // الموديل الاحتياطي (Cloudflare) أضعف من إنه يسمّي مرض: في اختبار ٢١ ديسمبر قال «عفن رمادي»
     // و«عفن أسود» على ورقة فراولة مصابة بالتبقع الأرجواني. فبنعرض «مش واضح» بدل اسم، والخطوات الآمنة بس.
-    var weakFallback = Boolean(v && v.provider === "cloudflare");
+    var weakFallback = Boolean(v && (v.weak_fallback || v.provider === "none" || v.provider === "cloudflare"));
     if (weakFallback) {
       v = Object.assign({}, v, {
         problem: "مش واضح",
@@ -2685,10 +2688,10 @@
       cf.appendChild(document.createTextNode("قراءة الجهاز قالت «" + v.conflict.local + "» وقراءة السيرفر قالت «" + v.conflict.external + "»، فمفيش اسم مؤكد. صوّر الورقة أقرب في نور طبيعي أو اسأل مهندس زراعي."));
       visionBox.appendChild(cf);
     }
-    if (v.weak_fallback) {
+    if (v.weak_fallback && !v.no_model_answer) {
       var wf = el("p", "dx-agro-line");
       wf.appendChild(el("strong", null, "مش هنسمّي مرض من القراءة دي: "));
-      wf.appendChild(document.createTextNode("الموديل الأساسي مش متاح دلوقتي، والموديل الاحتياطي مش موثوق كفاية لتسمية مرض — في آخر اختباراتنا غلط في أوراق الفراولة. جرّب تاني بعد شوية، أو استخدم الإرشاد اليدوي تحت، أو اسأل مهندس زراعي."));
+      wf.appendChild(document.createTextNode("موديلات القراءة مش ردت، ومفيش مصدر تاني بنقرا بيه — فمفيش اسم مرض بنعتمد عليه. جرّب تاني بعد شوية، أو استخدم الإرشاد اليدوي تحت، أو اسأل مهندس زراعي."));
       visionBox.appendChild(wf);
     }
     if (v.no_guide_entry && !v.weak_fallback) {
@@ -2697,21 +2700,20 @@
       ng.appendChild(document.createTextNode("الاسم ده مش مسجل في دليل لجنة المبيدات، فمفيش أي مبيد أو جرعة هنا — بس خطوات آمنة."));
       visionBox.appendChild(ng);
     }
-    if (v.provider === "cloudflare" && v.fallback_from) {
-      var fb = el("p", "dx-agro-line");
-      fb.appendChild(el("strong", null, "القراءة دي من الموديل الاحتياطي: "));
-      fb.appendChild(document.createTextNode("الموديل الأساسي مش متاح دلوقتي، فالصورة اترفعت للموديل الاحتياطي. النتيجة إرشادية زي العادي."));
-      visionBox.appendChild(fb);
-    }
     var warn = el("p", "dx-disclaimer");
     warn.appendChild(el("strong", null, "مهم: "));
     warn.appendChild(document.createTextNode(
-      "دي قراءة من موديل رؤية خارجي على السيرفر بعد ما القراءة المحلية مكانتش كفاية. الصورة اترفعت للسيرفر وقت القراءة بس ومفيش نسخة بتتحفظ عندنا. النتيجة إرشادية مش تشخيص مؤكد، ومش بديل عن مهندس زراعة." +
+      "دي قراءة من موديل رؤية على السيرفر (جوجل). الصورة بتترفع للسيرفر وقت القراءة بس ومفيش نسخة بتتحفظ عندنا. النتيجة إرشادية مش تشخيص مؤكد، ومش بديل عن مهندس زراعة." +
       (asked && v.crop && asked !== v.crop ? " الموديل شاف المحصول " + v.crop + " مش " + asked + "." : "")
     ));
     visionBox.appendChild(warn);
 
-    if (v.needs_another_photo) {
+    if (v.no_model_answer) {
+      var na = el("p", "dx-agro-line");
+      na.appendChild(el("strong", null, "مفيش قراءة من الموديل: "));
+      na.appendChild(document.createTextNode("موديلات القراءة مش ردت كلها دلوقتي (زحمة مؤقتة عندهم)، فمفيش اسم مرض نعتمد عليه من الصورة دي. جرّب تاني بعد دقيقة، أو استخدم الإرشاد اليدوي تحت."));
+      visionBox.appendChild(na);
+    } else if (v.needs_another_photo) {
       var need = el("p", "dx-agro-line");
       need.appendChild(el("strong", null, "الصورة مش كفاية: "));
       need.appendChild(document.createTextNode("صوّر الجزء المصاب عن قرب في نور طبيعي، وخلي العلامة تملأ الصورة، وجرّب تاني."));
@@ -2752,8 +2754,8 @@
     visionBox.appendChild(el("p", "dx-foot", "الموديل ده مش بحدد مبيدات ولا جرعات. راجع مهندسًا زراعيًا وملصق العبوة قبل أي رش."));
     aiBadgeSet(weakFallback ? "القراءة مش واضحة" : "قراءة تانية جاهزة", weakFallback ? "warn" : "");
     setStatus(weakFallback
-      ? "الموديل الأساسي مش متاح، والاحتياطي مش موثوق كفاية لتسمية مرض. الإرشاد اليدوي تحت جاهز."
-      : "قراءة الموديل الخارجي جاهزة تحت. القراءة المحلية فوق زي ما هي.", weakFallback);
+      ? "مفيش قراءة واضحة من موديلات جوجل دلوقتي. الإرشاد اليدوي تحت جاهز."
+      : "قراءة موديل الرؤية جاهزة تحت.", weakFallback);
     visionBox.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 

@@ -263,36 +263,10 @@ function parseJsonLoose(text) {
   }
 }
 
-// مزوّد بديل بدون مفتاح: Workers AI على نفس حساب كلاودفلير (binding اسمه AI).
+// 2026-12-21: المستخدم طلب إن الحمل كله على جوجل، فالمزوّد الاحتياطي (Workers AI) اتشال من مسار
+// التشخيص خلاص: مفيش صورة بتتبعت لأي جهة غير جوجل.
 const CHECK_HEALTHY = `
 ملاحظة إضافية: الموديل المحلي في الصفحة رجّح إن الورقة سليمة. مهمتك تتأكد من ده: لو فيه أي علامة إصابة (انتفاخ، زغب، بقع، تغيّر لون) اكتب المشكلة، ومتقولش سليمة غير لو الورقة نضيفة فعلًا من غير أي علامة.`;
-
-async function callWorkersAI(env, mime, b64, crop, check, candidates) {
-  const model = env.CF_VISION_MODEL || "@cf/meta/llama-3.2-11b-vision-instruct";
-  const res = await env.AI.run(model, {
-    messages: [{
-      role: "user",
-      content: [
-        { type: "text", text: promptFor(crop, candidates, check) + "\n\nرجّع JSON فقط بالمفاتيح: crop, problem, type, confidence, visual_signs, needs_another_photo, safe_steps." },
-        { type: "image_url", image_url: { url: "data:" + mime + ";base64," + b64 } }
-      ]
-    }],
-    max_tokens: 900
-  });
-  // Workers AI بيرجع response كنص عادةً، وبعض الموديلات بترجعه object جاهز. قبل كده الرد object كان بيضيع
-  // ويطلع "bad_json" للزائر (اتقاست 2 من 13 صورة في تقييم 18 ديسمبر).
-  const raw = res && (res.response !== undefined ? res.response : (res.result !== undefined ? res.result : res.description));
-  let parsed = null;
-  if (raw && typeof raw === "object") {
-    parsed = (raw.problem || raw.crop || raw.type) ? raw : parseJsonLoose(JSON.stringify(raw));
-  } else {
-    parsed = parseJsonLoose(raw);
-  }
-  if (!parsed) return { error: "bad_json", raw: clip(typeof raw === "string" ? raw : JSON.stringify(raw || ""), 300) };
-  const out = normalise(parsed, crop);
-  out.guide_match = guideMatch(out.problem, candidates);
-  return out;
-}
 
 // القراءة الأساسية: Google Gemini. بيرجع { error } لو فشل (سقف/وقت/خطأ/رد مش مفهوم)
 // عشان المسار الرئيسي يحوّل على احتياطي Cloudflare.
@@ -375,6 +349,7 @@ async function callGemini(env, key, mime, b64, crop, check, candidates) {
     const out = await geminiOnce(env, key, mime, b64, crop, check, candidates, timeouts[Math.min(i, timeouts.length - 1)], model);
     if (!out.error) {
       lastGoodModel = model;
+      out.provider = "gemini";
       out.model = model;
       out.tried = tried.concat([model]);
       return out;
@@ -382,12 +357,13 @@ async function callGemini(env, key, mime, b64, crop, check, candidates) {
     tried.push(model + ":" + out.error);
     if (!GEMINI_RETRYABLE.test(out.error)) { out.tried = tried; return out; }
   }
-  // محاولة أخيرة قصيرة على آخر موديل في القائمة قبل التحويل للاحتياطي.
+  // محاولة أخيرة قصيرة على آخر موديل في القائمة قبل ما نقول «مش واضح».
   const last = list[list.length - 1];
   await new Promise(function (r) { setTimeout(r, 500); });
   const finalTry = await geminiOnce(env, key, mime, b64, crop, check, candidates, 8000, last);
   if (!finalTry.error) {
     lastGoodModel = last;
+    finalTry.provider = "gemini";
     finalTry.model = last;
     finalTry.tried = tried.concat([last]);
     return finalTry;
@@ -438,8 +414,7 @@ export default {
     if (file.size > MAX_BYTES) return json({ error: "too_large" }, 413, origin);
 
     const key = env.GEMINI_API_KEY;
-    const hasCF = Boolean(env.AI);
-    if (!key && !hasCF) return json({ error: "server_not_configured" }, 500, origin);
+    if (!key) return json({ error: "server_not_configured" }, 500, origin);
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     let b64 = "";
@@ -458,19 +433,10 @@ export default {
       if (out && out.error) { geminiFail = out.error; geminiTried = out.tried || null; out = null; }
     }
 
-    // 2) فشل Gemini (سقف/وقت/خطأ/رد مش مفهوم) → احتياطي Workers AI بنفس الصورة ونفس الـprompt
-    if (!out && hasCF) {
-      try {
-        out = await callWorkersAI(env, file.type, b64, crop, check, candidates);
-      } catch (e) {
-        return json({ error: "upstream_error", detail: clip(String((e && e.message) || e), 160), gemini: geminiFail || null }, 502, origin);
-      }
-      if (out && out.error) return json({ error: out.error, gemini: geminiFail || null }, 502, origin);
-      if (out) { out.provider = "cloudflare"; out.fallback_from = geminiFail || null; out.tried = geminiTried; }
-    }
+    // 2) كل موديلات جوجل فشلت → مفيش احتياطي تاني. الصفحة بتعرض «مش واضح» + الإرشاد اليدوي على طول.
     if (!out) {
-      const code = geminiFail === "gemini_quota" ? "quota_exceeded" : (geminiFail || "upstream_error");
-      return json({ error: code }, 502, origin);
+      if (geminiFail === "gemini_quota") return json({ error: "quota_exceeded", tried: geminiTried }, 502, origin);
+      return json({ error: "all_models_failed", detail: geminiFail || null, tried: geminiTried }, 502, origin);
     }
 
     dayCount += 1;
