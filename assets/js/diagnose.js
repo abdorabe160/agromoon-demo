@@ -2629,6 +2629,20 @@
   }
 
   function renderVision(v, asked) {
+    // الموديل الاحتياطي (Cloudflare) أضعف من إنه يسمّي مرض: في اختبار ٢١ ديسمبر قال «عفن رمادي»
+    // و«عفن أسود» على ورقة فراولة مصابة بالتبقع الأرجواني. فبنعرض «مش واضح» بدل اسم، والخطوات الآمنة بس.
+    var weakFallback = Boolean(v && v.provider === "cloudflare");
+    if (weakFallback) {
+      v = Object.assign({}, v, {
+        problem: "مش واضح",
+        type: "unknown",
+        confidence: Math.min(Number(v.confidence) || 0, 0.25),
+        needs_another_photo: true,
+        alternatives: [],
+        visual_signs: [],
+        weak_fallback: true
+      });
+    }
     var conflict = consensusCheck(asked, v);
     if (conflict) {
       v = Object.assign({}, v, {
@@ -2671,7 +2685,13 @@
       cf.appendChild(document.createTextNode("قراءة الجهاز قالت «" + v.conflict.local + "» وقراءة السيرفر قالت «" + v.conflict.external + "»، فمفيش اسم مؤكد. صوّر الورقة أقرب في نور طبيعي أو اسأل مهندس زراعي."));
       visionBox.appendChild(cf);
     }
-    if (v.no_guide_entry) {
+    if (v.weak_fallback) {
+      var wf = el("p", "dx-agro-line");
+      wf.appendChild(el("strong", null, "مش هنسمّي مرض من القراءة دي: "));
+      wf.appendChild(document.createTextNode("الموديل الأساسي مش متاح دلوقتي، والموديل الاحتياطي مش موثوق كفاية لتسمية مرض — في آخر اختباراتنا غلط في أوراق الفراولة. جرّب تاني بعد شوية، أو استخدم الإرشاد اليدوي تحت، أو اسأل مهندس زراعي."));
+      visionBox.appendChild(wf);
+    }
+    if (v.no_guide_entry && !v.weak_fallback) {
       var ng = el("p", "dx-agro-line");
       ng.appendChild(el("strong", null, "مفيش توصية معتمدة مسجلة: "));
       ng.appendChild(document.createTextNode("الاسم ده مش مسجل في دليل لجنة المبيدات، فمفيش أي مبيد أو جرعة هنا — بس خطوات آمنة."));
@@ -2730,8 +2750,10 @@
     }
 
     visionBox.appendChild(el("p", "dx-foot", "الموديل ده مش بحدد مبيدات ولا جرعات. راجع مهندسًا زراعيًا وملصق العبوة قبل أي رش."));
-    aiBadgeSet("قراءة تانية جاهزة", "");
-    setStatus("قراءة الموديل الخارجي جاهزة تحت. القراءة المحلية فوق زي ما هي.", false);
+    aiBadgeSet(weakFallback ? "القراءة مش واضحة" : "قراءة تانية جاهزة", weakFallback ? "warn" : "");
+    setStatus(weakFallback
+      ? "الموديل الأساسي مش متاح، والاحتياطي مش موثوق كفاية لتسمية مرض. الإرشاد اليدوي تحت جاهز."
+      : "قراءة الموديل الخارجي جاهزة تحت. القراءة المحلية فوق زي ما هي.", weakFallback);
     visionBox.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 

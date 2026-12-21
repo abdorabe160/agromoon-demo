@@ -288,7 +288,7 @@ async function callWorkersAI(env, mime, b64, crop, check, candidates) {
 
 // القراءة الأساسية: Google Gemini. بيرجع { error } لو فشل (سقف/وقت/خطأ/رد مش مفهوم)
 // عشان المسار الرئيسي يحوّل على احتياطي Cloudflare.
-async function callGemini(env, key, mime, b64, crop, check, candidates) {
+async function geminiOnce(env, key, mime, b64, crop, check, candidates, timeoutMs) {
   const model = env.GEMINI_MODEL || MODEL_DEFAULT;
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
   const body = {
@@ -307,7 +307,7 @@ async function callGemini(env, key, mime, b64, crop, check, candidates) {
     },
     safetySettings: []
   };
-  const ms = Number(env.GEMINI_TIMEOUT_MS) || 20000;
+  const ms = timeoutMs;
   const signal = (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(ms) : undefined;
   let res;
   try {
@@ -340,6 +340,21 @@ async function callGemini(env, key, mime, b64, crop, check, candidates) {
   out.guide_match = guideMatch(out.problem, candidates);
   out.provider = "gemini";
   return out;
+}
+
+// 503 (زحمة على الموديل) وtimeout وأخطاء الشبكة مؤقتة عادةً: بنعيد محاولة واحدة قبل ما ننزل
+// على الموديل الاحتياطي. المحاولة التانية بمهلة أقصر عشان أقصى انتظار كلي يفضل معقول.
+const GEMINI_RETRYABLE = /^gemini_(http_5\d\d|timeout|unreachable|empty|bad_json)$/;
+
+async function callGemini(env, key, mime, b64, crop, check, candidates) {
+  const first = await geminiOnce(env, key, mime, b64, crop, check, candidates, Number(env.GEMINI_TIMEOUT_MS) || 20000);
+  if (!first.error) return first;
+  if (!GEMINI_RETRYABLE.test(first.error)) return first;
+  await new Promise(function (r) { setTimeout(r, 600); });
+  const second = await geminiOnce(env, key, mime, b64, crop, check, candidates, Number(env.GEMINI_RETRY_TIMEOUT_MS) || 12000);
+  if (!second.error) return second;
+  second.retried_from = first.error;
+  return second;
 }
 
 export default {
