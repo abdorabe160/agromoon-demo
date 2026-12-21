@@ -5,12 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>تشخيص النبات | أجرو مون</title>
-  <meta name="description" content="صوّر ورقة النبات وشوف أقرب تصنيف يدعمه الموديل على جهازك، ثم راجع القراءة قبل عرض الإرشادات.">
+  <meta name="description" content="صوّر ورقة النبات وشوف أقرب تصنيف من موديل رؤية على السيرفر، ثم راجع القراءة قبل عرض الإرشادات.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="أجرو مون">
   <meta property="og:locale" content="ar_EG">
   <meta property="og:title" content="تشخيص النبات | أجرو مون">
-  <meta property="og:description" content="صوّر ورقة النبات وشوف أقرب تصنيف يدعمه الموديل على جهازك، ثم راجع القراءة قبل عرض الإرشادات.">
+  <meta property="og:description" content="صوّر ورقة النبات وشوف أقرب تصنيف من موديل رؤية على السيرفر، ثم راجع القراءة قبل عرض الإرشادات.">
   <meta property="og:url" content="https://abdorabe160.github.io/agromoon-demo/diagnose.html">
   <meta property="og:image" content="https://abdorabe160.github.io/agromoon-demo/assets/img/icon-512.png">
   <meta property="og:image:width" content="512">
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="تشخيص النبات | أجرو مون">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="تشخيص النبات | أجرو مون">
-  <meta name="twitter:description" content="صوّر ورقة النبات وشوف أقرب تصنيف يدعمه الموديل على جهازك، ثم راجع القراءة قبل عرض الإرشادات.">
+  <meta name="twitter:description" content="صوّر ورقة النبات وشوف أقرب تصنيف من موديل رؤية على السيرفر، ثم راجع القراءة قبل عرض الإرشادات.">
   <meta name="twitter:image" content="https://abdorabe160.github.io/agromoon-demo/assets/img/icon-512.png">
   <meta name="theme-color" content="#000000">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,7 +74,7 @@
   <section class="page-head">
     <div class="wrap">
       <h1 data-clip="diagnose-01">تشخيص النبات</h1>
-      <p data-clip="diagnose-17,diagnose-18">اختار المحصول الأول، وبعدها صوّر ورقة واضحة. الموديل بيقرا الصورة على جهازك، ولو درجته قليلة أو المحصول غير مدعوم مش هنعرض تشخيصًا — الصفحة بتفتحلك الإرشاد اليدوي بالخطوات الآمنة.</p>
+      <p data-clip="diagnose-17,diagnose-18">اختار المحصول الأول، وبعدها صوّر ورقة واضحة. الصورة بتروح لموديل رؤية على السيرفر وترجع بقراءة، ولو ما رجعش نتيجة واضحة مش هنعرض تشخيصًا — الصفحة بتفتحلك الإرشاد اليدوي بالخطوات الآمنة.</p>
     </div>
   </section>
 
@@ -101,12 +101,12 @@
             </div>
             <p data-clip="dx-1644" class="dx-tip">ورقة واحدة، من قريب، في ضوء النهار، ومن غير فلاش.</p>
             <p class="dx-warm" id="dx-warm" hidden></p>
-            <p data-clip="diagnose-20,dx-1645,dx-1646,dx-1647" class="form-note">صوّر ورقة واضحة في ضوء طبيعي، وخلي الورقة تملأ أغلب الصورة. الصفحة بتفحص وضوح الصورة وإضاءتها الأول، وبعدين الموديل بيتأكد إنها شبه أوراق النبات اللي اتعلّم عليها. الموديل بيشتغل على جهازك. ولو القراءة المحلية مش واثقة، الصورة بتترفع لموديل رؤية خارجي لقراءة تانية.</p>
+            <p data-clip="diagnose-20,dx-1645,dx-1646,dx-1647" class="form-note">صوّر ورقة واضحة في ضوء طبيعي، وخلي الورقة تملأ أغلب الصورة. الصفحة بتصغّر الصورة على جهازك الأول، وبعدين بترفعها مرة واحدة لموديل رؤية على السيرفر يقراها. لو ما رجعش نتيجة واضحة، الإرشاد اليدوي تحت جاهز.</p>
           </div>
           <div class="dx-preview" id="dx-preview-wrap" hidden>
             <img id="dx-preview" alt="معاينة صورة النبات المختارة">
             <div class="dx-preview-foot">
-              <span id="dx-preview-name">الصورة على جهازك — بتترفع لموديل رؤية خارجي بس لو القراءة المحلية مش واثقة</span>
+              <span id="dx-preview-name">الصورة بتترفع لموديل رؤية على السيرفر وقت القراءة بس، ومفيش نسخة بتتحفظ عندنا</span>
               <button type="button" class="btn btn-ghost btn-sm" id="dx-heat-toggle" aria-pressed="false" hidden>وري الموديل ركّز فين</button>
               <button type="button" class="btn btn-ghost btn-sm" id="dx-photo-clear">امسح الصورة</button>
             </div>
@@ -219,7 +219,7 @@
           <h2 data-clip="diagnose-09">إزاي تستخدم الصفحة</h2>
           <ol class="dx-list dx-list-num">
             <li data-clip="diagnose-30">صوّر ورقة واضحة في ضوء النهار وخليها قريبة في أغلب الصورة.</li>
-            <li data-clip="diagnose-31,dx-1651">الصورة بتتعالج على جهازك. أول قراءة بتنزّل حوالي 33 ميجا (الموديل + محرك التشغيل) فالأفضل تكون على واي فاي، وبعض المحاصيل لها موديل متخصص إضافي حوالي 6.3 ميجا.</li>
+            <li data-clip="diagnose-31,dx-1651">الصورة بتتصغّر على جهازك الأول، وبعدين بتترفع مرة واحدة لموديل رؤية على السيرفر (جوجل) وقت القراءة، ومفيش نسخة بتتحفظ عندنا. مفيش موديل بينزل على جهازك.</li>
             <li data-clip="diagnose-33">اختيار المحصول الصحيح والصورة الواضحة يقلل خلط أنواع الأوراق.</li>
             <li data-clip="diagnose-34">لو التصنيف غير مدعوم أو الدرجة قليلة، الصفحة بتفتحلك الإرشاد اليدوي على طول.</li>
           </ol>
@@ -284,13 +284,13 @@
         </section>
       </div>
 
-      <p data-clip="dx-1652,diagnose-38,dx-1653" class="note-line dx-attrib">الموديل الأساسي: DINOv2 ViT-S من Meta (Apache-2.0)، دربته أجرو مون على صور PlantDoc (CC BY 4.0). الموديل المتخصص للمحاصيل من إعداد Wambugu Kinyua (MIT). المعالجة تتم على جهازك، والصورة مش بتطلع منه إلا لو القراءة المحلية مش واثقة (ساعتها بتتبعت لموديل رؤية خارجي).</p>
+      <p data-clip="dx-1652,diagnose-38,dx-1653" class="note-line dx-attrib">القراءة بموديل رؤية على السيرفر (جوجل). الصورة بتتصغّر على جهازك وبتترفع مرة واحدة وقت القراءة، ومفيش نسخة بتتحفظ عندنا.</p>
     </div>
   </section>
 </main>
 <script src="assets/js/diagnosis-audio-clips.js?v=20261219-02" defer></script>
 <script src="assets/js/vision-calib.js?v=20261219-01" defer></script>
-<script src="assets/js/diagnose.js?v=20261221-22" defer></script>
+<script src="assets/js/diagnose.js?v=20261221-24" defer></script>
 
 <footer class="site-footer">
   <div class="wrap">

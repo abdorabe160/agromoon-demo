@@ -7,6 +7,9 @@
   var root = document.getElementById("dx");
   if (!root) return;
 
+  // 2026-12-21: المستخدم طلب إن الحمل كله على جوجل. الموديل المحلي كان بيعرض اسم مرض من مصدر
+  // مش جوجل، فاتشال من مسار التشخيص: كل صورة بتروح لموديل الرؤية على جوجل على طول.
+  var GOOGLE_ONLY = true;
   var ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.wasm.min.mjs";
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   // الموديل القديم (EfficientNet-B0) لسه في model/plantdoc/ للرجوع: غيّر الرابطين دول بس، والمعالجة وحد العرض بيتقروا من labels.json.
@@ -1443,6 +1446,8 @@
   }
 
   function watchPhotoSection() {
+    // 2026-12-21: مفيش موديل محلي في المسار، فمفيش تحميل مسبق — كنا بننزّل ~33 ميجا على الفاضي.
+    if (GOOGLE_ONLY) return;
     var card = document.querySelector(".dx-card");
     if (!card || !("IntersectionObserver" in window) || !netIsFast()) return;
     // ما نزاحمش تحميل الصفحة نفسها: نستنى حدث load الأول.
@@ -2005,9 +2010,6 @@
 
   // كم فئة محلية (موديل أساسي + موديل متخصص) متاحة للمحصول ده؟ لو أقل من ٥ مفيش قرار محلي،
   // لأن الموديل بيجبر أي ورقة تدخل في أقرب فئة موجودة (مثال: ورقة عنب محمرة اتقالت «عفن أسود»).
-  // 2026-12-21: المستخدم طلب إن الحمل كله على جوجل. الموديل المحلي كان بيعرض اسم مرض من مصدر
-  // مش جوجل، فاتشال من مسار التشخيص: كل صورة بتروح لموديل الرؤية على جوجل على طول.
-  var GOOGLE_ONLY = true;
   var LOCAL_MIN_CLASSES = 5;
   // محاصيل ليها موديل متخصص (متدرّب على المحصول نفسه): القرار المحلي منها حتى لو فئاتها أقل من خمس،
   // لأن قاعدة الخمس فئات اتحطت للموديل العام اللي بيجبر الورقة على أقرب فئة من 28 فئة.
@@ -2463,7 +2465,7 @@
     visionBox.dataset.kind = "vision";
     visionBox.hidden = false;
     var head = el("div", "dx-result-head");
-    head.appendChild(el("span", "eyebrow", "قراءة الصورة — موديل رؤية (جوجل)"));
+    head.appendChild(el("span", "eyebrow", "قراءة تانية — موديل رؤية خارجي"));
     head.appendChild(el("h2", null, title));
     visionBox.appendChild(head);
     if (msg) visionBox.appendChild(el("p", "dx-ai-msg", msg));
@@ -2674,7 +2676,7 @@
     visionBox.hidden = false;
 
     var head = el("div", "dx-result-head");
-    head.appendChild(el("span", "eyebrow", "قراءة تانية — موديل رؤية خارجي"));
+    head.appendChild(el("span", "eyebrow", "قراءة الصورة — موديل رؤية (جوجل)"));
     head.appendChild(el("h2", null, cropShown + " — " + (v.type === "healthy" ? "الورقة سليمة" : (v.problem || "مش واضح"))));
     var badge = audioParts(el("span", "dx-ai-badge" + (sure ? "" : " warn"), "ثقة الموديل " + pct + "% · " + typeAr), ["ثقة الموديل", pct + "%", typeAr]);
     badge.style.marginTop = "8px";
@@ -2752,7 +2754,7 @@
     }
 
     visionBox.appendChild(el("p", "dx-foot", "الموديل ده مش بحدد مبيدات ولا جرعات. راجع مهندسًا زراعيًا وملصق العبوة قبل أي رش."));
-    aiBadgeSet(weakFallback ? "القراءة مش واضحة" : "قراءة تانية جاهزة", weakFallback ? "warn" : "");
+    aiBadgeSet(weakFallback ? "القراءة مش واضحة" : "قراءة الصورة جاهزة", weakFallback ? "warn" : "");
     setStatus(weakFallback
       ? "مفيش قراءة واضحة من موديلات جوجل دلوقتي. الإرشاد اليدوي تحت جاهز."
       : "قراءة موديل الرؤية جاهزة تحت.", weakFallback);
