@@ -20,7 +20,9 @@
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
   // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
   var GATE_URL = "data/book-gate.json?v=20261219-03";
-  var TREAT_URL = "data/treatments.json?v=20261219-13";
+  var TREAT_URL = "data/treatments.json?v=20261224-01";
+  // أمراض معروفة مالهاش بند في الكتاب: اسم + أعراض + خطوات آمنة بس، من غير أي مبيد.
+  var KNOWN_URL = "data/known-unregistered.json?v=20261224-01";
   // القيم دي احتياطية بس؛ القيم الفعلية بتيجي من labels.json → preprocess و answer_min بعد تحميله.
   var RESIZE = 288;
   var CROP = 256;
@@ -152,6 +154,8 @@
   var ortPromise = null;
   var gateInfo = null;
   var gatePromise = null;
+  var knownInfo = null;
+  var knownPromise = null;
   var treatmentInfo = null;
   var bookIndex = [];
   var bookPromise = null;
@@ -1372,7 +1376,7 @@
         if (!r.ok) throw new Error("gate " + r.status);
         return r.json();
       })
-      .then(function (json) { gateInfo = json; return gateInfo; })
+      .then(function (json) { gateInfo = json; return loadKnown().then(function () { return gateInfo; }); })
       .catch(function (err) {
         gatePromise = null;
         if (window.console && console.warn) console.warn("gate load error", err);
@@ -1384,7 +1388,11 @@
   function gateCheck(label) {
     if (!gateInfo) return { ok: false, reason: "gate_unavailable" };
     var hit = gateInfo.class_map ? gateInfo.class_map[label] : null;
-    if (!hit) return { ok: false, reason: "class_not_in_book" };
+    if (!hit) {
+      var kid = knownInfo && knownInfo.class_map ? knownInfo.class_map[label] : null;
+      if (kid && knownEntry(kid)) return { ok: false, reason: "known_unregistered", section: "known_unregistered", entry_id: kid };
+      return { ok: false, reason: "class_not_in_book" };
+    }
     var crop = null;
     (gateInfo.crops || []).forEach(function (c) { if (c.ar === hit.crop_ar) crop = c; });
     if (!crop) return { ok: false, reason: "crop_not_in_book" };
@@ -1393,6 +1401,80 @@
     (crop.entries || []).forEach(function (x) { if (x.ar === hit.entry_ar) e = x; });
     if (!e) return { ok: false, reason: "entry_not_in_book" };
     return { ok: true, crop: crop.ar, entry: e.ar, page: e.page };
+  }
+
+  function loadKnown() {
+    if (knownPromise) return knownPromise;
+    knownPromise = fetch(KNOWN_URL, { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("known " + r.status); return r.json(); })
+      .then(function (json) { knownInfo = json; return json; })
+      .catch(function (err) {
+        knownPromise = null;
+        if (window.console && console.warn) console.warn("known-unregistered load error", err);
+        return null;
+      });
+    return knownPromise;
+  }
+
+  function knownEntry(id) {
+    var hit = null;
+    ((knownInfo && knownInfo.entries) || []).forEach(function (e) { if (e.id === id) hit = e; });
+    return hit;
+  }
+
+  // اسم من موديل الرؤية → مرض معروف مالوش بند في الكتاب، بشرط إن المحصول نفسه مكتوب في البند.
+  function knownMatch(cropLabel, names) {
+    if (!knownInfo || !knownInfo.entries) return null;
+    // نفس طي «ال» اللي في normAr بتاع الـWorker، عشان «العفن الأسود» = «عفن أسود».
+    function fold(t) { return normAr(t).split(" ").map(function (w) { return w.length > 4 && w.indexOf("ال") === 0 ? w.slice(2) : w; }).join(" "); }
+    var crop = fold(cropLabel);
+    var text = (names || []).filter(Boolean).map(fold).join(" | ");
+    if (!crop || !text || text.indexOf("مش واضح") === 0) return null;
+    var found = null;
+    knownInfo.entries.forEach(function (e) {
+      if (found) return;
+      // «ذرة» من القائمة = «الذرة الشامية» في الملف: أول كلمة من اسم المحصول تكفي.
+      var cropOk = fold(e.crop_ar) === crop || fold(e.crop_ar).split(" ")[0] === crop;
+      // «التبقع البكتيري في الطماطم» → «التبقع البكتيري»: الموديل نادرًا ما بيكتب المحصول في الاسم.
+      var names = [e.name_ar, String(e.name_ar || "").split(" في ")[0]].concat(e.aliases_ar || []);
+      var nameOk = names.some(function (a) { var n = fold(a); return n && text.indexOf(n) >= 0; });
+      if (cropOk && nameOk) found = e;
+    });
+    return found;
+  }
+
+  // بلوك «أمراض معروفة بدون توصية مسجّلة في مصر»: اسم + أعراض + خطوات آمنة، من غير أي مبيد.
+  function knownBlock(e) {
+    var box = el("section", "dx-block dx-known");
+    box.appendChild(el("h3", null, (knownInfo && knownInfo.title_ar) || "أمراض معروفة بدون توصية مسجّلة في مصر"));
+    var name = el("p", "dx-agro-line");
+    name.appendChild(el("strong", null, e.name_ar));
+    if (e.name_en) { name.appendChild(document.createTextNode(" — ")); name.appendChild(el("bdi", null, e.name_en)); }
+    box.appendChild(name);
+    box.appendChild(el("h4", null, "الأعراض"));
+    var ul = el("ul", "dx-steps");
+    (e.signs_ar || []).forEach(function (t) { ul.appendChild(el("li", null, t)); });
+    box.appendChild(ul);
+    box.appendChild(el("h4", null, "خطوات آمنة"));
+    var ol = el("ol", "dx-steps");
+    (e.safe_steps_ar || []).forEach(function (t) { ol.appendChild(el("li", null, t)); });
+    box.appendChild(ol);
+    var no = el("p", "dx-agro-line");
+    no.appendChild(el("strong", null, "مالهاش مبيد مسجّل في مصر — راجع مهندس زراعي"));
+    box.appendChild(no);
+    if ((e.sources || []).length) {
+      var src = el("p", "dx-foot", "المصادر: ");
+      e.sources.forEach(function (u, i) {
+        var link = el("a", null, String(u).replace(/^https?:\/\/([^/]+).*$/, "$1"));
+        link.href = u;
+        link.target = "_blank";
+        link.rel = "noopener";
+        if (i) src.appendChild(document.createTextNode(" · "));
+        src.appendChild(link);
+      });
+      box.appendChild(src);
+    }
+    return box;
   }
 
   function loadTreatmentGuide() {
@@ -2314,6 +2396,23 @@
           openManual();
           return;
         }
+        if (gate.section === "known_unregistered") {
+          var known = knownEntry(gate.entry_id);
+          aiBadgeSet("مرض معروف بدون مبيد مسجّل", "warn");
+          renderResult({
+            eyebrow: "قراءة من الصورة — مرض مالوش توصية مسجّلة",
+            title: "أقرب احتمال: " + known.name_ar,
+            disclaimer: "القراءة إرشادية مش تشخيص مؤكد. المرض ده مش موجود في كتاب التوصيات 2025، فمفيش مبيد ولا جرعة هنا." + (leafWarn ? " " + leafWarn : ""),
+            causes: [],
+            steps: [],
+            products: [],
+            noneNote: "",
+            notes: []
+          });
+          if (result) result.appendChild(knownBlock(known));
+          setStatus("قراءة الصورة ظهرت: مرض معروف مالوش مبيد مسجّل في مصر.", false);
+          return;
+        }
         aiBadgeSet("القراءة مش في مرجع العلاج", "warn");
         // الفئة مش في الكتاب: بنعرض القراءة والخطوات الآمنة بدل شاشة مقفولة، من غير أي توصية رش.
         var bookNote = gate.reason === "crop_not_in_book"
@@ -2503,17 +2602,6 @@
   // بنعيد مرة واحدة قبل ما نرجع لكارت «قراءة غير مؤكدة». أي رد واضح (سليمة أو مش سليمة) مبيتعملوش إعادة.
   function healthyReason(reason) { return reason === "healthy_check" || reason === "healthy_low"; }
 
-  function visionCandidates(cropLabel) {
-    if (!treatInfo || !treatInfo.entries || !cropLabel) return [];
-    var key = normAr(cropLabel);
-    var out = [];
-    treatInfo.entries.forEach(function (e) {
-      if (normAr(e.crop_ar) !== key) return;
-      if (e.disease && out.indexOf(e.disease) < 0) out.push(e.disease);
-    });
-    return out.slice(0, 40);
-  }
-
   function visionFallback(reason, attempt) {
     var url = visionUrl();
     if (!url || !visionBox) return;
@@ -2545,9 +2633,8 @@
     var fd = new FormData();
     fd.append("crop", asked);
     if (reason === "healthy_check" || reason === "healthy_low") fd.append("check", "healthy");
-    // قائمة أسماء الأمراض المسجلة للمحصول — بتخلي الموديل يختار اسم محدد بدل وصف عام
-    var cands = visionCandidates(asked);
-    if (cands.length) fd.append("candidates", JSON.stringify(cands));
+    // الـWorker هو اللي بيبني قائمة أسماء المحصول (الكتاب + الأمراض المعروفة) من الـid ده — spec 001.
+    if (photoCropSel && photoCropSel.value) fd.append("crop_id", photoCropSel.value);
 
     // إعادة واحدة بس لكل سبب (مهلة، شبكة، رد مش صالح)، وبعدها بنقول النتيجة بصراحة.
     // الحصة (quota) مستثناة: إعادة المحاولة مش هتغيّرها.
@@ -2671,6 +2758,9 @@
     var healthyOk = v.type === "healthy" && (cal ? cal.raw : conf) >= HEALTHY_MIN && !v.needs_another_photo;
     var sure = cal ? cal.sure : (healthyOk || (v.type !== "healthy" && conf >= VISION_MIN_CONF && v.type !== "unknown" && !v.needs_another_photo));
     var cropShown = v.crop || asked || "النبات";
+    // اسم الموديل مش في الكتاب بس معروف: بلوك الأمراض المعروفة بدل سطر «مفيش توصية» وبدل خطوات الموديل.
+    var known = (!weakFallback && !v.index_ok && v.type !== "healthy" && v.type !== "unknown" && !v.needs_another_photo)
+      ? knownMatch(asked || v.crop, [v.problem, v.model_guess]) : null;
 
     visionBox.innerHTML = "";
     visionBox.className = "dx-result dx-vision";
@@ -2698,7 +2788,7 @@
       wf.appendChild(document.createTextNode("موديلات القراءة مش ردت، ومفيش مصدر تاني بنقرا بيه — فمفيش اسم مرض بنعتمد عليه. جرّب تاني بعد شوية، أو استخدم الإرشاد اليدوي تحت، أو اسأل مهندس زراعي."));
       visionBox.appendChild(wf);
     }
-    if (v.no_guide_entry && !v.weak_fallback) {
+    if (v.no_guide_entry && !v.weak_fallback && !known) {
       var ng = el("p", "dx-agro-line");
       ng.appendChild(el("strong", null, "مفيش توصية معتمدة مسجلة: "));
       ng.appendChild(document.createTextNode("الاسم ده مش مسجل في دليل لجنة المبيدات، فمفيش أي مبيد أو جرعة هنا — بس خطوات آمنة."));
@@ -2745,7 +2835,8 @@
       visionBox.appendChild(signBox);
     }
 
-    var steps = (v.safe_steps || []).filter(Boolean);
+    var steps = known ? [] : (v.safe_steps || []).filter(Boolean);
+    if (known) visionBox.appendChild(knownBlock(known));
     if (steps.length) {
       var stepBox = el("section", "dx-block");
       stepBox.appendChild(el("h3", null, "خطوات آمنة"));
@@ -2941,4 +3032,5 @@
     });
   loadBookIndex();
   loadTreatments();
+  loadKnown();
 })();

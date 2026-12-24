@@ -259,6 +259,13 @@ class Handler(SimpleHTTPRequestHandler):
                         "needs_another_photo": False,
                         "safe_steps": ["اعزل الورقة المصابة وشيلها", "قلل رطوبة الأوراق", "راجع مهندس زراعي قبل أي رش"]}, 200)
             return
+        if os.environ.get("MOCK") == "3":
+            # اسم مش في الكتاب بس موجود في data/known-unregistered.json (زي رد indexGate في الـWorker)
+            self._json({"crop": crop or "طماطم", "problem": os.environ.get("MOCK_PROBLEM", "تبقع الأوراق السبتوري"), "type": "fungal",
+                        "confidence": 0.8, "visual_signs": ["بقع دائرية صغيرة رمادي بحافة بني غامق", "البقع على الأوراق السفلية"],
+                        "needs_another_photo": False, "index_ok": False, "no_guide_entry": True,
+                        "model_guess": "تبقع الأوراق السبتوري", "safe_steps": ["خطوة من الموديل لازم تختفي"]}, 200)
+            return
         if os.environ.get("MOCK") == "1":
             self._json({"crop": crop or "طماطم", "problem": "لفحة متأخرة (اختبار واجهة)", "type": "fungal",
                         "confidence": 0.71, "visual_signs": ["بقع بنية كبيرة على حواف الورقة", "هالة صفراء حول البقع", "الورقة فيها جفاف"],

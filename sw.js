@@ -15,7 +15,7 @@ try {
   /* لو الملف مش متاح، فيه نص بديل تحت */
 }
 
-var CACHE = "agromoon-v117";
+var CACHE = "agromoon-v118";
 var SHELL = [
   "./",
   "./index.html",
@@ -31,13 +31,14 @@ var SHELL = [
   "./assets/css/style.css?v=20261218-01",
   "./assets/css/diagnosis.css?v=20261219-01",
   "./assets/js/site.js",
-  "./assets/js/diagnose.js?v=20261221-26",
+  "./assets/js/diagnose.js?v=20261224-01",
   "./data/diagnose.json?v=20261219-02",
   "./data/book-reference.json?v=20261219-02",
   "./data/treatment-guide.json?v=20261216-01",
-  "./data/treatments.json?v=20261219-13",
+  "./data/treatments.json?v=20261224-01",
   "./data/disease-knowledge.json?v=20261219-16",
   "./data/book-gate.json?v=20261219-03",
+  "./data/known-unregistered.json?v=20261224-01",
   "./guide.html",
   "./assets/audio/kn-signs.mp3",
   "./assets/audio/kn-timing.mp3",
@@ -46,7 +47,7 @@ var SHELL = [
   "./assets/audio/kn-control.mp3",
   "./assets/audio/kn-undocumented.mp3",
   "./assets/audio/kn-sources.mp3",
-  "./assets/js/guide.js?v=20261219-16",
+  "./assets/js/guide.js?v=20261224-01",
   "./assets/audio/gd-001.mp3",
   "./assets/audio/gd-002.mp3",
   "./assets/audio/gd-003.mp3",

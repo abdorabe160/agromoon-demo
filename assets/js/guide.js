@@ -1,7 +1,7 @@
 // أجرو مون | دليل التوصيات: عرض جدول الكتاب حسب المحصول والمرض.
 (function () {
   "use strict";
-  var URL_T = "data/treatments.json?v=20261219-13";
+  var URL_T = "data/treatments.json?v=20261224-01";
   var URL_K = "data/disease-knowledge.json?v=20261219-79";
   var cropSel = document.getElementById("gd-crop");
   var disSel = document.getElementById("gd-disease");
