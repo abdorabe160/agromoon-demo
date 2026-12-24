@@ -9,6 +9,7 @@
 // عشان بوابة الفهرس تشتغل حتى لو الصفحة مبعتناش قائمة المرشحين.
 const CROP_LISTS = {"wheat":{"book":["المن","التفحم السائب فى القمح","البياض الدقيقى فى القمح","الصدأ الأصفر المخطط","أمراض الفيوزاريوم فى القمح","أعفان الجذور وموت البادرات"],"known":[]},"rice":{"book":["اللفحة","الديدان الدموية (فى الأرز المشتل)","التفحم الكاذب","عفن القدم واستطالة البادرات (الباكنا)","ابياض القمه النيماتودى"],"known":[]},"onion":{"book":["التربس","البياض الزغبى","العفن الأبيض","اللطعة الأرجوانية","مرض الجذر القرنفلى"],"known":[]},"tomato":{"book":["الذبابة البيضاء","المن","دودة ورق القطن","العنكبوت الأحمر","الندوة المبكرة البدرية","الندوة المتأخرة","حشرة توتا أبسليوتا","ديدان ثمار الطماطم","صانعات الأنفاق (جنس ليرومايزا)","أعفان الثمار","أعفان الجذور وموت البادرات","البياض الدقيقى","أمراض التربة","نيماتودا تعقد الجذور","الدودة القارضة"],"known":["سبتوريا الطماطم","التبقع البكتيري في الطماطم"]},"potato":{"book":["الحفار","الذبابة البيضاء","المن","دودة درنات البطاطس (فى الحقل)","دودة ورق القطن","العنكبوت الأحمر","القشرة السوداء (فطريات التربة)","أعفان الجذور وموت البادرات","الذبول الفيوزاريومى","العفن الابيض الاسكليوتينى","العفن الجاف","الندوة المبكرة البدرية","الندوة المتأخرة","نيماتودا تعقد الجذور","الدودة القارضة"],"known":[]},"cucumber":{"book":["الذبابة البيضاء","المن","دودة ورق القطن","صانعات الأنفاق","العنكبوت الأحمر","أعفان الثمار","أعفان الجذور وموت البادرات","البياض الدقيقى","البياض الزغبى","لفحة الساق الصمغية","ذباب المقات"],"known":[]},"pepper":{"book":["التربس","الذبابة البيضاء","المن","دودة ورق القطن","العنكبوت الأحمر","البياض الدقيقى"],"known":["التبقع البكتيري في الفلفل"]},"citrus":{"book":["الحشرات القشرية","ذباب الفاكهة","صانعات الأنفاق","أكاروس الموالح البنى","أكاروس الموالح الأحمر","أكاروس صدأ الموالح","الأشنات","التصمغ","أعفان الثمار بعد الجمع","نيماتودا التدهور البطئ (في الأشجار المثمرة)","نيماتودا التدهور البطئ (في الغرس الحديث)","عفن السرة (البرتقال)"],"known":[]},"grape":{"book":["البق الدقيقي","ذباب الفاكهة","التربس","دودة ثمار العنب","العنكبوت الأحمر","أعفان الثمار","البياض الدقيقى","البياض الزغبى","نيماتودا تعقد الجذور"],"known":["العفن الأسود في العنب"]},"apple":{"book":["حفار ساق التفاح","من التفاح الصوفى","الأكاروس الأحمر الأوروبى (البيض الشتوى)","الأكاروس الأحمر الأوروبى (الأطوار المتحركة)","العنكبوت الأحمر","البياض الدقيقى","الجرب"],"known":[]},"corn":{"book":["دودة الحشد الخريفية","الدودة القارضة","دودة ورق القطن","ثاقبات الذرة","أعفان الجذور وموت البادرات"],"known":["صدأ الذرة","التبقع الرمادي في الذرة"]},"peach":{"book":["ذباب الفاكهة","العنكبوت الأحمر","البياض الدقيقى","العفن البنى","صدأ الخوخ","تجعد أوراق الخوخ"],"known":[]},"strawberry":{"book":["دودة ورق القطن","أعفان الثمار","البياض الدقيقى","مرض عفن الجذور","تبقع الأوراق","العنكبوت الأحمر"],"known":[]},"soybean":{"book":["العنكبوت الأحمر"],"known":[]},"squash":{"book":["نيماتودا تعقد الجذور","الذبابة البيضاء","البياض الدقيقى","البياض الزغبى"],"known":[]},"cotton":{"book":["الذبابة البيضاء","المن","الإحفار","الدبابة البيضاء","دودة ورق القطن (فقس حديث)","دودة ورق القطن","ديدان اللوز","العنكبوت الأحمر","أعفان الجذور وموت البادرات"],"known":[]},"faba":{"book":["المن","العنكبوت الأحمر","التبقع البني"],"known":[]},"clover":{"book":["دودة ورق القطن"],"known":[]},"sugarcane":{"book":["دودة القصب الكبرى","التفحم السوطى","الحشرة القشرية الرخوة"],"known":[]},"beet":{"book":["خنفساء البنجر السلحفائية","دودة ورق القطن","صانعات الأنفاق","ذبابة أوراق البنجر","تبقع الأوراق","نيماتودا تعقد الجذور"],"known":[]},"sesame":{"book":["العفن الفحمى","أعفان الجذور وموت البادرات"],"known":[]},"groundnut":{"book":["العنكبوت الأحمر","أعفان الجذور وموت البادرات","تبقع الأوراق","أعفان الثمار","نيماتودا تعقد الجذور"],"known":[]},"sunflower":{"book":["البياض الدقيقى","أعفان الجذور وموت البادرات"],"known":[]},"roselle":{"book":["البياض الدقيقى"],"known":[]},"garlic":{"book":["التربس","أكاروس جفاف رؤوس الثوم","البياض الزغبى","مرض الصدأ فى الثوم"],"known":[]},"eggplant":{"book":["العفن الرمادى","الذبابة البيضاء","العنكبوت الأحمر"],"known":[]},"okra":{"book":["دودة اللوز الشوكية","دودة ورق القطن","الذبابة البيضاء","العنكبوت الأحمر","نيماتودا تعقد الجذور"],"known":[]},"commonbean":{"book":["صانعات الأنفاق","المن","العنكبوت الأحمر","الصدأ","تبقع الأوراق","أعفان الجذور وموت البادرات"],"known":[]},"pea":{"book":["دودة ورق القطن","البياض الدقيقى","الصدأ","لفحة الأسكوكيتا"],"known":[]},"cowpea":{"book":["المن","دودة قرون اللوبيا","الذبابة البيضاء","العنكبوت الأحمر"],"known":[]},"spinach":{"book":["دودة ورق القطن"],"known":[]},"lettuce":{"book":["دودة ورق القطن"],"known":[]},"cabbage":{"book":["دودة ورق القطن","الذبابة البيضاء","المن","أبو دقيق الكرنب","الفراشة ذات الظهر الماسى","العنكبوت الأحمر","البياض الزغبى","البياض الدقيقى","أعفان الجذور وموت البادرات"],"known":[]},"carrot":{"book":["العنكبوت الأحمر","البياض الدقيقى","نيماتودا تعقد الجذور"],"known":[]},"sweetpotato":{"book":["دودة ورق القطن","الذبابة البيضاء","العنكبوت الأحمر","أعفان الجذور","نيماتودا التقرح"],"known":[]},"broccoli":{"book":["ابو دقيق الكرنب","دودة ورق القطن"],"known":[]},"cauliflower":{"book":["دودة ورق القطن","الذبابة البيضاء","العفن الأبيض الأسكلروتينى"],"known":[]},"turnip":{"book":["المن"],"known":[]},"watermelon":{"book":["العنكبوت الأحمر","البياض الزغبى","لفحة الساق الصمغية","البياض الدقيقى"],"known":[]},"melon":{"book":["البياض الدقيقى","لفحة الساق الصمغية"],"known":[]},"mango":{"book":["البق الدقيقى","الحشرات القشرية","ذباب الفاكهة","البياض الدقيقى","لفحة الأزهار الأنثراكنوز","العفن الهبابى"],"known":[]},"palm":{"book":["سوسة النخيل الحمراء","أكاروس غبار النخيل"],"known":[]},"olive":{"book":["الحشرات القشرية","دودة أوراق الزيتون","تبقع الأوراق"],"known":[]},"pomegranate":{"book":["المن","البق الدقيقي","أبو دقيق الرمان"],"known":[]},"pear":{"book":["الحشرات القشرية","الأشنات","اللفحة النارية"],"known":[]},"banana":{"book":["نيماتودا تعقد الجذور"],"known":[]},"apricot":{"book":["البياض الدقيقى"],"known":[]},"guava":{"book":["الحشرة القشرية الرخوة (البولفيناريا)","المن","حلم صدأ أوراق الجوافة","الحلم المبطط على ثمار الجوافة","تبقع الأوراق"],"known":[]}};
 const CROP_IDS = {"قمح":"wheat","أرز":"rice","بصل":"onion","طماطم":"tomato","بطاطس":"potato","خيار وكنتالوب":"cucumber","فلفل":"pepper","خضر ورقية":"leafy","موالح":"citrus","عنب":"grape","أشجار فاكهة مثمرة":"fruittrees","تفاح":"apple","كرز":"cherry","ذرة":"corn","خوخ":"peach","فراولة":"strawberry","توت العليق":"raspberry","فول صويا":"soybean","بلوبيري":"blueberry","كوسة وقرع":"squash","القطن":"cotton","الفول البلدي":"faba","البرسيم (علف)":"clover","قصب السكر":"sugarcane","بنجر السكر":"beet","السمسم":"sesame","الفول السوداني":"groundnut","عباد الشمس":"sunflower","الكركدية":"roselle","الثوم":"garlic","الباذنجان":"eggplant","البامية":"okra","الفاصوليا":"commonbean","البسلة":"pea","اللوبيا":"cowpea","السبانخ":"spinach","الخس":"lettuce","الكرنب":"cabbage","الجزر":"carrot","البطاطا":"sweetpotato","القلقاس":"taro","البروكلي":"broccoli","القرنبيط":"cauliflower","اللفت":"turnip","الملوخية":"molokhia","البطيخ":"watermelon","الشمام":"melon","المانجو":"mango","النخيل":"palm","الزيتون":"olive","الرمان":"pomegranate","الكمثرى":"pear","الموز":"banana","المشمش":"apricot","الجوافة":"guava","التين":"fig","الحمص":"chickpea","العدس":"lentil","الشعير":"barley","الذرة الرفيعة":"sorghum","الجوجوبا":"jojoba","المورينجا":"moringa"};
+const FOCUS = {"hints":{"tomato":["الندوة المتأخرة: بقع شكلها مشبعة مية بتكبر بسرعة وتبقى بقع بني بنفسجي شكلها دهني، وتحت الورقة ممكن تلاقي حلقة نمو أبيض رمادي حوالين البقعة.","الندوة المبكرة البدرية: بقع جلدية فيها حلقات متداخلة زي الهدف، وبتظهر على الورق الأقدم (اللي تحت) الأول.","حشرة توتا أبسليوتا: أنفاق ومساحات شفافة غير منتظمة جوه الورقة (اليرقة بتاكل من جوه والقشرة سليمة)، وجواها براز أسود باين."],"potato":["الندوة المتأخرة: بقع صغيرة مشبعة مية حواليها نسيج مصفر، بتكبر بسرعة وتبقى بني لأسود بنفسجي، وتحت الورقة على أطراف البقعة نمو أبيض.","الندوة المبكرة البدرية: بقع فيها حلقات متداخلة زي الهدف، بتبدأ على أقدم ورق، والورق المصاب بشدة بيصفر ويقع."],"cucumber":["البياض الزغبى: بقع صغيرة زاوية لونها أخضر باهت لأصفر محصورة بين العروق، وفي الجو الرطب الوش التحتاني بيتغطى بنمو أبيض لبنفسجي.","البياض الدقيقى: نمو أبيض زي البودرة على سطح الورقة بيكبر ويغطيها، والورق بيبهت ويصفر وبعدين يبني وينشف زي الورق.","لفحة الساق الصمغية: الإصابة بتبدأ من حافة الورقة كمساحة مشبعة مية حواليها هالة صفرا، وبعدين تدخل جوه الورقة على شكل حرف V لونه أصفر بني؛ وعلى الساق تقرحات بتشقق وتطلع صمغ لونه كهرماني محمر."],"pepper":["البياض الدقيقى: نمو أبيض زي البودرة على الوش التحتاني للورقة، وعلى الوش اللي فوق بقع صفرا أو بنية متفرقة، والورق المصاب بيقع.","التبقع البكتيري في الفلفل: بقع صغيرة زاوية بتبدأ على الوش التحتاني مشبعة مية وبعدين تبني (حوالي نص سنتي)، وعلى الثمرة بقع بنية بارزة متشققة خشنة."],"citrus":["أكاروس الموالح: تنقيط باهت على الوش اللي فوق للورقة، وفي الإصابة الشديدة بيتحول لمساحات ناشفة ميتة؛ والضرر بيزيد مع الحر والجفاف وعطش الشجر.","الحشرات القشرية: حشرات ثابتة شكلها بقع أو نتوءات صغيرة دايرية أو بيضاوية على القلف أو الورق أو الثمرة؛ والإصابة بتعمل اصفرار وتساقط ورق، وأنواع منها بتفرز مادة عسلية لزجة يطلع عليها عفن أسود (هباب)."]},"weather":{"tomato":["الندوة المتأخرة: بتزيد لما الرطوبة تبقى فوق ٩٠٪ مع جو معتدل (حوالي ١٦–٢٦ درجة) لفترة طويلة، ومع المطر أو الرش بالرشاشات.","الندوة المبكرة البدرية: محتاجة بلل على الورق؛ الضرر بيزيد لو الجو فضل بارد ورطب كام يوم بعد مطر، وبتقف في الجو الحر الجاف."],"potato":["الندوة المتأخرة: الرطوبة فوق ٩٠٪ مع متوسط حرارة حوالي ١٠–٢٦ درجة بيشجعوها، والجو البارد الرطب.","الندوة المبكرة البدرية: الجو الدافي مع البلل من الندى أو المطر أو الرش بيشجعوا العدوى."],"cucumber":["البياض الزغبى: المطر والندى والجو البارد والرش بالرشاشات بيشجعوه.","البياض الدقيقى: بيزيد مع رطوبة ٥٠–٩٠٪ وحرارة معتدلة ونمو خضري قوي.","لفحة الساق الصمغية: الجراثيم محتاجة سطح مبلول ساعة أو أكتر، والرطوبة العالية والضوء الضعيف وحرارة ٢٠–٢٨ درجة بيزودوها."],"pepper":["البياض الدقيقى: بيصيب في مدى حرارة واسع (١٨–٣٣ درجة) سواء الرطوبة عالية أو واطية.","التبقع البكتيري في الفلفل: بيزيد مع الرطوبة العالية والبلل على سطح النبات، والأعراض بتظهر أسرع من ٢٠ درجة وطالع."],"citrus":["أكاروس الموالح: الضرر بيزيد لما الشجر عطشان والجو حر وجاف."]},"rules":{"tomato":[{"id":"tomato-late-blight","names":["الندوة المتأخرة"],"lookalikes":["tomato-early-blight"],"favours":["humid","mild"],"against":[]},{"id":"tomato-early-blight","names":["الندوة المبكرة البدرية"],"lookalikes":["tomato-late-blight"],"favours":["humid","cold"],"against":["hot_dry"]},{"id":"tomato-powdery-mildew","names":["البياض الدقيقى"],"lookalikes":[],"favours":[],"against":[]},{"id":"tomato-tuta","names":["حشرة توتا أبسليوتا"],"lookalikes":[],"favours":[],"against":[]}],"potato":[{"id":"potato-late-blight","names":["الندوة المتأخرة"],"lookalikes":["potato-early-blight"],"favours":["humid","mild","cold"],"against":[]},{"id":"potato-early-blight","names":["الندوة المبكرة البدرية"],"lookalikes":["potato-late-blight"],"favours":["humid"],"against":[]}],"cucumber":[{"id":"cucumber-downy-mildew","names":["البياض الزغبى"],"lookalikes":["cucumber-powdery-mildew"],"favours":["humid","cold"],"against":[]},{"id":"cucumber-powdery-mildew","names":["البياض الدقيقى"],"lookalikes":["cucumber-downy-mildew"],"favours":["mild"],"against":[]},{"id":"cucumber-gummy-stem-blight","names":["لفحة الساق الصمغية"],"lookalikes":[],"favours":["humid"],"against":[]}],"pepper":[{"id":"pepper-powdery-mildew","names":["البياض الدقيقى"],"lookalikes":["pepper-bacterial-spot"],"favours":["humid","hot_dry","mild"],"against":[]},{"id":"pepper-bacterial-spot","names":["التبقع البكتيري في الفلفل"],"lookalikes":["pepper-powdery-mildew"],"favours":["humid"],"against":["hot_dry"]}],"citrus":[{"id":"citrus-mites","names":["أكاروس صدأ الموالح","أكاروس الموالح البنى","أكاروس الموالح الأحمر"],"lookalikes":[],"favours":["hot_dry"],"against":[]},{"id":"citrus-scale","names":["الحشرات القشرية"],"lookalikes":[],"favours":[],"against":[]}]},"levels":{"high":0.9,"unsure_below":0.6,"treatment_levels":["high"]}};
 
 const ALLOWED_ORIGINS = [
   "https://abdorabe160.github.io",
@@ -41,6 +42,7 @@ const SCHEMA = {
     visual_signs: { type: "array", items: { type: "string" } },
     needs_another_photo: { type: "boolean" },
     alternatives: { type: "array", items: { type: "string" } },
+    alternatives_conf: { type: "array", items: { type: "number" } },
     safe_steps: { type: "array", items: { type: "string" } }
   },
   required: ["crop", "problem", "type", "confidence", "visual_signs", "needs_another_photo", "safe_steps"]
@@ -50,6 +52,19 @@ const CANDS_BLOCK = `
 قائمة أسماء الأمراض والآفات المعروفة للمحصول ده (اختار منها لو ممكن):
 %LIST%
 `;
+
+// spec 002: علامات مميزة لأهم مشاكل محاصيل التركيز بس، كل سطر من مرجع إرشادي مذكور في data/focus.json.
+const FOCUS_BLOCK = `- علامات بتفرّق بين أهم مشاكل المحصول ده (من مراجع إرشادية):
+%HINTS%
+`;
+
+// spec 002: إجابات المزارع على الأسئلة التلاتة. قيمة مش في القايمة = «مش عارف».
+const ANSWER_TEXT = {
+  part: { leaves: "الورق", stem: "الساق", fruit: "الثمار", roots: "الجذور" },
+  onset: { days: "من يومين تلاتة", week: "من حوالي أسبوع", weeks: "من أكتر من أسبوعين" },
+  weather: { humid: "رطوبة أو ندى أو مطر", hot_dry: "حر وجاف", mild: "معتدل", cold: "برد" }
+};
+const ANSWER_LABEL = { part: "الجزء المصاب", onset: "المشكلة بدأت", weather: "الجو الأيام اللي فاتت" };
 
 const PROMPT = `أنت مساعد تشخيص زراعي لمزارع مصري. الصورة صورة نبات أو ورقة.
 المحصول اللي اختاره المزارع: %CROP%
@@ -68,6 +83,7 @@ const PROMPT = `أنت مساعد تشخيص زراعي لمزارع مصري. �
 - لو في قائمة مرشحين فوق: اختار منها بالظبط.
 - لو مفيش قائمة: استخدم الاسم المتعارف عليه بالعربي المصري.
 - problem = الاسم المختار. alternatives = أقرب ٢ إلى ٣ أسماء تانية لنفس المحصول مرتبة بالأقرب، ومش لازم تكون من القائمة.
+- alternatives_conf: رقم ثقة لكل اسم في alternatives بنفس الترتيب، وكل رقم أقل من confidence.
 - لو مفيش اسم بيطابق العلامات: type=unknown، problem="مش واضح"، confidence أصغر من 0.3، needs_another_photo=true.
 - confidence: من 0.85 لـ0.95 لو فيه علامتين مميزتين واضحتين أو أكتر؛ من 0.65 لـ0.8 لعلامة قوية واحدة؛ من 0.45 لـ0.6 لو العلامات موحية بس؛ أقل من 0.45 يعني مش متأكد — وساعتها حوّلها لـ«مش واضح».
 - visual_signs: من ٢ لـ٤ نقاط من الصورة نفسها، وفيها العلامة اللي بتحسم الاسم.
@@ -78,7 +94,7 @@ const PROMPT = `أنت مساعد تشخيص زراعي لمزارع مصري. �
 - للعنب: انتفاخات على السطح العلوي وتحت الورقة زغب أبيض أو لبني كثيف = أكاروس الحلم (pest). بقع صفراء باهتة على العلوي مع زغب رمادي أو أبيض على السفلي = البياض الزغبي (fungal). الاتنين مش سليمة.
 - احمرار أو اصفرار بين العروق من غير بقع ولا نقط سودا ≠ عفن أسود؛ ده فيروس التفاف أو نقص بوتاسيوم أو شيخوخة — واذكر إن التأكيد محتاج فحص أو مهندس.
 - أي تغيّر لون منتشر بين العروق ≠ بقعة مرضية. البقعة ليها حدود وحافة.
-%CHECK%
+%FOCUS%%ANSWERS%%CHECK%
 `;
 
 let dayKey = "";
@@ -112,8 +128,18 @@ function promptFor(crop, lists, check) {
   // بنود في الكتاب. محصول بره الكتاب → التسمية حرة زي ما كانت.
   const lst = lists && lists.book.length ? lists.book.concat(lists.known) : [];
   const cands = lst.length ? CANDS_BLOCK.replace("%LIST%", lst.map((c) => "- " + clip(c, 60)).join("\n")) : "";
+  const ans = (lists && lists.answers) || {};
+  const keys = Object.keys(ANSWER_TEXT).filter((k) => ans[k]);
+  const wx = ans.weather && lists && FOCUS.weather[lists.id];
+  const answers = keys.length ? "\n## إجابات المزارع (استخدمها بس عشان ترجّح بين أسماء متقاربة؛ العلامات اللي في الصورة ليها الأولوية دايمًا)\n" +
+    keys.map((k) => "- " + ANSWER_LABEL[k] + ": " + ANSWER_TEXT[k][ans[k]] + (k === "weather" && ans.weather_auto ? " (متاخد من الطقس تلقائيًا)" : "")).join("\n") + "\n" +
+    (wx ? "الظروف اللي بتشجع كل مشكلة (من مراجع إرشادية):\n" + wx.map((w) => "  - " + w).join("\n") + "\n" : "") : "";
+  const hints = lists && FOCUS.hints[lists.id];
+  const focus = hints ? FOCUS_BLOCK.replace("%HINTS%", hints.map((h) => "  - " + h).join("\n")) : "";
   return PROMPT.replace("%CROP%", crop || "غير محدد")
     .replace("%CANDS%", cands)
+    .replace("%FOCUS%", focus)
+    .replace("%ANSWERS%", answers)
     .replace("%CHECK%", check ? CHECK_HEALTHY : "");
 }
 
@@ -215,6 +241,66 @@ function indexGate(out, book) {
   });
 }
 
+function readAnswers(form) {
+  const a = {};
+  for (const k of Object.keys(ANSWER_TEXT)) {
+    const v = clip(form.get(k) || "", 20);
+    if (Object.prototype.hasOwnProperty.call(ANSWER_TEXT[k], v)) a[k] = v;
+  }
+  if (a.weather && String(form.get("weather_auto") || "") === "1") a.weather_auto = true;
+  return a;
+}
+
+// spec 002 R4: لو الموديل محتار بين مشكلتين شبه بعض، وإجابة الجو ضد الأولى (حسب المرجع) ومناسبة للتانية،
+// بنقدّم التانية. القواعد كلها من data/focus.json ومعاها مصادرها؛ مفيش تبديل لمحصول بره التركيز.
+function ruleFor(rules, name) {
+  const p = normAr(applyAlias(name));
+  if (!p) return null;
+  return rules.find((r) => r.names.some((n) => { const k = normAr(n); return p.includes(k) || (p.length >= 4 && k.includes(p)); })) || null;
+}
+
+function tieBreak(out, lists) {
+  const w = lists && lists.answers && lists.answers.weather;
+  const rules = lists && FOCUS.rules[lists.id];
+  if (!out || out.error || !w || !rules || out.type === "healthy") return out;
+  const top = ruleFor(rules, out.problem);
+  if (!top || !top.against.includes(w)) return out;
+  const alts = out.alternatives || [];
+  for (let i = 0; i < alts.length; i++) {
+    const r = ruleFor(rules, alts[i]);
+    if (r && top.lookalikes.includes(r.id) && r.favours.includes(w)) {
+      const ac = out.alternatives_conf || [];
+      return Object.assign({}, out, { problem: alts[i], alternatives: [out.problem].concat(alts.filter((_, j) => j !== i)),
+        alternatives_conf: [out.confidence].concat(ac.filter((_, j) => j !== i)), guide_match: null,
+        used_answers: ["weather"], swapped_from: out.problem });
+    }
+  }
+  return out;
+}
+
+// spec 002 R3: كلمة الثقة من رقم الموديل الأصلي (قبل ما البوابة تنزّله لـ0.5).
+// «غير مؤكد» = مفيش اسم ولا علاج. العلاج بس للمستويات اللي في FOCUS.levels.treatment_levels.
+const RANK = { unsure: 0, low: 0, medium: 1, high: 2 };
+function word(c, L) { return c >= L.high ? "high" : c >= L.unsure_below ? "medium" : "unsure"; }
+
+function applyLevel(v, modelConf) {
+  if (!v || v.error) return v;
+  const L = FOCUS.levels;
+  const vague = v.type === "unknown" || v.needs_another_photo || normAr(v.problem).startsWith("مش واضح");
+  let level = vague ? "unsure" : word(Number(modelConf) || 0, L);
+  if (v.swapped_from && level === "high") level = "medium"; // الجو رجّح، مش الصورة
+  if (level === "unsure") {
+    const o = Object.assign({}, v, { problem: "غير مؤكد", type: "unknown", needs_another_photo: true, alternatives: [],
+      alternatives_conf: [], alternatives_level: [], index_ok: false, guide_match: null, model_guess: null,
+      raw_guess: v.model_guess || v.problem, level: level, model_confidence: modelConf, safe_steps: SAFE_GENERIC.slice() });
+    delete o.no_guide_entry;
+    return o;
+  }
+  const altsLevel = (v.alternatives_conf || []).map((c) => { const w = word(c, L); const k = w === "unsure" ? "low" : w; return RANK[k] > RANK[level] ? level : k; });
+  return Object.assign({}, v, { level: level, alternatives_level: altsLevel, model_confidence: modelConf,
+    index_ok: Boolean(v.index_ok) && L.treatment_levels.includes(level) });
+}
+
 // الصفحة بتبعت crop_id؛ صفحة قديمة متخزنة بتبعت الاسم بس. أي قائمة جاية من العميل مش بتتقرا.
 function cropLists(id, label) {
   if (!Object.prototype.hasOwnProperty.call(CROP_LISTS, id)) {
@@ -222,7 +308,7 @@ function cropLists(id, label) {
     const l = Object.keys(CROP_IDS).find((x) => normAr(x) === key);
     id = l ? CROP_IDS[l] : "";
   }
-  return Object.prototype.hasOwnProperty.call(CROP_LISTS, id) ? CROP_LISTS[id] : { book: [], known: [] };
+  return Object.prototype.hasOwnProperty.call(CROP_LISTS, id) ? Object.assign({ id: id }, CROP_LISTS[id]) : { id: "", book: [], known: [] };
 }
 
 function normAr(t) {
@@ -242,6 +328,14 @@ function guideMatch(problem, candidates) {
     if (p.includes(n) || (p.length >= 4 && n.includes(p))) return c;
   }
   return null;
+}
+
+// alternatives وalternatives_conf بنفس الترتيب: الرقم الناقص = 0.
+function alts(raw) {
+  const names = Array.isArray(raw.alternatives) ? raw.alternatives : [];
+  const confs = Array.isArray(raw.alternatives_conf) ? raw.alternatives_conf : [];
+  const pairs = names.map((x, i) => [clip(x, 60), Math.max(0, Math.min(1, Number(confs[i]) || 0))]).filter((p) => p[0]).slice(0, 3);
+  return { alternatives: pairs.map((p) => p[0]), alternatives_conf: pairs.map((p) => Math.round(p[1] * 100) / 100) };
 }
 
 function normalise(raw, cropAsked) {
@@ -266,7 +360,7 @@ function normalise(raw, cropAsked) {
     type: type,
     confidence: Math.round(conf * 100) / 100,
     visual_signs: signs.map((s) => clip(s, 160)).filter(Boolean).slice(0, 4),
-    alternatives: (Array.isArray(raw.alternatives) ? raw.alternatives : []).map((x) => clip(x, 60)).filter(Boolean).slice(0, 3),
+    ...alts(raw),
     needs_another_photo: Boolean(raw.needs_another_photo),
     safe_steps: steps.map((s) => clip(s, 220)).filter(Boolean).slice(0, 5)
   };
@@ -447,6 +541,7 @@ export default {
     const file = form.get("image");
     const crop = clip(form.get("crop") || "", 40);
     const lists = cropLists(clip(form.get("crop_id") || "", 40), crop);
+    lists.answers = readAnswers(form);
     const check = String(form.get("check") || "") === "healthy";
     if (!file || typeof file === "string") return json({ error: "missing_image" }, 400, origin);
     if (!/^image\/(jpeg|png|webp)$/.test(file.type || "")) return json({ error: "bad_type" }, 415, origin);
@@ -479,6 +574,6 @@ export default {
     }
 
     dayCount += 1;
-    return json(indexGate(out, lists.book), 200, origin);
+    return json(applyLevel(indexGate(tieBreak(out, lists), lists.book), out.confidence), 200, origin);
   }
 };

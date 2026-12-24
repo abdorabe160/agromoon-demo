@@ -2635,6 +2635,13 @@
     if (reason === "healthy_check" || reason === "healthy_low") fd.append("check", "healthy");
     // الـWorker هو اللي بيبني قائمة أسماء المحصول (الكتاب + الأمراض المعروفة) من الـid ده — spec 001.
     if (photoCropSel && photoCropSel.value) fd.append("crop_id", photoCropSel.value);
+    // spec 002: الأسئلة التلاتة. فاضي = «مش عارف» ومبيتبعتش؛ الـWorker بيتجاهل أي قيمة مش معروفة.
+    ["part", "onset", "weather"].forEach(function (k) {
+      var q = document.getElementById("dx-q-" + k);
+      if (q && q.value) fd.append(k, q.value);
+    });
+    var qw = document.getElementById("dx-q-weather");
+    if (qw && qw.value && qw.dataset.auto === "1") fd.append("weather_auto", "1");
 
     // إعادة واحدة بس لكل سبب (مهلة، شبكة، رد مش صالح)، وبعدها بنقول النتيجة بصراحة.
     // الحصة (quota) مستثناة: إعادة المحاولة مش هتغيّرها.
@@ -2753,10 +2760,13 @@
       ? window.AgroVisionCalib.evaluate(v, { minConf: VISION_MIN_CONF, healthyMin: HEALTHY_MIN })
       : null;
     var conf = cal ? cal.conf : Math.max(0, Math.min(1, Number(v.confidence) || 0));
-    var pct = Math.round(conf * 100);
     var typeAr = { fungal: "مرض فطري", pest: "حشرة أو أكاروس", deficiency: "نقص عنصر غذائي", stress: "إجهاد (ري/جو/رش)", healthy: "ورقة سليمة", unknown: "غير معروف" }[v.type] || "غير معروف";
     var healthyOk = v.type === "healthy" && (cal ? cal.raw : conf) >= HEALTHY_MIN && !v.needs_another_photo;
     var sure = cal ? cal.sure : (healthyOk || (v.type !== "healthy" && conf >= VISION_MIN_CONF && v.type !== "unknown" && !v.needs_another_photo));
+    // spec 002: الثقة كلمة مش نسبة. الـWorker بيبعت level؛ الحساب هنا للـWorker القديم بس (0.9 = data/focus.json levels.high).
+    var lvl = v.level || (sure ? (conf >= 0.9 ? "high" : "medium") : "unsure");
+    if (v.level) sure = lvl !== "unsure";
+    var LEVEL_AR = { high: "عالية", medium: "متوسطة", low: "ضعيفة" };
     var cropShown = v.crop || asked || "النبات";
     // اسم الموديل مش في الكتاب بس معروف: بلوك الأمراض المعروفة بدل سطر «مفيش توصية» وبدل خطوات الموديل.
     var known = (!weakFallback && !v.index_ok && v.type !== "healthy" && v.type !== "unknown" && !v.needs_another_photo)
@@ -2770,17 +2780,41 @@
     var head = el("div", "dx-result-head");
     head.appendChild(el("span", "eyebrow", "قراءة الصورة — موديل رؤية (جوجل)"));
     head.appendChild(el("h2", null, cropShown + " — " + (v.type === "healthy" ? "الورقة سليمة" : (v.problem || "مش واضح"))));
-    var badge = audioParts(el("span", "dx-ai-badge" + (sure ? "" : " warn"), "ثقة الموديل " + pct + "% · " + typeAr), ["ثقة الموديل", pct + "%", typeAr]);
+    var badge = lvl === "unsure"
+      ? audioParts(el("span", "dx-ai-badge warn", "غير مؤكد"), ["غير مؤكد"])
+      : audioParts(el("span", "dx-ai-badge" + (lvl === "high" ? "" : " warn"), "الثقة " + LEVEL_AR[lvl] + " · " + typeAr), ["الثقة", LEVEL_AR[lvl], typeAr]);
     badge.style.marginTop = "8px";
     badge.style.display = "inline-block";
     head.appendChild(badge);
     visionBox.appendChild(head);
+
+    var altNames = lvl === "unsure" ? [] : (v.alternatives || []).filter(Boolean).slice(0, 2);
+    if (altNames.length) {
+      var altBox = el("section", "dx-block");
+      altBox.appendChild(el("h3", null, "احتمالات تانية"));
+      var altList = el("ul", "dx-steps");
+      altNames.forEach(function (a, i) {
+        var w = LEVEL_AR[(v.alternatives_level || [])[i]];
+        altList.appendChild(el("li", null, w ? a + " — الثقة " + w : a));
+      });
+      altBox.appendChild(altList);
+      visionBox.appendChild(altBox);
+    }
 
     if (v.conflict) {
       var cf = el("p", "dx-agro-line");
       cf.appendChild(el("strong", null, "الموديلين مختلفين: "));
       cf.appendChild(document.createTextNode("قراءة الجهاز قالت «" + v.conflict.local + "» وقراءة السيرفر قالت «" + v.conflict.external + "»، فمفيش اسم مؤكد. صوّر الورقة أقرب في نور طبيعي أو اسأل مهندس زراعي."));
       visionBox.appendChild(cf);
+    }
+    if (v.used_answers && v.used_answers.length) {
+      var uaNames = { weather: "الجو", part: "الجزء المصاب", onset: "إمتى بدأت المشكلة" };
+      var ua = el("p", "dx-agro-line");
+      ua.appendChild(el("strong", null, "استخدمنا إجابتك: "));
+      ua.appendChild(document.createTextNode("رتّبنا الاحتمالات حسب إجابتك عن " +
+        v.used_answers.map(function (k) { return uaNames[k] || k; }).join(" و") +
+        "، لأن الصورة كانت محتارة بين مشكلتين شبه بعض."));
+      visionBox.appendChild(ua);
     }
     if (v.weak_fallback && !v.no_model_answer) {
       var wf = el("p", "dx-agro-line");
@@ -2813,11 +2847,15 @@
       need.appendChild(document.createTextNode("صوّر الجزء المصاب عن قرب في نور طبيعي، وخلي العلامة تملأ الصورة، وجرّب تاني."));
       visionBox.appendChild(need);
     } else if (!sure) {
-      var lowPct = Math.round(VISION_MIN_CONF * 100) + "%";
-      var low = audioParts(el("p", "dx-agro-line"), ["قراءة غير مؤكدة:", "درجة الثقة أقل من", lowPct, "أو نوع المشكلة مش واضح. اعتبرها احتمال أولي."]);
+      var low = el("p", "dx-agro-line");
       low.appendChild(el("strong", null, "قراءة غير مؤكدة: "));
-      low.appendChild(document.createTextNode("درجة الثقة أقل من " + Math.round(VISION_MIN_CONF * 100) + "% أو نوع المشكلة مش واضح. اعتبرها احتمال أولي."));
+      low.appendChild(document.createTextNode("الأدلة في الصورة مش كفاية نسمّي مرض. اعتبر الاسم احتمال أولي، وصوّر تاني أو اسأل مهندس زراعي."));
       visionBox.appendChild(low);
+    } else if (lvl === "medium" && v.type !== "healthy") {
+      var mid = el("p", "dx-agro-line");
+      mid.appendChild(el("strong", null, "الثقة متوسطة: "));
+      mid.appendChild(document.createTextNode("الاسم ده احتمال قريب مش أكيد. أكّد مع مهندس زراعي قبل أي رش."));
+      visionBox.appendChild(mid);
     }
 
     var signs = (v.visual_signs || []).filter(Boolean);
@@ -3033,4 +3071,51 @@
   loadBookIndex();
   loadTreatments();
   loadKnown();
+
+  // spec 002 (research.md R4): سؤال الجو بيتملى تلقائيًا من طقس المحافظة اللي في مربع الطقس، آخر ٣ أيام.
+  // تقريبي، والمزارع يغيّره؛ أول ما يغيّره بإيده مبنرجعش نملاه.
+  function weatherClass(d) {
+    var nums = function (a) { return (a || []).slice(0, 3).filter(function (x) { return typeof x === "number"; }); };
+    var hum = nums(d.relative_humidity_2m_mean), tx = nums(d.temperature_2m_max), tn = nums(d.temperature_2m_min), pr = nums(d.precipitation_sum);
+    if (!hum.length || !tx.length || !tn.length) return "";
+    var h = hum.reduce(function (a, b) { return a + b; }, 0) / hum.length;
+    var rain = pr.reduce(function (a, b) { return a + b; }, 0);
+    if (h >= 80 || rain > 1) return "humid";
+    if (Math.max.apply(null, tx) >= 32 && h < 50) return "hot_dry";
+    if (Math.min.apply(null, tn) < 12) return "cold";
+    return "mild";
+  }
+  function prefillWeather() {
+    var q = document.getElementById("dx-q-weather");
+    var note = document.getElementById("dx-q-weather-note");
+    var city = document.getElementById("city-select");
+    var govs = window.AGRO_GOVERNORATES || [];
+    if (!q || q.dataset.auto === "0") return;
+    var g = govs[Number(city && city.value) >= 0 ? Number(city.value) : 0];
+    if (!g) return;
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=" + g.lat + "&longitude=" + g.lon +
+      "&daily=relative_humidity_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum&past_days=3&forecast_days=1&timezone=Africa%2FCairo")
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) {
+        if (q.dataset.auto === "0") return;
+        var w = weatherClass(data && data.daily || {});
+        if (!w) return;
+        q.value = w;
+        q.dataset.auto = "1";
+        if (note) { note.textContent = "اتملى تلقائيًا من طقس " + g.gov + " آخر ٣ أيام — غيّره لو مش مظبوط عندك."; note.hidden = false; }
+      })
+      .catch(function () { /* من غير إنترنت يفضل «مش عارف» */ });
+  }
+  var qWeather = document.getElementById("dx-q-weather");
+  if (qWeather) {
+    qWeather.addEventListener("change", function () {
+      qWeather.dataset.auto = "0";
+      var note = document.getElementById("dx-q-weather-note");
+      if (note) note.hidden = true;
+    });
+    window.addEventListener("load", prefillWeather);
+    var citySel = document.getElementById("city-select");
+    if (citySel) citySel.addEventListener("change", prefillWeather);
+  }
+  window.AgroWeatherClass = weatherClass; // للاختبار
 })();

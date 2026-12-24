@@ -17,8 +17,8 @@ globalThis.fetch = async (url, init) => {
 };
 const env = { GEMINI_API_KEY: "stub", DAILY_CAP: "1000000", PER_IP_HOURLY: "1000000" };
 
-async function call(fields, problem = "الندوة المتأخرة") {
-  answer = { crop: "x", problem, type: "fungal", confidence: 0.8, needs_another_photo: false, alternatives: [],
+async function call(fields, problem = "الندوة المتأخرة", confidence = 0.8) {
+  answer = { crop: "x", problem, type: "fungal", confidence, needs_another_photo: false, alternatives: [],
     visual_signs: ["بقع بنية بحلقات", "اصفرار حوالين البقع"], safe_steps: ["شيل الورق المصاب"] };
   prompt = null;
   const fd = new FormData();
@@ -63,11 +63,13 @@ for (const k of known) {
 }
 ok("known names never index_ok (" + known.length + " entries)");
 
-// 5. a book name is a match
-const hit = (await call({ crop: "طماطم", crop_id: "tomato" }, "الندوة المتأخرة")).out;
+// 5. a book name is a match; treatment (index_ok) only at «عالية» (spec 002 FR-009)
+const hit = (await call({ crop: "طماطم", crop_id: "tomato" }, "الندوة المتأخرة", 0.92)).out;
 assert.equal(hit.index_ok, true);
 assert.equal(hit.problem, "الندوة المتأخرة");
-ok("book name index_ok");
+const mid = (await call({ crop: "طماطم", crop_id: "tomato" }, "الندوة المتأخرة", 0.8)).out;
+assert.equal(mid.index_ok, false); assert.equal(mid.guide_match, "الندوة المتأخرة"); assert.equal(mid.level, "medium");
+ok("book name index_ok at high only")
 
 // 6. every page crop: id and label-only give the same list; book names come from the book; own-id names all present;
 //    a known name shows only where the list has book names of that known entry's crop (SC-006, FR-006)

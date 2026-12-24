@@ -88,6 +88,39 @@
             <select id="dx-photo-crop"></select>
             <p data-clip="diagnose-19" class="form-note" id="dx-photo-crop-note">اختار المحصول قبل قراءة الصورة عشان ما ننسبش الورقة لمحصول مختلف.</p>
           </div>
+          <div class="form-grid dx-context-grid" id="dx-photo-questions">
+            <div class="field">
+              <label for="dx-q-part">الجزء المصاب</label>
+              <select id="dx-q-part">
+                <option value="">مش عارف</option>
+                <option value="leaves">الورق</option>
+                <option value="stem">الساق</option>
+                <option value="fruit">الثمار</option>
+                <option value="roots">الجذور</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dx-q-onset">المشكلة بدأت إمتى؟</label>
+              <select id="dx-q-onset">
+                <option value="">مش عارف</option>
+                <option value="days">من يومين تلاتة</option>
+                <option value="week">من حوالي أسبوع</option>
+                <option value="weeks">من أكتر من أسبوعين</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dx-q-weather">الجو الأيام اللي فاتت</label>
+              <select id="dx-q-weather">
+                <option value="">مش عارف</option>
+                <option value="humid">رطوبة أو ندى أو مطر</option>
+                <option value="hot_dry">حر وجاف</option>
+                <option value="mild">معتدل</option>
+                <option value="cold">برد</option>
+              </select>
+              <p class="form-note" id="dx-q-weather-note" hidden></p>
+            </div>
+            <p class="form-note">الإجابات اختيارية. بنستخدمها بس عشان نفرّق بين مشاكل شبه بعض، والصورة ليها الأولوية.</p>
+          </div>
           <div class="field">
             <label for="dx-photo">صورة النبات — من الكاميرا أو من صور جهازك</label>
             <input type="file" id="dx-photo" accept="image/*" class="dx-file-input">

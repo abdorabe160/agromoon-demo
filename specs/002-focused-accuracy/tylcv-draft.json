@@ -1,0 +1,41 @@
+{
+ "status": "DRAFT — not in data/. Needs Abdulrahman's OK, and a check of book page 87 first (see open_check).",
+ "open_check": "The tomato section of data/book-reference.json has one entry on p. 87 whose name is unreadable from the text layer. If p. 87 is a virus entry, TYLCV is in the book and this draft must not be used.",
+ "entry": {
+  "id": "tomato-tylcv",
+  "name_ar": "فيروس تجعد واصفرار أوراق الطماطم",
+  "name_en": "Tomato yellow leaf curl virus (TYLCV)",
+  "crop_ar": "الطماطم",
+  "crop_en": "Tomato",
+  "pathogen": "Tomato yellow leaf curl virus (Begomovirus), spread by Bemisia whiteflies",
+  "book_status": "not_in_book (pending the p. 87 check)",
+  "book_note_ar": "باب الطماطم في كتاب ٢٠٢٥ فيه «الذبابة البيضاء» ص ٦٢، وهي الحشرة اللي بتنقل الفيروس، لكن مفيش مبيد للفيروس نفسه.",
+  "aliases_ar": ["فيروس تجعد أوراق الطماطم الأصفر", "تجعد واصفرار الأوراق", "فيروس التجعد الأصفر"],
+  "signs_ar": [
+   "الورق صغير وملفوف لفوق، ومكرمش جامد.",
+   "اصفرار بين العروق وعلى حواف الورقة.",
+   "النبات المصاب بدري بيقزّم ونموه بيبقى منتصب لفوق.",
+   "الزهور اللي على النبات المصاب كتير منها مبيكملش وبيقع."
+  ],
+  "safe_steps_ar": [
+   "ازرع أصناف مقاومة للفيروس لو متاحة.",
+   "استخدم شتلات سليمة من الفيروس ومن الذبابة البيضاء.",
+   "غطّي الشتلات الصغيرة بغطاء خفيف (أغطية صفوف) يمنع الذبابة البيضاء.",
+   "الذبابة البيضاء ليها توصيات في الكتاب ص ٦٢ — راجع مهندس زراعي قبل أي رش."
+  ],
+  "sources": [
+   "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/",
+   "https://www.apsnet.org/publications/plantdisease/backissues/Documents/1992Abstracts/PD_76_538E.htm"
+  ],
+  "class_map": ["Tomato leaf yellow virus", "Tomato leaf curl virus"]
+ },
+ "source_quotes": {
+  "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/": [
+   "Leaves of infected plants are small and curl upward; and show strong crumpling and interveinal and marginal yellowing.",
+   "Infected tomato plants initially show stunted and erect or upright plant growth",
+   "Flowers formed on infected plants commonly do not develop and fall off (abscise).",
+   "The primary way the virus is spread short distances is by Bemisia whitefly species.",
+   "prevention: resistant varieties, virus- and whitefly-free transplants, floating row covers (page summary)"
+  ]
+ }
+}

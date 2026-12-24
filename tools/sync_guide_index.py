@@ -88,13 +88,30 @@ def crop_lists():
     return lists, ids
 
 
+def focus_block():
+    """FOCUS for worker.js (spec 002): sourced look-alike hints per page crop id (pending problems left out) + levels."""
+    f = load("data/focus.json")
+    hints, weather, rules = {}, {}, {}
+    for p in f["problems"]:
+        if p["pending"]:
+            continue
+        label = "أكاروس الموالح" if p["id"] == "citrus-mites" else p["names_ar"][0]
+        hints.setdefault(p["crop_id"], []).extend(label + ": " + h["ar"] for h in p.get("hints", []))
+        if p.get("weather_ar"):
+            weather.setdefault(p["crop_id"], []).append(label + ": " + p["weather_ar"])
+        rules.setdefault(p["crop_id"], []).append({"id": p["id"], "names": p["names_ar"], "lookalikes": p["lookalikes"],
+                                                   "favours": p.get("weather_favours", []), "against": p.get("weather_against", [])})
+    return {"hints": hints, "weather": weather, "rules": rules,
+            "levels": {k: f["levels"][k] for k in ("high", "unsure_below", "treatment_levels")}}
+
+
 if __name__ == "__main__":
     path = os.path.join(ROOT, "worker/worker.js")
     src = open(path, encoding="utf-8").read()
     lists, ids = crop_lists()
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
-    block = "const CROP_LISTS = " + dump(lists) + ";\nconst CROP_IDS = " + dump(ids) + ";\n"
-    new, k = re.subn(r"const (GUIDE_INDEX|CROP_LISTS) = \{.*?\};\n(const CROP_IDS = \{.*?\};\n)?", lambda m: block, src, count=1)
+    block = "const CROP_LISTS = " + dump(lists) + ";\nconst CROP_IDS = " + dump(ids) + ";\nconst FOCUS = " + dump(focus_block()) + ";\n"
+    new, k = re.subn(r"const (GUIDE_INDEX|CROP_LISTS) = \{.*?\};\n(const CROP_IDS = \{.*?\};\n)?(const FOCUS = \{.*?\};\n)?", lambda m: block, src, count=1)
     assert k == 1
     open(path, "w", encoding="utf-8").write(new)
     print("CROP_LISTS:", len(lists), "page crops,", sum(len(v["book"]) for v in lists.values()), "book names,",

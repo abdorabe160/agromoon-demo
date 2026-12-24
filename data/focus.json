@@ -1,0 +1,549 @@
+{
+ "version": 1,
+ "updated": "2026-12-24",
+ "note": "Spec 002 focus list: 14 problems on the 5 main Egyptian crops. Names are book names (page in book_pages) or known-unregistered names. pending = not shown as an answer yet. weather_* come from rule_sources; a swap between look-alikes needs the answer in the top's weather_against and in the alternative's weather_favours.",
+ "levels": {
+  "high": 0.9,
+  "unsure_below": 0.6,
+  "source": "provisional, from prod-baseline.jsonl (81 images): conf >= 0.9 right 28/30, 0.85-0.9 right 3/16; recalibrated on the focus baseline (research.md R3)",
+  "treatment_levels": [
+   "high"
+  ],
+  "treatment_note": "replay of prod-baseline: any book match 17 treatments / 12 wrong; high only 5 / 2 wrong. Pending Abdulrahman's confirmation."
+ },
+ "healthy": {
+  "tomato": [
+   "plantdoc:Tomato leaf",
+   "mixed_bd:Tomato Fresh leaf"
+  ],
+  "potato": [
+   "potato_tz:healthy",
+   "potato_indo:Healthy"
+  ],
+  "cucumber": [
+   "cucumber_bd:Fresh_Leaf"
+  ],
+  "pepper": [
+   "plantdoc:Bell_pepper leaf",
+   "chili_cold:healthy"
+  ],
+  "citrus": [
+   "lemon_bd:Healthy Leaf"
+  ]
+ },
+ "problems": [
+  {
+   "id": "tomato-late-blight",
+   "crop_id": "tomato",
+   "names_ar": [
+    "الندوة المتأخرة"
+   ],
+   "name_en": "Late blight",
+   "book_pages": [
+    84
+   ],
+   "impact_sources": [
+    "https://ishs.org/ishs-article/914_57/"
+   ],
+   "lookalikes": [
+    "tomato-early-blight"
+   ],
+   "eval_classes": [
+    "plantdoc:Tomato leaf late blight"
+   ],
+   "match": [
+    "متاخر",
+    "late blight",
+    "فيتوفثورا"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "بقع شكلها مشبعة مية بتكبر بسرعة وتبقى بقع بني بنفسجي شكلها دهني، وتحت الورقة ممكن تلاقي حلقة نمو أبيض رمادي حوالين البقعة.",
+     "source": "https://ipm.ucanr.edu/agriculture/tomato/late-blight/"
+    }
+   ],
+   "weather_ar": "بتزيد لما الرطوبة تبقى فوق ٩٠٪ مع جو معتدل (حوالي ١٦–٢٦ درجة) لفترة طويلة، ومع المطر أو الرش بالرشاشات.",
+   "weather_favours": [
+    "humid",
+    "mild"
+   ],
+   "weather_against": [],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/tomato/late-blight/"
+   ]
+  },
+  {
+   "id": "tomato-early-blight",
+   "crop_id": "tomato",
+   "names_ar": [
+    "الندوة المبكرة البدرية"
+   ],
+   "name_en": "Early blight",
+   "book_pages": [
+    81
+   ],
+   "impact_sources": [
+    "https://www.researchgate.net/publication/407428105"
+   ],
+   "lookalikes": [
+    "tomato-late-blight"
+   ],
+   "eval_classes": [
+    "plantdoc:Tomato Early blight leaf"
+   ],
+   "match": [
+    "مبكر",
+    "early blight",
+    "الترناريا"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "بقع جلدية فيها حلقات متداخلة زي الهدف، وبتظهر على الورق الأقدم (اللي تحت) الأول.",
+     "source": "https://ipm.ucanr.edu/agriculture/tomato/early-blight/"
+    }
+   ],
+   "weather_ar": "محتاجة بلل على الورق؛ الضرر بيزيد لو الجو فضل بارد ورطب كام يوم بعد مطر، وبتقف في الجو الحر الجاف.",
+   "weather_favours": [
+    "humid",
+    "cold"
+   ],
+   "weather_against": [
+    "hot_dry"
+   ],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/tomato/early-blight/"
+   ]
+  },
+  {
+   "id": "tomato-tylcv",
+   "crop_id": "tomato",
+   "names_ar": [
+    "فيروس تجعد واصفرار أوراق الطماطم"
+   ],
+   "name_en": "Tomato yellow leaf curl virus (TYLCV)",
+   "book_pages": [],
+   "impact_sources": [
+    "https://www.apsnet.org/publications/plantdisease/backissues/Documents/1992Abstracts/PD_76_538E.htm",
+    "https://www.researchgate.net/publication/225825536"
+   ],
+   "lookalikes": [],
+   "eval_classes": [
+    "plantdoc:Tomato leaf yellow virus",
+    "mixed_bd:Tomato leaf curl virus"
+   ],
+   "match": [
+    "تجعد",
+    "curl"
+   ],
+   "pending": true
+  },
+  {
+   "id": "tomato-powdery-mildew",
+   "crop_id": "tomato",
+   "names_ar": [
+    "البياض الدقيقى"
+   ],
+   "name_en": "Powdery mildew",
+   "book_pages": [
+    79
+   ],
+   "impact_sources": [
+    "https://www.researchgate.net/publication/337332220"
+   ],
+   "lookalikes": [],
+   "eval_classes": [],
+   "match": [
+    "بياض دقيقي",
+    "powdery"
+   ],
+   "pending": false
+  },
+  {
+   "id": "tomato-tuta",
+   "crop_id": "tomato",
+   "names_ar": [
+    "حشرة توتا أبسليوتا"
+   ],
+   "name_en": "Tomato leafminer (Tuta absoluta)",
+   "book_pages": [
+    67
+   ],
+   "impact_sources": [
+    "https://gd.eppo.int/taxon/GNORAB/distribution/EG",
+    "https://www.invasive-species.org/wp-content/uploads/sites/2/2019/04/Tuta-Evidence-Note_FINAL.pdf"
+   ],
+   "lookalikes": [],
+   "eval_classes": [
+    "tomato_tuta:tuta_absoluta_affected"
+   ],
+   "match": [
+    "توتا",
+    "tuta",
+    "absoluta"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "أنفاق ومساحات شفافة غير منتظمة جوه الورقة (اليرقة بتاكل من جوه والقشرة سليمة)، وجواها براز أسود باين.",
+     "source": "https://gd.eppo.int/taxon/GNORAB/datasheet"
+    }
+   ]
+  },
+  {
+   "id": "potato-late-blight",
+   "crop_id": "potato",
+   "names_ar": [
+    "الندوة المتأخرة"
+   ],
+   "name_en": "Late blight",
+   "book_pages": [
+    106
+   ],
+   "impact_sources": [
+    "https://ishs.org/ishs-article/914_57/"
+   ],
+   "lookalikes": [
+    "potato-early-blight"
+   ],
+   "eval_classes": [
+    "plantdoc:Potato leaf late blight",
+    "potato_tz:lateblt"
+   ],
+   "match": [
+    "متاخر",
+    "late blight",
+    "فيتوفثورا"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "بقع صغيرة مشبعة مية حواليها نسيج مصفر، بتكبر بسرعة وتبقى بني لأسود بنفسجي، وتحت الورقة على أطراف البقعة نمو أبيض.",
+     "source": "https://ipm.ucanr.edu/agriculture/potato/late-blight/"
+    }
+   ],
+   "weather_ar": "الرطوبة فوق ٩٠٪ مع متوسط حرارة حوالي ١٠–٢٦ درجة بيشجعوها، والجو البارد الرطب.",
+   "weather_favours": [
+    "humid",
+    "mild",
+    "cold"
+   ],
+   "weather_against": [],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/potato/late-blight/"
+   ]
+  },
+  {
+   "id": "potato-early-blight",
+   "crop_id": "potato",
+   "names_ar": [
+    "الندوة المبكرة البدرية"
+   ],
+   "name_en": "Early blight",
+   "book_pages": [
+    102
+   ],
+   "impact_sources": [
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8539873/"
+   ],
+   "lookalikes": [
+    "potato-late-blight"
+   ],
+   "eval_classes": [
+    "plantdoc:Potato leaf early blight",
+    "potato_tz:earlyblt"
+   ],
+   "match": [
+    "مبكر",
+    "early blight",
+    "الترناريا"
+   ],
+   "pending": false,
+   "impact_note": "general source; no Egypt-specific loss figure found",
+   "hints": [
+    {
+     "ar": "بقع فيها حلقات متداخلة زي الهدف، بتبدأ على أقدم ورق، والورق المصاب بشدة بيصفر ويقع.",
+     "source": "https://ipm.ucanr.edu/agriculture/potato/early-blight/"
+    }
+   ],
+   "weather_ar": "الجو الدافي مع البلل من الندى أو المطر أو الرش بيشجعوا العدوى.",
+   "weather_favours": [
+    "humid"
+   ],
+   "weather_against": [],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/potato/early-blight/"
+   ]
+  },
+  {
+   "id": "cucumber-downy-mildew",
+   "crop_id": "cucumber",
+   "names_ar": [
+    "البياض الزغبى"
+   ],
+   "name_en": "Downy mildew",
+   "book_pages": [
+    136
+   ],
+   "impact_sources": [
+    "https://cucurbit.info/1990/07/breeding-cucumbers-for-fresh-market-production-in-egypt/"
+   ],
+   "lookalikes": [
+    "cucumber-powdery-mildew"
+   ],
+   "eval_classes": [
+    "cucumber_bd:Downy_Mildew"
+   ],
+   "match": [
+    "بياض زغبي",
+    "downy"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "بقع صغيرة زاوية لونها أخضر باهت لأصفر محصورة بين العروق، وفي الجو الرطب الوش التحتاني بيتغطى بنمو أبيض لبنفسجي.",
+     "source": "https://ipm.ucanr.edu/agriculture/cucurbits/downy-mildew/"
+    }
+   ],
+   "weather_ar": "المطر والندى والجو البارد والرش بالرشاشات بيشجعوه.",
+   "weather_favours": [
+    "humid",
+    "cold"
+   ],
+   "weather_against": [],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/cucurbits/downy-mildew/"
+   ]
+  },
+  {
+   "id": "cucumber-powdery-mildew",
+   "crop_id": "cucumber",
+   "names_ar": [
+    "البياض الدقيقى"
+   ],
+   "name_en": "Powdery mildew",
+   "book_pages": [
+    134
+   ],
+   "impact_sources": [
+    "https://link.springer.com/article/10.1007/s10658-022-02612-9",
+    "https://www.mdpi.com/2311-7524/8/12/1143"
+   ],
+   "lookalikes": [
+    "cucumber-downy-mildew"
+   ],
+   "eval_classes": [],
+   "match": [
+    "بياض دقيقي",
+    "powdery"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "نمو أبيض زي البودرة على سطح الورقة بيكبر ويغطيها، والورق بيبهت ويصفر وبعدين يبني وينشف زي الورق.",
+     "source": "https://ipm.ucanr.edu/agriculture/cucurbits/powdery-mildew/"
+    }
+   ],
+   "weather_ar": "بيزيد مع رطوبة ٥٠–٩٠٪ وحرارة معتدلة ونمو خضري قوي.",
+   "weather_favours": [
+    "mild"
+   ],
+   "weather_against": [],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/cucurbits/powdery-mildew/"
+   ]
+  },
+  {
+   "id": "cucumber-gummy-stem-blight",
+   "crop_id": "cucumber",
+   "names_ar": [
+    "لفحة الساق الصمغية"
+   ],
+   "name_en": "Gummy stem blight",
+   "book_pages": [
+    139
+   ],
+   "impact_sources": [
+    "https://cucurbit.info/1990/07/breeding-cucumbers-for-fresh-market-production-in-egypt/"
+   ],
+   "lookalikes": [],
+   "eval_classes": [
+    "cucumber_bd:Gummy_Stem_Blight"
+   ],
+   "match": [
+    "صمغي",
+    "gummy",
+    "ديديميلا",
+    "didymella"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "الإصابة بتبدأ من حافة الورقة كمساحة مشبعة مية حواليها هالة صفرا، وبعدين تدخل جوه الورقة على شكل حرف V لونه أصفر بني؛ وعلى الساق تقرحات بتشقق وتطلع صمغ لونه كهرماني محمر.",
+     "source": "https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/plant-health/disease-factsheets/greenhouse-vegetables/gummy_stem_blight_of_greenhouse_cucumber.pdf"
+    }
+   ],
+   "weather_ar": "الجراثيم محتاجة سطح مبلول ساعة أو أكتر، والرطوبة العالية والضوء الضعيف وحرارة ٢٠–٢٨ درجة بيزودوها.",
+   "weather_favours": [
+    "humid"
+   ],
+   "weather_against": [],
+   "rule_sources": [
+    "https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/plant-health/disease-factsheets/greenhouse-vegetables/gummy_stem_blight_of_greenhouse_cucumber.pdf"
+   ]
+  },
+  {
+   "id": "pepper-powdery-mildew",
+   "crop_id": "pepper",
+   "names_ar": [
+    "البياض الدقيقى"
+   ],
+   "name_en": "Powdery mildew",
+   "book_pages": [
+    121
+   ],
+   "impact_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12290946/"
+   ],
+   "lookalikes": [
+    "pepper-bacterial-spot"
+   ],
+   "eval_classes": [
+    "chili_cold:powdery mildew"
+   ],
+   "match": [
+    "بياض دقيقي",
+    "powdery"
+   ],
+   "pending": false,
+   "impact_note": "general source; no Egypt-specific loss figure found",
+   "hints": [
+    {
+     "ar": "نمو أبيض زي البودرة على الوش التحتاني للورقة، وعلى الوش اللي فوق بقع صفرا أو بنية متفرقة، والورق المصاب بيقع.",
+     "source": "https://ipm.ucanr.edu/agriculture/peppers/powdery-mildew/"
+    }
+   ],
+   "weather_ar": "بيصيب في مدى حرارة واسع (١٨–٣٣ درجة) سواء الرطوبة عالية أو واطية.",
+   "weather_favours": [
+    "humid",
+    "hot_dry",
+    "mild"
+   ],
+   "weather_against": [],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/peppers/powdery-mildew/"
+   ]
+  },
+  {
+   "id": "pepper-bacterial-spot",
+   "crop_id": "pepper",
+   "names_ar": [
+    "التبقع البكتيري في الفلفل"
+   ],
+   "name_en": "Bacterial spot",
+   "book_pages": [],
+   "impact_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8400608"
+   ],
+   "lookalikes": [
+    "pepper-powdery-mildew"
+   ],
+   "eval_classes": [
+    "plantdoc:Bell_pepper leaf spot"
+   ],
+   "match": [
+    "بكتير",
+    "bacterial"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "بقع صغيرة زاوية بتبدأ على الوش التحتاني مشبعة مية وبعدين تبني (حوالي نص سنتي)، وعلى الثمرة بقع بنية بارزة متشققة خشنة.",
+     "source": "https://ipm.ucanr.edu/agriculture/peppers/bacterial-spot/"
+    }
+   ],
+   "weather_ar": "بيزيد مع الرطوبة العالية والبلل على سطح النبات، والأعراض بتظهر أسرع من ٢٠ درجة وطالع.",
+   "weather_favours": [
+    "humid"
+   ],
+   "weather_against": [
+    "hot_dry"
+   ],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/peppers/bacterial-spot/"
+   ],
+   "rule_note": "against hot_dry is implied: the source says it is favoured by high humidity and free moisture"
+  },
+  {
+   "id": "citrus-mites",
+   "crop_id": "citrus",
+   "names_ar": [
+    "أكاروس صدأ الموالح",
+    "أكاروس الموالح البنى",
+    "أكاروس الموالح الأحمر"
+   ],
+   "name_en": "Citrus mites (rust mite, brown and red mites)",
+   "book_pages": [
+    206,
+    204,
+    205
+   ],
+   "impact_sources": [
+    "https://apps.lucidcentral.org/ppp_v9/text/web_full/entities/citrus_rust_mite_344.htm"
+   ],
+   "lookalikes": [],
+   "eval_classes": [
+    "lemon_bd:Spider Mites"
+   ],
+   "match": [
+    "اكاروس",
+    "حلم",
+    "عنكبوت",
+    "mite"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "تنقيط باهت على الوش اللي فوق للورقة، وفي الإصابة الشديدة بيتحول لمساحات ناشفة ميتة؛ والضرر بيزيد مع الحر والجفاف وعطش الشجر.",
+     "source": "https://ipm.ucanr.edu/agriculture/citrus/citrus-red-mite/"
+    }
+   ],
+   "weather_ar": "الضرر بيزيد لما الشجر عطشان والجو حر وجاف.",
+   "weather_favours": [
+    "hot_dry"
+   ],
+   "weather_against": [],
+   "rule_sources": [
+    "https://ipm.ucanr.edu/agriculture/citrus/citrus-red-mite/"
+   ]
+  },
+  {
+   "id": "citrus-scale",
+   "crop_id": "citrus",
+   "names_ar": [
+    "الحشرات القشرية"
+   ],
+   "name_en": "Scale insects",
+   "book_pages": [
+    199
+   ],
+   "impact_sources": [
+    "https://www.researchgate.net/publication/310235902"
+   ],
+   "lookalikes": [],
+   "eval_classes": [],
+   "match": [
+    "قشري",
+    "scale"
+   ],
+   "pending": false,
+   "hints": [
+    {
+     "ar": "حشرات ثابتة شكلها بقع أو نتوءات صغيرة دايرية أو بيضاوية على القلف أو الورق أو الثمرة؛ والإصابة بتعمل اصفرار وتساقط ورق، وأنواع منها بتفرز مادة عسلية لزجة يطلع عليها عفن أسود (هباب).",
+     "source": "https://ipm.ucanr.edu/home-and-landscape/scales/"
+    }
+   ]
+  }
+ ]
+}

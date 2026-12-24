@@ -2,11 +2,15 @@
 
   build                 -> writes test/vision/cases-plantdoc.json (first 3 files per class, sorted)
   run URL OUT.jsonl     -> posts every case like diagnose.html does (crop label + crop_id), resumable
-  score OUT.jsonl       -> top-1, top-3, abstain, avg latency; overall and per coverage group
+  score OUT.jsonl       -> top-1, top-3, abstain, confidently wrong, wrong treatment, avg latency; per group
+  replay OUT.jsonl      -> re-score recorded answers through the confidence levels in data/focus.json (no model call)
+  build-focus           -> writes test/vision/cases-focus-v1.json once (spec 002, research.md R2); refuses to overwrite
+  --cases FILE          -> any command runs on another case file (default: the 81-image PlantDoc set)
+External images are for evaluation only (constitution 1.1.0): nothing here trains or labels from them.
 
 Images come from the PlantDoc test split (CC BY 4.0) in ~/agromoon-train/data/plantdoc/test.
 """
-import io, json, os, re, sys, time, urllib.request, uuid
+import hashlib, io, json, os, re, sys, time, urllib.request, uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.expanduser("~/agromoon-train/data/plantdoc/test")
@@ -93,11 +97,11 @@ def jpeg(path):  # diagnose.html: longest edge 1024, JPEG 0.85
     return b.getvalue()
 
 
-def post(url, img, crop, cid):
+def post(url, img, crop, cid, answers=None):
     b = "----agro" + uuid.uuid4().hex
     def field(k, v):
         return ("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (b, k, v)).encode()
-    body = field("crop", crop) + field("crop_id", cid) + \
+    body = field("crop", crop) + field("crop_id", cid) + b"".join(field(k, v) for k, v in (answers or {}).items()) + \
         ("--%s\r\nContent-Disposition: form-data; name=\"image\"; filename=\"leaf.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n" % b).encode() + \
         img + ("\r\n--%s--\r\n" % b).encode()
     req = urllib.request.Request(url, data=body, method="POST", headers={
@@ -125,7 +129,7 @@ def run(url, out):
     for c in json.load(open(CASES, encoding="utf-8")):
         if c["id"] in done:
             continue
-        js, secs = post(url, jpeg(c["file"]), c["crop"], crop_id(c["crop"]))
+        js, secs = post(url, jpeg(c["file"]), c["crop"], c.get("crop_id") or crop_id(c["crop"]), c.get("answers"))
         f.write(json.dumps({"id": c["id"], "secs": secs, "resp": js}, ensure_ascii=False) + "\n")
         f.flush()
         print(c["id"][:45].ljust(46), secs, js.get("error") or (js.get("type"), js.get("problem")), flush=True)
@@ -155,44 +159,181 @@ def known_shown(c, r):  # knownMatch() in diagnose.js: crop + alias, only when t
     return None
 
 
-def score(out):
+def levels():
+    return load("data/focus.json")["levels"]
+
+
+def with_level(v):  # research.md R3: «غير مؤكد» below unsure_below, and then no name and no treatment
+    if v.get("error") or v.get("type") == "healthy":
+        return v
+    if v.get("level"):  # new Worker: already applied with the uncapped model number
+        return v
+    # old records only have the capped number, so this overstates «غير مؤكد» (research.md R3)
+    conf, lv = float(v.get("confidence") or 0), levels()
+    if abstained(v) or conf < lv["unsure_below"]:
+        return dict(v, type="unknown", problem="غير مؤكد", model_guess=None, alternatives=[], index_ok=False, level="unsure")
+    level = "high" if conf >= lv["high"] else "medium"
+    return dict(v, level=level, index_ok=bool(v.get("index_ok")) and level in lv["treatment_levels"])
+
+
+def groups_of(c):
+    if "problem" not in c:  # 81-image set
+        return ["all", group(c["class"])]
+    return ["all", "healthy" if c["kind"] == "healthy" else "in_scope", "crop:" + c["crop_id"], c["problem"],
+            "background:" + c.get("background", "field")]
+
+
+def score(out, transform=None):
     cases = {c["id"]: c for c in json.load(open(CASES, encoding="utf-8"))}
     rows = {}
     for l in open(out, encoding="utf-8"):
         r = json.loads(l)
         rows[r["id"]] = r  # last attempt wins
-    groups = {}
+    missing = [i for i in cases if i not in rows]
+    groups, order = {}, []
+    high = levels()["high"]
     for cid, r in rows.items():
-        c = cases[cid]
-        for g in ("all", group(c["class"])):
-            groups.setdefault(g, []).append((c, r))
-    print("group".ljust(20), "n".rjust(3), "top-1".rjust(7), "top-3".rjust(7), "abstain".rjust(8), "errors".rjust(7), "avg s".rjust(6))
-    for g in ("all", "book", "known_unregistered", "uncovered", "healthy"):
-        xs = groups.get(g, [])
-        ok = [(c, r) for c, r in xs if not r["resp"].get("error")]
-        if not xs:
+        if cid not in cases:
             continue
-        t1 = sum(hit(c, r["resp"], 1) for c, r in ok)
-        t3 = sum(hit(c, r["resp"], 3) for c, r in ok)
-        ab = sum(abstained(r["resp"]) for c, r in ok)
+        c, v = cases[cid], r["resp"]
+        if transform:
+            v = transform(v)
+        for g in groups_of(c):
+            if g not in groups:
+                order.append(g)
+            groups.setdefault(g, []).append((c, dict(r, resp=v)))
+    head = ["n", "top-1", "top-3", "abstain", "conf-wrong", "wrong-tx", "errors", "avg s"]
+    print("group".ljust(28), " ".join(h.rjust(8) for h in head))
+    fixed = ["all", "in_scope", "healthy", "book", "known_unregistered", "uncovered"]
+    for g in [g for g in fixed if g in groups] + sorted(g for g in order if g not in fixed):
+        xs = groups[g]
+        ok = [(c, r["resp"], r["secs"]) for c, r in xs if not r["resp"].get("error")]
         n = len(ok)
-        lat = sum(r["secs"] for c, r in ok) / max(1, n)
-        print(g.ljust(20), str(n).rjust(3), ("%.1f%%" % (100 * t1 / max(1, n))).rjust(7), ("%.1f%%" % (100 * t3 / max(1, n))).rjust(7),
-              str(ab).rjust(8), str(len(xs) - n).rjust(7), ("%.2f" % lat).rjust(6))
-    known = load("data/known-unregistered.json")["class_map"]
-    shown = [(c, r, known_shown(c, r["resp"])) for c, r in (groups.get("all") or []) if not r["resp"].get("error")]
-    shown = [(c, k) for c, r, k in shown if k]
-    right = sum(known.get(c["class"]) == k for c, k in shown)
-    print("known-unregistered block shown: %d (right class %d, wrong class %d)" % (len(shown), right, len(shown) - right))
-    for c, k in shown:
-        if known.get(c["class"]) != k:
-            print("  wrong:", c["id"], "->", k)
+        t1 = sum(hit(c, v, 1) for c, v, _ in ok)
+        t3 = sum(hit(c, v, 3) for c, v, _ in ok)
+        ab = sum(abstained(v) for c, v, _ in ok)
+        # confidently wrong: shown as an answer with confidence >= the «عالية» threshold, and wrong
+        cw = sum(1 for c, v, _ in ok if not abstained(v) and not hit(c, v, 1) and float(v.get("confidence") or 0) >= high)
+        # wrong treatment: a book match (treatment offered) on a photo that is not that problem
+        wt = sum(1 for c, v, _ in ok if v.get("index_ok") and not hit(c, v, 1))
+        lat = sum(t for _, _, t in ok) / max(1, n)
+        pct = lambda k: ("%.1f%%" % (100 * k / max(1, n)))
+        print(g.ljust(28), " ".join(x.rjust(8) for x in [str(n), pct(t1), pct(t3), str(ab), str(cw), str(wt), str(len(xs) - n), "%.2f" % lat]))
+    if "problem" not in next(iter(cases.values())):
+        known = load("data/known-unregistered.json")["class_map"]
+        shown = [(c, known_shown(c, r["resp"])) for c, r in groups.get("all", []) if not r["resp"].get("error")]
+        shown = [(c, k) for c, k in shown if k]
+        right = sum(known.get(c["class"]) == k for c, k in shown)
+        print("known-unregistered block shown: %d (right class %d, wrong class %d)" % (len(shown), right, len(shown) - right))
+    if missing:
+        print("NOT RUN:", len(missing), "cases")
     print("one image = %.1f points on the full set" % (100 / max(1, len(groups.get("all", [])))))
+    return groups
+
+
+def replay(out):
+    print("== as recorded")
+    score(out)
+    print("\n== through levels (high >= %(high)s, unsure < %(unsure_below)s)" % levels())
+    groups = score(out, with_level)
+    rows = [(c, r["resp"]) for c, r in groups.get("all", []) if not r["resp"].get("error") and c["kind"] != "healthy"]
+    for lv in ("high", "medium", "unsure"):
+        xs = [(c, v) for c, v in rows if v.get("level") == lv]
+        right = sum(hit(c, v, 1) for c, v in xs) if lv != "unsure" else "-"
+        print("level %-7s n=%-3d right=%s" % (lv, len(xs), right))
+
+
+def dhashes(path):  # 64-bit difference hash of the centre 80%, for all 8 flips/rotations
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(path)).convert("L")
+    w, h = im.size
+    im = im.crop((w // 10, h // 10, w - w // 10, h - h // 10))
+    out = []
+    for t in range(8):
+        x = im.rotate(90 * (t % 4), expand=True)
+        x = ImageOps.mirror(x) if t >= 4 else x
+        px = list(x.resize((9, 8)).getdata())
+        out.append(sum(1 << i for i in range(64) if px[(i // 8) * 9 + i % 8] > px[(i // 8) * 9 + i % 8 + 1]))
+    return out
+
+
+def near(a, b, limit=10):
+    return min(bin(x ^ b[0]).count("1") for x in a) <= limit
+
+
+FOCUS_CASES = os.path.join(ROOT, "test/vision/cases-focus-v1.json")
+DATA = os.path.expanduser("~/agromoon-train/data")
+LICENCE = "CC BY 4.0"  # every source used here; cucumber_bd checked on Mendeley y6d3z6f8z9 v1 (2026-12-24)
+# lemon_bd «Spider Mites» is ~6 leaves shot 8-40 times each (checked on a contact sheet of all 114): one file per leaf.
+ONLY = {"lemon_bd:Spider Mites": ['00000-of-00001_1_223.jpg', '00000-of-00001_1_224.jpg', '00000-of-00001_1_226.jpg', '00000-of-00001_1_243.jpg', '00000-of-00001_1_244.jpg', '00000-of-00001_1_248.jpg']}
+PLAIN = {"lemon_bd", "mixed_bd"}  # leaves shot on cloth / black board, not in the field; tagged and reported apart
+# Not photos of a plant (found on the contact sheet before any run). Dropped by image type, never by how the disease looks.
+EXCLUDE = {
+    "plantdoc/Tomato Early blight leaf/039b47d574bc4bb8a14259a1cd96a741.jpg": "slide with text",
+    "plantdoc/Tomato leaf yellow virus/glyphosate.jpg": "3-panel collage",
+    "plantdoc/Tomato leaf yellow virus/tylcv-seminar-1-638.jpg": "title slide",
+    "plantdoc/Bell_pepper leaf spot/01.jpg": "infographic",
+}
+
+
+def class_dir(spec):
+    ds, _, name = spec.partition(":")
+    return ds, name, (os.path.join(DATA, "plantdoc/test", name) if ds == "plantdoc" else os.path.join(DATA, "broad", ds, name))
+
+
+def build_focus(per=10):
+    assert not os.path.exists(FOCUS_CASES), "frozen: %s exists; make a new version instead" % FOCUS_CASES
+    focus = load("data/focus.json")
+    labels = {c["id"]: c["label"] for c in load("data/diagnose.json")["crops"]}
+    targets = [(p["id"], p["crop_id"], p["eval_classes"], p["match"], "disease") for p in focus["problems"]]
+    targets += [("healthy-" + k, k, v, None, "healthy") for k, v in focus["healthy"].items()]
+    cases, seen = [], set()
+    print("%-28s %s" % ("problem", "images (sources)"))
+    for pid, cid, specs, match, kind in targets:
+        picked, used = [], {}
+        for spec in specs:
+            ds, name, d = class_dir(spec)
+            files = sorted(f for f in os.listdir(d) if f.lower().endswith((".jpg", ".jpeg", ".png"))) if os.path.isdir(d) else []
+            files = ONLY.get(spec, files)
+            stride = max(1, len(files) // per)  # spread over the class: neighbours are often re-shots of one leaf
+            for f in files[::stride] + [f for i, f in enumerate(files) if i % stride]:
+                if len(picked) >= per:
+                    break
+                path = os.path.join(d, f)
+                if "%s/%s/%s" % (ds, name, f) in EXCLUDE:
+                    continue
+                sha1 = hashlib.sha1(open(path, "rb").read()).hexdigest()
+                if sha1 in seen:
+                    continue
+                h = dhashes(path)
+                if any(near(h, q["_h"]) for q in picked):
+                    continue
+                seen.add(sha1)
+                used[ds] = used.get(ds, 0) + 1
+                picked.append({"id": "%s/%s/%s" % (ds, name, f), "file": path, "crop": labels[cid], "crop_id": cid,
+                               "problem": pid, "kind": kind, "family": match, "dataset": ds, "class": name,
+                               "licence": LICENCE, "background": "plain" if ds in PLAIN else "field", "sha1": sha1, "dhash": "%016x" % h[0], "_h": h})
+            if len(picked) >= per:
+                break
+        print("%-28s %2d  %s" % (pid, len(picked), ", ".join("%s %d" % kv for kv in used.items()) or "GAP: no images"))
+        cases += picked
+    for c in cases:
+        del c["_h"]
+    json.dump(cases, open(FOCUS_CASES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(len(cases), "cases ->", FOCUS_CASES)
 
 
 if __name__ == "__main__":
+    if "--cases" in sys.argv:
+        i = sys.argv.index("--cases")
+        CASES = os.path.abspath(sys.argv[i + 1])
+        del sys.argv[i:i + 2]
     cmd = sys.argv[1]
-    if cmd == "build":
+    if cmd == "build-focus":
+        build_focus()
+    elif cmd == "replay":
+        replay(sys.argv[2])
+    elif cmd == "build":
         build()
     elif cmd == "run":
         run(sys.argv[2], sys.argv[3])
