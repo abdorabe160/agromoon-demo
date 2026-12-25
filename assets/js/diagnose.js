@@ -2835,6 +2835,16 @@
       visionBox.appendChild(altBox);
     }
 
+    // سطر إرشاد التصوير: بيظهر على أي إجابة مش عالية الثقة، مش بس لما الموديلين يختلفوا.
+    // مصدره 16 صورة حقل حقيقية: 4 أخطاء من 16 كلها من تحت الورقة أو على الساق
+    // (specs/002-focused-accuracy/field-photos.md).
+    if (shown && !healthy && lvl !== "high" && !v.conflict) {
+      var gh = el("p", "dx-agro-line");
+      gh.appendChild(el("strong", null, "عشان تتأكد أكتر: "));
+      gh.appendChild(document.createTextNode("صوّر الورقة من فوق في نور النهار، وقرّب الكاميرا من البقعة."));
+      visionBox.appendChild(gh);
+    }
+
     if (v.conflict) {
       var cf = el("p", "dx-agro-line");
       cf.appendChild(el("strong", null, "الموديلين مختلفين: "));
