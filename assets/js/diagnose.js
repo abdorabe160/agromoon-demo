@@ -1444,7 +1444,7 @@
   }
 
   // بلوك «أمراض معروفة بدون توصية مسجّلة في مصر»: اسم + أعراض + خطوات آمنة، من غير أي مبيد.
-  function knownBlock(e) {
+  function knownBlock(e, noSteps) {
     var box = el("section", "dx-block dx-known");
     box.appendChild(el("h3", null, (knownInfo && knownInfo.title_ar) || "أمراض معروفة بدون توصية مسجّلة في مصر"));
     var name = el("p", "dx-agro-line");
@@ -1455,10 +1455,12 @@
     var ul = el("ul", "dx-steps");
     (e.signs_ar || []).forEach(function (t) { ul.appendChild(el("li", null, t)); });
     box.appendChild(ul);
-    box.appendChild(el("h4", null, "خطوات آمنة"));
-    var ol = el("ol", "dx-steps");
-    (e.safe_steps_ar || []).forEach(function (t) { ol.appendChild(el("li", null, t)); });
-    box.appendChild(ol);
+    if (!noSteps) {
+      box.appendChild(el("h4", null, "خطوات آمنة"));
+      var ol = el("ol", "dx-steps");
+      (e.safe_steps_ar || []).forEach(function (t) { ol.appendChild(el("li", null, t)); });
+      box.appendChild(ol);
+    }
     var no = el("p", "dx-agro-line");
     no.appendChild(el("strong", null, "مالهاش مبيد مسجّل في مصر — راجع مهندس زراعي"));
     box.appendChild(no);
@@ -2729,6 +2731,34 @@
     openManual();
   }
 
+  // «غير مؤكد»: خطوات يعملها المزارع بدل العلاج.
+  function nextSteps() {
+    var box = el("section", "dx-block");
+    box.appendChild(el("h3", null, "تعمل إيه دلوقتي"));
+    var ol = el("ol", "dx-steps");
+    function step(text, linkText, target, before) {
+      var li = el("li", null, text);
+      if (linkText) {
+        var a = el("a", null, linkText);
+        a.href = "#" + target;
+        if (before) a.addEventListener("click", before);
+        li.appendChild(document.createTextNode(" "));
+        li.appendChild(a);
+      }
+      ol.appendChild(li);
+    }
+    step("صوّر ورقة واحدة مصابة عن قرب في نور طبيعي ومن غير فلاش، وخلي العلامة تملأ الصورة.");
+    var open = ["part", "onset", "weather"].filter(function (k) {
+      var q = document.getElementById("dx-q-" + k);
+      return q && !q.value;
+    });
+    if (open.length) step("جاوب على الأسئلة التلاتة (الجزء المصاب، المشكلة بدأت إمتى، والجو) قبل ما تختار الصورة تاني.", "روح للأسئلة", "dx-q-" + open[0]);
+    step("قارن الأعراض بنفسك في الإرشاد اليدوي.", "افتح الإرشاد اليدوي", "dx-manual", openManual);
+    step("مترشش أي مبيد قبل ما السبب يتأكد. ورّي النبات أو الصورة لمهندس زراعي.");
+    box.appendChild(ol);
+    return box;
+  }
+
   function renderVision(v, asked) {
     // الموديل الاحتياطي (Cloudflare) أضعف من إنه يسمّي مرض: في اختبار ٢١ ديسمبر قال «عفن رمادي»
     // و«عفن أسود» على ورقة فراولة مصابة بالتبقع الأرجواني. فبنعرض «مش واضح» بدل اسم، والخطوات الآمنة بس.
@@ -2765,7 +2795,14 @@
     var sure = cal ? cal.sure : (healthyOk || (v.type !== "healthy" && conf >= VISION_MIN_CONF && v.type !== "unknown" && !v.needs_another_photo));
     // spec 002: الثقة كلمة مش نسبة. الـWorker بيبعت level؛ الحساب هنا للـWorker القديم بس (0.9 = data/focus.json levels.high).
     var lvl = v.level || (sure ? (conf >= 0.9 ? "high" : "medium") : "unsure");
-    if (v.level) sure = lvl !== "unsure";
+    // القرار نفسه في vision-calib.js (دالة نقية بتتختبر من غير متصفح). الملف ما اتحملش = «غير مؤكد» ومن غير علاج.
+    var dec = window.AgroVisionCalib
+      ? window.AgroVisionCalib.decide(v, lvl, treatInfo && treatInfo.entries, photoCropSel && photoCropSel.value)
+      : { level: "unsure", treat: false, shown: false, names: [] };
+    lvl = dec.level;
+    var healthy = v.type === "healthy";
+    var treatOk = dec.treat;
+    var shown = dec.shown;
     var LEVEL_AR = { high: "عالية", medium: "متوسطة", low: "ضعيفة" };
     var cropShown = v.crop || asked || "النبات";
     // اسم الموديل مش في الكتاب بس معروف: بلوك الأمراض المعروفة بدل سطر «مفيش توصية» وبدل خطوات الموديل.
@@ -2779,24 +2816,20 @@
 
     var head = el("div", "dx-result-head");
     head.appendChild(el("span", "eyebrow", "قراءة الصورة — موديل رؤية (جوجل)"));
-    head.appendChild(el("h2", null, cropShown + " — " + (v.type === "healthy" ? "الورقة سليمة" : (v.problem || "مش واضح"))));
-    var badge = lvl === "unsure"
+    head.appendChild(el("h2", null, cropShown + " — " + (shown ? "الأقرب: " + (healthy ? "الورقة سليمة" : v.problem) : "غير مؤكد")));
+    var badge = !shown
       ? audioParts(el("span", "dx-ai-badge warn", "غير مؤكد"), ["غير مؤكد"])
-      : audioParts(el("span", "dx-ai-badge" + (lvl === "high" ? "" : " warn"), "الثقة " + LEVEL_AR[lvl] + " · " + typeAr), ["الثقة", LEVEL_AR[lvl], typeAr]);
+      : audioParts(el("span", "dx-ai-badge", "الثقة " + LEVEL_AR[lvl] + " · " + typeAr), ["الثقة", LEVEL_AR[lvl], typeAr]);
     badge.style.marginTop = "8px";
     badge.style.display = "inline-block";
     head.appendChild(badge);
     visionBox.appendChild(head);
 
-    var altNames = lvl === "unsure" ? [] : (v.alternatives || []).filter(Boolean).slice(0, 2);
-    if (altNames.length) {
+    if (dec.names.length) {
       var altBox = el("section", "dx-block");
-      altBox.appendChild(el("h3", null, "احتمالات تانية"));
-      var altList = el("ul", "dx-steps");
-      altNames.forEach(function (a, i) {
-        var w = LEVEL_AR[(v.alternatives_level || [])[i]];
-        altList.appendChild(el("li", null, w ? a + " — الثقة " + w : a));
-      });
+      altBox.appendChild(el("h3", null, "الاحتمالات حسب الصورة"));
+      var altList = el("ol", "dx-steps");
+      dec.names.forEach(function (n) { altList.appendChild(el("li", null, n.name + " — الثقة " + LEVEL_AR[n.level])); });
       altBox.appendChild(altList);
       visionBox.appendChild(altBox);
     }
@@ -2822,10 +2855,10 @@
       wf.appendChild(document.createTextNode("موديلات القراءة مش ردت، ومفيش مصدر تاني بنقرا بيه — فمفيش اسم مرض بنعتمد عليه. جرّب تاني بعد شوية، أو استخدم الإرشاد اليدوي تحت، أو اسأل مهندس زراعي."));
       visionBox.appendChild(wf);
     }
-    if (v.no_guide_entry && !v.weak_fallback && !known) {
+    if ((v.no_guide_entry || (lvl === "high" && !shown && !v.index_ok)) && !v.weak_fallback && !known) {
       var ng = el("p", "dx-agro-line");
       ng.appendChild(el("strong", null, "مفيش توصية معتمدة مسجلة: "));
-      ng.appendChild(document.createTextNode("الاسم ده مش مسجل في دليل لجنة المبيدات، فمفيش أي مبيد أو جرعة هنا — بس خطوات آمنة."));
+      ng.appendChild(document.createTextNode("الاسم ده مش مسجل في دليل لجنة المبيدات، فمفيش أي مبيد أو جرعة هنا."));
       visionBox.appendChild(ng);
     }
     var warn = el("p", "dx-disclaimer");
@@ -2844,17 +2877,12 @@
     } else if (v.needs_another_photo) {
       var need = el("p", "dx-agro-line");
       need.appendChild(el("strong", null, "الصورة مش كفاية: "));
-      need.appendChild(document.createTextNode("صوّر الجزء المصاب عن قرب في نور طبيعي، وخلي العلامة تملأ الصورة، وجرّب تاني."));
+      need.appendChild(document.createTextNode("العلامات اللي فيها مش كفاية نرجّح اسم، فمفيش اسم ولا علاج."));
       visionBox.appendChild(need);
-    } else if (!sure) {
-      var low = el("p", "dx-agro-line");
-      low.appendChild(el("strong", null, "قراءة غير مؤكدة: "));
-      low.appendChild(document.createTextNode("الأدلة في الصورة مش كفاية نسمّي مرض. اعتبر الاسم احتمال أولي، وصوّر تاني أو اسأل مهندس زراعي."));
-      visionBox.appendChild(low);
-    } else if (lvl === "medium" && v.type !== "healthy") {
+    } else if (lvl !== "high") {
       var mid = el("p", "dx-agro-line");
-      mid.appendChild(el("strong", null, "الثقة متوسطة: "));
-      mid.appendChild(document.createTextNode("الاسم ده احتمال قريب مش أكيد. أكّد مع مهندس زراعي قبل أي رش."));
+      mid.appendChild(el("strong", null, "الثقة مش عالية: "));
+      mid.appendChild(document.createTextNode("الأسماء دي احتمالات مش تشخيص، فمفيش علاج هنا لحد ما السبب يتأكد."));
       visionBox.appendChild(mid);
     }
 
@@ -2873,8 +2901,9 @@
       visionBox.appendChild(signBox);
     }
 
-    var steps = known ? [] : (v.safe_steps || []).filter(Boolean);
-    if (known) visionBox.appendChild(knownBlock(known));
+    if (known) visionBox.appendChild(knownBlock(known, true));
+    if (!shown) visionBox.appendChild(nextSteps());
+    var steps = treatOk ? (v.safe_steps || []).filter(Boolean) : [];
     if (steps.length) {
       var stepBox = el("section", "dx-block");
       stepBox.appendChild(el("h3", null, "خطوات آمنة"));

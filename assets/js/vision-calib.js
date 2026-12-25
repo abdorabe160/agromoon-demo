@@ -54,7 +54,32 @@
     return { raw: raw, conf: conf, type: type, generic: generic, needPhoto: needPhoto, sure: sure };
   }
 
-  var api = { evaluate: evaluate, isGeneric: isGeneric, norm: norm };
+  // نفس OVERRIDES في tools/sync_guide_index.py (بيتأكد منها test/vision/render-vision.test.js): محصول الصفحة ← محاصيل الكتاب.
+  var BOOK_CROPS = {
+    beet: ["بنجر السكر"], sweetpotato: ["البطاطا"], commonbean: ["الفاصوليا"], palm: ["النخيل"],
+    squash: ["الكوسة", "القرع العسلى"], melon: ["الشمام"], cucumber: ["الخيار", "الكانتالوب"]
+  };
+  // الاسم لازم يطابق اسم الكتاب بالحرف لنفس المحصول. entries = data/treatments.json؛ ما اتحملش = مفيش مطابقة.
+  function inBook(entries, cropId, name) {
+    entries = entries || [];
+    var crops = BOOK_CROPS[cropId] || entries.filter(function (e) { return e.crop === cropId; }).map(function (e) { return e.crop_ar; });
+    return entries.some(function (e) { return e.disease === name && crops.indexOf(e.crop_ar) >= 0; });
+  }
+
+  // 2026-12-25: الصفحة بتعرض احتمالات بس. العلاج: ثقة عالية + اسم مطابق للكتاب بالحرف، وغير كده «غير مؤكد» (shown = false).
+  function decide(v, level, entries, cropId) {
+    // رد متعارض أو من غير قراءة ممكن يفضل شايل level القديم.
+    if (v.type === "unknown" || v.needs_another_photo) level = "unsure";
+    var healthy = v.type === "healthy";
+    var treat = level === "high" && !healthy && Boolean(v.index_ok) && inBook(entries, cropId, v.problem);
+    var names = level === "unsure" ? [] : [{ name: healthy ? "الورقة سليمة" : v.problem, level: level }].concat(
+      (v.alternatives || []).filter(Boolean).slice(0, 2).map(function (a, i) {
+        return { name: a, level: (v.alternatives_level || [])[i] || "low" };
+      }));
+    return { level: level, treat: treat, shown: treat || (healthy && level === "high"), names: names };
+  }
+
+  var api = { decide: decide, BOOK_CROPS: BOOK_CROPS, evaluate: evaluate, isGeneric: isGeneric, norm: norm };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.AgroVisionCalib = api;
 })(typeof window !== "undefined" ? window : globalThis);
