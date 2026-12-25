@@ -1,0 +1,207 @@
+[
+ {
+  "id": "test/vision/field/alternaria_solani/dd55464f66.jpg",
+  "file": "test/vision/field/alternaria_solani/dd55464f66.jpg",
+  "class": "Tomato Early blight leaf",
+  "crop": "طماطم",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Alternaria_solani_-_leaf_lesions.jpg/1280px-Alternaria_solani_-_leaf_lesions.jpg"
+ },
+ {
+  "id": "test/vision/field/alternaria_solani/572f16d29f.jpg",
+  "file": "test/vision/field/alternaria_solani/572f16d29f.jpg",
+  "class": "Tomato Early blight leaf",
+  "crop": "طماطم",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Alternaria_solani_-_stem_lesions.jpg/1280px-Alternaria_solani_-_stem_lesions.jpg"
+ },
+ {
+  "id": "test/vision/field/alternaria_solani/f48aa0f9e7.jpg",
+  "file": "test/vision/field/alternaria_solani/f48aa0f9e7.jpg",
+  "class": "Potato leaf early blight",
+  "crop": "بطاطس",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Alternaria_solani_01.JPG"
+ },
+ {
+  "id": "test/vision/field/alternaria_solani/a074286152.jpg",
+  "file": "test/vision/field/alternaria_solani/a074286152.jpg",
+  "class": "Tomato Early blight leaf",
+  "crop": "طماطم",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Alternaria_solani_1.jpg"
+ },
+ {
+  "id": "test/vision/field/alternaria_solani/ccfb5afcd4.jpg",
+  "file": "test/vision/field/alternaria_solani/ccfb5afcd4.jpg",
+  "class": "Tomato Early blight leaf",
+  "crop": "طماطم",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Alternaria_solani_2.jpg"
+ },
+ {
+  "id": "test/vision/field/alternaria_solani/c2ec30d6b7.jpg",
+  "file": "test/vision/field/alternaria_solani/c2ec30d6b7.jpg",
+  "class": "Potato leaf early blight",
+  "crop": "بطاطس",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Alternaria_solani_IMG_1661.jpg/1280px-Alternaria_solani_IMG_1661.jpg"
+ },
+ {
+  "id": "test/vision/field/alternaria_solani/4b0f3788f1.jpg",
+  "file": "test/vision/field/alternaria_solani/4b0f3788f1.jpg",
+  "class": "Tomato Early blight leaf",
+  "crop": "طماطم",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Alternaria_solani_a1_%282%29.jpg/1280px-Alternaria_solani_a1_%282%29.jpg"
+ },
+ {
+  "id": "test/vision/field/alternaria_solani/7a1af321b3.jpg",
+  "file": "test/vision/field/alternaria_solani/7a1af321b3.jpg",
+  "class": "Tomato Early blight leaf",
+  "crop": "طماطم",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Alternaria_solani_a1_%283%29.jpg/1280px-Alternaria_solani_a1_%283%29.jpg"
+ },
+ {
+  "id": "test/vision/field/alternaria_solani/2a9cef134b.jpg",
+  "file": "test/vision/field/alternaria_solani/2a9cef134b.jpg",
+  "class": "Tomato Early blight leaf",
+  "crop": "طماطم",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Early_blight_on_tomato_leaves_%287871930010%29.jpg/1280px-Early_blight_on_tomato_leaves_%287871930010%29.jpg"
+ },
+ {
+  "id": "test/vision/field/phytophthora_infestans/8a7687f56b.jpg",
+  "file": "test/vision/field/phytophthora_infestans/8a7687f56b.jpg",
+  "class": "Potato leaf late blight",
+  "crop": "بطاطس",
+  "family": [
+   "متاخر",
+   "late blight",
+   "فيتوفثورا"
+  ],
+  "kind": "disease",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/172955726/large.jpeg"
+ },
+ {
+  "id": "test/vision/field/phytophthora_infestans/92aa6b39a3.jpg",
+  "file": "test/vision/field/phytophthora_infestans/92aa6b39a3.jpg",
+  "class": "Potato leaf late blight",
+  "crop": "بطاطس",
+  "family": [
+   "متاخر",
+   "late blight",
+   "فيتوفثورا"
+  ],
+  "kind": "disease",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/323517048/large.jpg"
+ },
+ {
+  "id": "test/vision/field/phytophthora_infestans/1fabc47c01.jpg",
+  "file": "test/vision/field/phytophthora_infestans/1fabc47c01.jpg",
+  "class": "Potato leaf late blight",
+  "crop": "بطاطس",
+  "family": [
+   "متاخر",
+   "late blight",
+   "فيتوفثورا"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Phytophthora_infestans5625.JPG/1280px-Phytophthora_infestans5625.JPG"
+ },
+ {
+  "id": "test/vision/field/phytophthora_infestans/245b4eb96c.jpg",
+  "file": "test/vision/field/phytophthora_infestans/245b4eb96c.jpg",
+  "class": "Tomato leaf late blight",
+  "crop": "طماطم",
+  "family": [
+   "متاخر",
+   "late blight",
+   "فيتوفثورا"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Phytophthora_infestans_on_Solanum_lycopersicum_in_Dnipro_by_baby-bear.org.jpg/1280px-Phytophthora_infestans_on_Solanum_lycopersicum_in_Dnipro_by_baby-bear.org.jpg"
+ },
+ {
+  "id": "test/vision/field/tomato_septoria/19cfa52ba3.jpg",
+  "file": "test/vision/field/tomato_septoria/19cfa52ba3.jpg",
+  "class": "Tomato Septoria leaf spot",
+  "crop": "طماطم",
+  "family": [
+   "سبتوريا",
+   "septoria"
+  ],
+  "kind": "disease",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/343803521/large.jpeg"
+ },
+ {
+  "id": "test/vision/field/tomato_septoria/7d9fea0d10.jpg",
+  "file": "test/vision/field/tomato_septoria/7d9fea0d10.jpg",
+  "class": "Tomato Septoria leaf spot",
+  "crop": "طماطم",
+  "family": [
+   "سبتوريا",
+   "septoria"
+  ],
+  "kind": "disease",
+  "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/343803443/large.jpeg"
+ },
+ {
+  "id": "test/vision/field/tomato_septoria/8b9dca21e5.jpg",
+  "file": "test/vision/field/tomato_septoria/8b9dca21e5.jpg",
+  "class": "Tomato Septoria leaf spot",
+  "crop": "طماطم",
+  "family": [
+   "سبتوريا",
+   "septoria"
+  ],
+  "kind": "disease",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Septoria_lycopersici_-_B._Phalan_-_343803521.jpeg/1280px-Septoria_lycopersici_-_B._Phalan_-_343803521.jpeg"
+ }
+]
