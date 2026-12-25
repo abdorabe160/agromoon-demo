@@ -323,6 +323,27 @@ def build_focus(per=10):
     print(len(cases), "cases ->", FOCUS_CASES)
 
 
+
+HOLDOUT = os.path.join(ROOT, "test/vision/cases-holdout-plantdoc.json")
+
+def build_holdout():
+    # files[3]: build() takes the first 3 per class, so this file was never in a run or in any tuning decision.
+    assert not os.path.exists(HOLDOUT), "frozen: %s exists" % HOLDOUT
+    cases = []
+    for cls in sorted(CLASSES):
+        d = os.path.join(SRC, cls)
+        files = sorted(os.listdir(d))
+        if len(files) <= 3:
+            continue
+        crop, fam = CLASSES[cls]
+        f = files[3]
+        cases.append({"id": cls + "/" + f, "file": os.path.join(d, f), "class": cls, "crop": crop,
+            "family": fam, "kind": "healthy" if fam is None else "disease"})
+    json.dump(cases, open(HOLDOUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(len(cases), "held-out ->", HOLDOUT)
+    for c in cases:
+        print("  ", c["id"])
+
 if __name__ == "__main__":
     if "--cases" in sys.argv:
         i = sys.argv.index("--cases")
@@ -333,6 +354,8 @@ if __name__ == "__main__":
         build_focus()
     elif cmd == "replay":
         replay(sys.argv[2])
+    elif cmd == "build-holdout":
+        build_holdout()
     elif cmd == "build":
         build()
     elif cmd == "run":

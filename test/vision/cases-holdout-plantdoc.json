@@ -1,0 +1,285 @@
+[
+ {
+  "id": "Apple Scab Leaf/816.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Apple Scab Leaf/816.jpg",
+  "class": "Apple Scab Leaf",
+  "crop": "تفاح",
+  "family": [
+   "جرب",
+   "scab"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Apple leaf/4120978-single-green-leaf-of-apple-tree.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Apple leaf/4120978-single-green-leaf-of-apple-tree.jpg",
+  "class": "Apple leaf",
+  "crop": "تفاح",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Apple rust leaf/2011-011.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Apple rust leaf/2011-011.jpg",
+  "class": "Apple rust leaf",
+  "crop": "تفاح",
+  "family": [
+   "صدا",
+   "صدي",
+   "rust"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Bell_pepper leaf/IMG_1629.JPG?1507122477.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Bell_pepper leaf/IMG_1629.JPG?1507122477.jpg",
+  "class": "Bell_pepper leaf",
+  "crop": "فلفل",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Bell_pepper leaf spot/Bacterial-spot-pepper2.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Bell_pepper leaf spot/Bacterial-spot-pepper2.jpg",
+  "class": "Bell_pepper leaf spot",
+  "crop": "فلفل",
+  "family": [
+   "بكتير",
+   "bacterial"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Blueberry leaf/blueberrysilverleaf16-1372b.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Blueberry leaf/blueberrysilverleaf16-1372b.jpg",
+  "class": "Blueberry leaf",
+  "crop": "بلوبيري",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Cherry leaf/fc729af279e9087d00bd32d89a1552a756a3ad9de7f2b_1260x1260.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Cherry leaf/fc729af279e9087d00bd32d89a1552a756a3ad9de7f2b_1260x1260.jpg",
+  "class": "Cherry leaf",
+  "crop": "كرز",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Corn Gray leaf spot/strom5.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Corn Gray leaf spot/strom5.jpg",
+  "class": "Corn Gray leaf spot",
+  "crop": "ذرة",
+  "family": [
+   "رمادي",
+   "gray leaf",
+   "grey leaf",
+   "سركوسبورا",
+   "cercospora"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Corn leaf blight/0c.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Corn leaf blight/0c.jpg",
+  "class": "Corn leaf blight",
+  "crop": "ذرة",
+  "family": [
+   "لفحه",
+   "blight",
+   "هلمنثوسبوريوم",
+   "turcicum"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Corn rust leaf/0796.52srusttelia.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Corn rust leaf/0796.52srusttelia.jpg",
+  "class": "Corn rust leaf",
+  "crop": "ذرة",
+  "family": [
+   "صدا",
+   "صدي",
+   "rust"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Peach leaf/peach-leaf-10223898.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Peach leaf/peach-leaf-10223898.jpg",
+  "class": "Peach leaf",
+  "crop": "خوخ",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Potato leaf early blight/early-blight-or-target-spot-alternaria-solani-lesions-on-a-tomato-AXK6AY.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Potato leaf early blight/early-blight-or-target-spot-alternaria-solani-lesions-on-a-tomato-AXK6AY.jpg",
+  "class": "Potato leaf early blight",
+  "crop": "بطاطس",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Potato leaf late blight/5816740026_d42ef24413_Phytophthora-Infestans.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Potato leaf late blight/5816740026_d42ef24413_Phytophthora-Infestans.jpg",
+  "class": "Potato leaf late blight",
+  "crop": "بطاطس",
+  "family": [
+   "متاخر",
+   "late blight",
+   "فيتوفثورا"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Raspberry leaf/depositphotos_2795312-stock-photo-green-raspberry-leaf.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Raspberry leaf/depositphotos_2795312-stock-photo-green-raspberry-leaf.jpg",
+  "class": "Raspberry leaf",
+  "crop": "توت العليق",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Soyabean leaf/leaf-raspberry-isolated-on-a-white-stock-photography-image-10106222-1625198.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Soyabean leaf/leaf-raspberry-isolated-on-a-white-stock-photography-image-10106222-1625198.jpg",
+  "class": "Soyabean leaf",
+  "crop": "فول صويا",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Squash Powdery mildew leaf/powdery-mildew-sphaerotheca-fuliginea-infection-on-pumpkin-leaves-ajdkkx.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Squash Powdery mildew leaf/powdery-mildew-sphaerotheca-fuliginea-infection-on-pumpkin-leaves-ajdkkx.jpg",
+  "class": "Squash Powdery mildew leaf",
+  "crop": "كوسة وقرع",
+  "family": [
+   "بياض دقيقي",
+   "powdery"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Strawberry leaf/strawberry-leaves-isolated-white-17473157.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Strawberry leaf/strawberry-leaves-isolated-white-17473157.jpg",
+  "class": "Strawberry leaf",
+  "crop": "فراولة",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Tomato Early blight leaf/Shoemaker_7068.JPG.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Tomato Early blight leaf/Shoemaker_7068.JPG.jpg",
+  "class": "Tomato Early blight leaf",
+  "crop": "طماطم",
+  "family": [
+   "مبكر",
+   "early blight",
+   "الترناريا"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Tomato Septoria leaf spot/55830b60a7cf2.image.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Tomato Septoria leaf spot/55830b60a7cf2.image.jpg",
+  "class": "Tomato Septoria leaf spot",
+  "crop": "طماطم",
+  "family": [
+   "سبتوري",
+   "septoria"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Tomato leaf/DSCN1015.JPG.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Tomato leaf/DSCN1015.JPG.jpg",
+  "class": "Tomato leaf",
+  "crop": "طماطم",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "Tomato leaf bacterial spot/Tom_Bact3.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Tomato leaf bacterial spot/Tom_Bact3.jpg",
+  "class": "Tomato leaf bacterial spot",
+  "crop": "طماطم",
+  "family": [
+   "بكتير",
+   "bacterial"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Tomato leaf late blight/70.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Tomato leaf late blight/70.jpg",
+  "class": "Tomato leaf late blight",
+  "crop": "طماطم",
+  "family": [
+   "متاخر",
+   "late blight",
+   "فيتوفثورا"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Tomato leaf mosaic virus/everystockphoto-21099455-l.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Tomato leaf mosaic virus/everystockphoto-21099455-l.jpg",
+  "class": "Tomato leaf mosaic virus",
+  "crop": "طماطم",
+  "family": [
+   "موزاي",
+   "موزايك",
+   "فسيفساء",
+   "mosaic"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Tomato leaf yellow virus/fwa2013313115151.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Tomato leaf yellow virus/fwa2013313115151.jpg",
+  "class": "Tomato leaf yellow virus",
+  "crop": "طماطم",
+  "family": [
+   "تجعد",
+   "curl"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "Tomato mold leaf/black_leaf_mold_in_zina_tina.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/Tomato mold leaf/black_leaf_mold_in_zina_tina.jpg",
+  "class": "Tomato mold leaf",
+  "crop": "طماطم",
+  "family": [
+   "عفن الاوراق",
+   "عفن ورق",
+   "leaf mold",
+   "كلادوسبوريوم",
+   "فولفيا"
+  ],
+  "kind": "disease"
+ },
+ {
+  "id": "grape leaf/P1130286.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/grape leaf/P1130286.jpg",
+  "class": "grape leaf",
+  "crop": "عنب",
+  "family": null,
+  "kind": "healthy"
+ },
+ {
+  "id": "grape leaf black rot/Black%20rot%20on%20foliage.jpg",
+  "file": "/home/a/agromoon-train/data/plantdoc/test/grape leaf black rot/Black%20rot%20on%20foliage.jpg",
+  "class": "grape leaf black rot",
+  "crop": "عنب",
+  "family": [
+   "عفن اسود",
+   "black rot"
+  ],
+  "kind": "disease"
+ }
+]
