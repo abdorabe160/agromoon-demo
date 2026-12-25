@@ -121,6 +121,17 @@ const SECOND_SCHEMA = {
   propertyOrdering: ["two_most_likely", "separating_sign", "answer"]
 };
 
+// REFS_MODE=compare: صور مرجعية للأسماء المرشحة جنب صورة المزارع في القراءة التانية. مقفولة = الطلب زي ما هو بالحرف.
+const REFS_BASE_DEFAULT = "https://abdorabe160.github.io/agromoon-demo/assets/refs/";
+const REFS_TIMEOUT_MS = 2500;
+const REFS_MIN_LEFT_MS = 20000; // الفهرس + الصور (2 × 2.5 ث) + محاولة كاملة للموديل (15 ث)؛ أقل من كده بنكمّل من غير صور
+// رقم الاسم: أسماء التركيز من FOCUS.rules، ودول من data/known-unregistered.json.
+const KNOWN_REF_IDS = { "سبتوريا الطماطم": "tomato-septoria", "التبقع البكتيري في الطماطم": "tomato-bacterial-spot" };
+const REFS_NOTE = `
+مرفق صور مرجعية للأمراض المرشحة. أول صورة هي صورة المزارع نفسه، وكل اللي بعدها صور مرجعية وقبل كل مجموعة اسم المرض.
+قارن صورة المزارع بالصور المرجعية، وابني answer على المرجع اللي بيطابق صورة المزارع. لو مفيش مرجع بيطابقها اكتب "غير مؤكد".
+`;
+
 let dayKey = "";
 let dayCount = 0;
 const ipHits = new Map();
@@ -426,7 +437,7 @@ async function geminiOnce(req) {
       parts: [
         { text: req.prompt },
         { inline_data: { mime_type: req.mime, data: req.b64 } }
-      ]
+      ].concat(req.refs || [])
     }],
     generationConfig: {
       temperature: 0.2,
@@ -549,16 +560,66 @@ function family(name, lists) {
   return near.length === 1 ? near[0] : null;
 }
 
+function toB64(bytes) {
+  let s = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(s);
+}
+
+async function getRef(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(REFS_TIMEOUT_MS) });
+  if (!res.ok) throw new Error("ref_http_" + res.status);
+  return res;
+}
+
+// أجزاء الصور المرجعية لأعلى 3 أسماء مرشحة (صورتين لكل اسم)، أو [] لو مفيش صور أو أي تحميل فشل.
+async function refParts(env, lists, first, deadline) {
+  if (deadline - Date.now() < REFS_MIN_LEFT_MS) return [];
+  const all = lists.book.concat(lists.known);
+  const top = [...new Set([first.problem].concat(first.alternatives).map((n) => family(n, lists)).filter(Boolean))].slice(0, 3);
+  // بترتيب القائمة مش بترتيب القراءة الأولى، عشان القراءة التانية تفضل مستقلة.
+  top.sort((a, b) => all.indexOf(a) - all.indexOf(b));
+  const base = String(env.REFS_BASE || REFS_BASE_DEFAULT).replace(/\/*$/, "/");
+  try {
+    const index = await (await getRef(base + "index.json")).json();
+    const groups = await Promise.all(top.map(async (name) => {
+      const rule = (FOCUS.rules[lists.id] || []).find((r) => r.names.includes(name));
+      const id = rule ? rule.id : KNOWN_REF_IDS[name];
+      const files = ((id && index[id]) || []).slice(0, 2);
+      if (!files.length) return [];
+      const photos = await Promise.all(files.map(async (f) => {
+        const res = await getRef(base + encodeURI(f));
+        const mime = (res.headers.get("Content-Type") || "").split(";")[0];
+        if (!/^image\/(jpeg|png|webp)$/.test(mime)) throw new Error("ref_bad_type");
+        return { inline_data: { mime_type: mime, data: toB64(new Uint8Array(await res.arrayBuffer())) } };
+      }));
+      return [{ text: "صورة مرجعية للمقارنة - " + name + ": " + id }].concat(photos);
+    }));
+    return groups.flat();
+  } catch (e) {
+    return [];
+  }
+}
+
 // بيرجع { cap, reason }: cap فاضي = القراءتين اتفقوا. أي فشل = مفيش تأكيد = «متوسطة» من غير علاج.
 async function secondPass(env, ask, req, crop, lists, first, deadline) {
   // موديل تاني الأول: نفس الموديل بيكرر نفس غلطته (research.md R8 e). لو مش متاح بيرجع للأول.
   const list = modelList(env);
   const order = list.filter((m) => m !== first.model).concat(list.filter((m) => m === first.model));
-  const prompt = SECOND_PROMPT.replace("%CROP%", crop || "غير محدد").replace("%CANDS%", candsBlock(lists));
-  const r = await callGemini(env, ask, Object.assign({}, req, { prompt: prompt, schema: SECOND_SCHEMA }), order, deadline);
-  if (r.error) return { cap: "medium", reason: "second_failed", error: r.error, model: r.model };
+  let prompt = SECOND_PROMPT.replace("%CROP%", crop || "غير محدد").replace("%CANDS%", candsBlock(lists));
+  const extra = {}, meta = {};
+  if (env.REFS_MODE === "compare") {
+    const refs = await refParts(env, lists, first, deadline);
+    meta.refs_used = refs.filter((p) => p.inline_data).length;
+    if (refs.length) { extra.refs = refs; prompt += REFS_NOTE; }
+  }
+  const r = await callGemini(env, ask, Object.assign({}, req, { prompt: prompt, schema: SECOND_SCHEMA }, extra), order, deadline);
+  if (r.error) return Object.assign({ cap: "medium", reason: "second_failed", error: r.error, model: r.model }, meta);
   const d = r.data || {};
-  const out = { answer: clip(d.answer, 120), separating_sign: clip(d.separating_sign, 200), model: r.model };
+  const out = { answer: clip(d.answer, 120), separating_sign: clip(d.separating_sign, 200), model: r.model, ...meta };
   const a = normAr(out.answer);
   if (!a || /^(مش واضح|غير واضح|غير موكد)/.test(a)) return Object.assign(out, { cap: "unsure", reason: "second_unclear" });
   if (/^(سليم|ورقه سليم|صحي|healthy)/.test(a)) return Object.assign(out, { cap: "unsure", reason: "second_healthy" });
@@ -606,13 +667,7 @@ export default {
     const key = env.GEMINI_API_KEY;
     if (!key) return json({ error: "server_not_configured" }, 500, origin);
 
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    let b64 = "";
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      b64 += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
-    b64 = btoa(b64);
+    const b64 = toB64(new Uint8Array(await file.arrayBuffer()));
 
     const deadline = Date.now() + (Number(env.GEMINI_BUDGET_MS) || BUDGET_MS_DEFAULT);
     const req = { key: key, mime: file.type, b64: b64 };

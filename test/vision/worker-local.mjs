@@ -4,7 +4,8 @@ import http from "node:http";
 import worker from "../../worker/worker.js";
 
 const env = { GEMINI_API_KEY: process.env.GEMINI_API_KEY, DAILY_CAP: "100000", PER_IP_HOURLY: "100000",
-  CANDIDATE_SIGNS: process.env.CANDIDATE_SIGNS, GEMINI_MODELS: process.env.GEMINI_MODELS };
+  CANDIDATE_SIGNS: process.env.CANDIDATE_SIGNS, GEMINI_MODELS: process.env.GEMINI_MODELS,
+  REFS_MODE: process.env.REFS_MODE, REFS_BASE: process.env.REFS_BASE };
 if (!env.GEMINI_API_KEY) { console.error("GEMINI_API_KEY is not set"); process.exit(1); }
 const port = Number(process.env.PORT) || 8787;
 

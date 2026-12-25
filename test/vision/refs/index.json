@@ -1,0 +1,26 @@
+{
+ "potato-early-blight": [
+  "potato-early-blight/001187a0-57ab-4329-baff-e7246a9edeb0___RS_Early.B 8178.JPG",
+  "potato-early-blight/02578b86-b234-4ac0-9bc3-691b5610e2bf___RS_Early.B 7562.JPG"
+ ],
+ "potato-late-blight": [
+  "potato-late-blight/006cc01a-1888-4326-9b62-a65cb55a6377___RS_LB 5207.JPG",
+  "potato-late-blight/0085ef03-aec3-431a-99a1-de286e10c0cf___RS_LB 2949.JPG"
+ ],
+ "tomato-early-blight": [
+  "tomato-early-blight/0012b9d2-2130-4a06-a834-b1f3af34f57e___RS_Erly.B 8389.JPG",
+  "tomato-early-blight/004cbe60-8ff9-4965-92df-e86694d5e9ba___RS_Erly.B 8253.JPG"
+ ],
+ "tomato-late-blight": [
+  "tomato-late-blight/00355ec2-f12c-4015-b8f9-94354f69ce22___RS_Late.B 5311.JPG",
+  "tomato-late-blight/005e3b43-9050-47da-9498-f9ecdcc703b3___RS_Late.B 5104.JPG"
+ ],
+ "tomato-septoria": [
+  "tomato-septoria/006c018a-bb21-4a24-b1ff-d8b2864a7354___Matt.S_CG 6192.JPG",
+  "tomato-septoria/009ce7ca-77de-4e4e-9f59-bec9162df779___Matt.S_CG 7403.JPG"
+ ],
+ "tomato-bacterial-spot": [
+  "tomato-bacterial-spot/0045ba29-ed1b-43b4-afde-719cc7adefdb___GCREC_Bact.Sp 6254.JPG",
+  "tomato-bacterial-spot/00728f4d-83a0-49f1-87f8-374646fcda05___GCREC_Bact.Sp 6326.JPG"
+ ]
+}
