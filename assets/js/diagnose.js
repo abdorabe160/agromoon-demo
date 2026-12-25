@@ -2675,8 +2675,9 @@
         return;
       }
       var body = res.body || {};
+      var finalAnswer = body.decided_by === "second_pass";
       var unusable = !body.type || body.type === "unknown" || body.needs_another_photo;
-      if (unusable && !attempt) { retryOnce(); return; }
+      if (unusable && !attempt && !finalAnswer) { retryOnce(); return; }
       renderVision(res.body, asked);
     }).catch(function (err) {
       clearTimeout(timer);

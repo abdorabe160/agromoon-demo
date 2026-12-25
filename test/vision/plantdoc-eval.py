@@ -212,8 +212,8 @@ def score(out, transform=None):
         t1 = sum(hit(c, v, 1) for c, v, _ in ok)
         t3 = sum(hit(c, v, 3) for c, v, _ in ok)
         ab = sum(abstained(v) for c, v, _ in ok)
-        # confidently wrong: shown as an answer with confidence >= the «عالية» threshold, and wrong
-        cw = sum(1 for c, v, _ in ok if not abstained(v) and not hit(c, v, 1) and float(v.get("confidence") or 0) >= high)
+        # confidently wrong: shown as an answer with confidence >= the «عالية» threshold, not downgraded by the Worker, and wrong
+        cw = sum(1 for c, v, _ in ok if not abstained(v) and not hit(c, v, 1) and v.get("level", "high") == "high" and float(v.get("confidence") or 0) >= high)
         # wrong treatment: a book match (treatment offered) on a photo that is not that problem
         wt = sum(1 for c, v, _ in ok if v.get("index_ok") and not hit(c, v, 1))
         lat = sum(t for _, _, t in ok) / max(1, n)

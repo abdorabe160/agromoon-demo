@@ -31,7 +31,7 @@ var SHELL = [
   "./assets/css/style.css?v=20261218-01",
   "./assets/css/diagnosis.css?v=20261219-01",
   "./assets/js/site.js",
-  "./assets/js/diagnose.js?v=20261225-01",
+  "./assets/js/diagnose.js?v=20261225-02",
   "./data/diagnose.json?v=20261225-01",
   "./data/book-reference.json?v=20261219-02",
   "./data/treatment-guide.json?v=20261216-01",

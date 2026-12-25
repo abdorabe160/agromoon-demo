@@ -9,7 +9,11 @@ const focus = JSON.parse(read("data/focus.json"));
 
 let prompt = null, answer = null;
 globalThis.fetch = async (url, init) => {
-  prompt = JSON.parse(init.body).contents[0].parts[0].text;
+  const body = JSON.parse(init.body);
+  // the second pass always agrees here; its own rules are in worker-second-pass.test.mjs
+  const second = body.generationConfig.responseSchema.properties.answer;
+  if (second) return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ answer: answer.problem }) }] } }] }), { status: 200 });
+  prompt = body.contents[0].parts[0].text;
   return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }] }), { status: 200 });
 };
 const env = { GEMINI_API_KEY: "stub", DAILY_CAP: "1000000", PER_IP_HOURLY: "1000000" };

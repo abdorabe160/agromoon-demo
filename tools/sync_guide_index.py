@@ -105,14 +105,34 @@ def focus_block():
             "levels": {k: f["levels"][k] for k in ("high", "unsure_below", "treatment_levels")}}
 
 
+SIGN_MAX = 100  # characters per sign, cut at a word
+
+
+def signs(lists):
+    """SIGNS for worker.js: page crop id -> {candidate name: its first sign}. Book names from data/disease-knowledge.json
+    (same crop + name), known names from data/known-unregistered.json. No matching entry = no sign, never a guess."""
+    treat, out = load("data/treatments.json")["entries"], {}
+    know = {(norm(e["crop_ar"]), norm(e["disease_ar"])): e["signs"] for e in load("data/disease-knowledge.json")["entries"]}
+    know.update({(norm(e["crop_ar"]), norm(e["name_ar"])): e["signs_ar"] for e in load("data/known-unregistered.json")["entries"]})
+    for cid, l in lists.items():
+        crops = OVERRIDES.get(cid) or sorted({e["crop_ar"] for e in treat if e["crop"] == cid})
+        for n in l["book"] + l["known"]:
+            found = next((know[k] for k in ((norm(c), norm(n)) for c in crops) if know.get(k)), None)
+            if found:
+                t = found[0]
+                out.setdefault(cid, {})[n] = t if len(t) <= SIGN_MAX else t[:SIGN_MAX].rsplit(" ", 1)[0] + "…"
+    return out
+
+
 if __name__ == "__main__":
     path = os.path.join(ROOT, "worker/worker.js")
     src = open(path, encoding="utf-8").read()
     lists, ids = crop_lists()
+    sg = signs(lists)
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
-    block = "const CROP_LISTS = " + dump(lists) + ";\nconst CROP_IDS = " + dump(ids) + ";\nconst FOCUS = " + dump(focus_block()) + ";\n"
-    new, k = re.subn(r"const (GUIDE_INDEX|CROP_LISTS) = \{.*?\};\n(const CROP_IDS = \{.*?\};\n)?(const FOCUS = \{.*?\};\n)?", lambda m: block, src, count=1)
+    block = "const CROP_LISTS = " + dump(lists) + ";\nconst CROP_IDS = " + dump(ids) + ";\nconst FOCUS = " + dump(focus_block()) + ";\nconst SIGNS = " + dump(sg) + ";\n"
+    new, k = re.subn(r"const (GUIDE_INDEX|CROP_LISTS) = \{.*?\};\n(const CROP_IDS = \{.*?\};\n)?(const FOCUS = \{.*?\};\n)?(const SIGNS = \{.*?\};\n)?", lambda m: block, src, count=1)
     assert k == 1
     open(path, "w", encoding="utf-8").write(new)
     print("CROP_LISTS:", len(lists), "page crops,", sum(len(v["book"]) for v in lists.values()), "book names,",
-          sum(len(v["known"]) for v in lists.values()), "known names; CROP_IDS:", len(ids), "labels")
+          sum(len(v["known"]) for v in lists.values()), "known names; CROP_IDS:", len(ids), "labels; SIGNS:", sum(len(v) for v in sg.values()))
