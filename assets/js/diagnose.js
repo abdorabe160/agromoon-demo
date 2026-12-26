@@ -1,15 +1,14 @@
 // أجرو مون — صفحة تشخيص النبات
 // القراءة بتحصل على جهاز الزائر: موديل DINOv2 ViT-S متدرّب على PlantDoc (ONNX int8) بيشتغل جوه المتصفح بـ onnxruntime-web.
-  // استثناء واحد: لو القراءة المحلية تحت حد العرض أو المحصول مش مدعوم، الصورة بتترفع لموديل رؤية خارجي (Cloudflare Worker + Workers AI) — راجع VISION_URL تحت. المفتاح مش في الصفحة، هو secret في الـWorker.
+// استثناء واحد باختيار الزائر: زرار قراءة السحابة بيرفع نسخة مصغّرة لموديل Google Gemini عن طريق Cloudflare Worker — راجع VISION_URL تحت. المفتاح مش في الصفحة، هو secret في الـWorker.
 (function () {
   "use strict";
 
   var root = document.getElementById("dx");
   if (!root) return;
 
-  // 2026-12-21: المستخدم طلب إن الحمل كله على جوجل. الموديل المحلي كان بيعرض اسم مرض من مصدر
-  // مش جوجل، فاتشال من مسار التشخيص: كل صورة بتروح لموديل الرؤية على جوجل على طول.
-  var GOOGLE_ONLY = true;
+  // 2026-12-26: الحل الهجين بموافقة المستخدم — القراءة المحلية على الجهاز الأول،
+  // والسحابة (جوجل) بس بزرار صريح لما المحلي مش واثق أو كرأي تاني. كده السقف المجاني ما بيتحرقش على كل صورة.
   var ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.wasm.min.mjs";
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   // الموديل القديم (EfficientNet-B0) لسه في model/plantdoc/ للرجوع: غيّر الرابطين دول بس، والمعالجة وحد العرض بيتقروا من labels.json.
@@ -43,7 +42,7 @@
   var MAX_IMAGE_PIXELS = 25000000;
   var MAX_IMAGE_EDGE = 12000;
 
-  // قراءة احتياطية بموديل رؤية خارجي (Cloudflare Worker + Workers AI). فاضية = الميزة مقفولة تمامًا والصورة عمرها ما بتترفع.
+  // قراءة احتياطية بموديل رؤية خارجي (Cloudflare Worker + Google Gemini). فاضية = الميزة مقفولة تمامًا والصورة عمرها ما بتترفع.
   // بعد نشر الـWorker حط رابطه هنا. للاختبار: ?vision=http://127.0.0.1:8000/api/vision أو window.AGROMOON_VISION_URL.
   var VISION_URL = "https://agromoon-vision.abdorabe160.workers.dev/";
   var VISION_MAX_EDGE = 1024;
@@ -129,6 +128,12 @@
   var historyBox = document.getElementById("dx-history");
   var historyList = document.getElementById("dx-history-list");
   var historyClearBtn = document.getElementById("dx-history-clear");
+  var readConfirm = document.getElementById("dx-read-confirm");
+  var readConfirmMsg = document.getElementById("dx-read-confirm-msg");
+  var readQuality = document.getElementById("dx-read-quality");
+  var readStartBtn = document.getElementById("dx-read-start");
+  var readChangeBtn = document.getElementById("dx-read-change");
+  var visionCtrl = null; // AbortController لطلب الموديل الجاري، عشان زرار الإلغاء وتغيير المحصول يوقفوه
   var heatBtn = document.getElementById("dx-heat-toggle");
   var heatNote = document.getElementById("dx-heat-note");
   var patternSel = document.getElementById("dx-pattern");
@@ -569,11 +574,11 @@
       guardLine.className = "dx-guard warn";
       guardLine.textContent = "فحص الموديل: الصورة مش شبه ورقة من المحصول المختار، فمفيش تشخيص محلي.";
     }
-    aiBadgeSet("بنقرا الصورة بموديل رؤية أوسع", "warn");
+    aiBadgeSet("القراءة المحلية مش متأكدة إن دي ورقة", "warn");
     aiRejectLines([detail, "لو الصورة فيها ورقة نبات فعلًا، صوّرها لوحدها من قريب في ضوء طبيعي."]);
-    setStatus("الصورة مش واضحة كورقة من المحصول المختار، فبنسأل موديل رؤية أوسع.", false);
+    setStatus("الصورة مش واضحة كورقة من المحصول المختار، فمفيش تشخيص محلي.", false);
     openManual();
-    visionFallback("not_leaf");
+    cloudOffer("not_leaf", { title: "تحب موديل السحابة يبص عليها؟" });
   }
 
   // حجب صريح: الصورة مش ورقة نبات. مفيش قراءة ولا نداء لموديل خارجي.
@@ -714,6 +719,8 @@
   function clearPreview() {
     document.dispatchEvent(new Event("agromoon:diagnosis-result-changing"));
     runToken += 1;
+    abortVision();
+    hideReadConfirm();
     visionClear();
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
@@ -810,13 +817,78 @@
     })));
     photoCropNote.textContent = !cropId
       ? "اختار المحصول قبل قراءة الصورة عشان ما ننسبش الورقة لمحصول مختلف."
-      : GOOGLE_ONLY
-        ? "اختيار المحصول يقلل خلط أنواع الأوراق. القراءة بتروح لموديل رؤية على السيرفر، والنتيجة ترجيح من الصورة مش تأكيد نهائي."
-      : !modelCropIds[cropId]
-        ? "المحصول ده مش مدعوم بقراءة الصورة. اختياره بيفتح الإرشاد اليدوي بنفس المحصول بدل قراءة الصورة."
-        : hasHealthyClass
-          ? "اختيار المحصول يقلل خلط أنواع الأوراق. النتيجة تظل ترجيحًا من الصورة وليست تأكيدًا نهائيًا."
+      : !cropSupported()
+        ? "المحصول ده مش مدعوم بقراءة الصورة. اختياره بيفتح الإرشاد اليدوي بنفس المحصول بدل قراءة الصورة، والصورة مش بتترفع."
+      : hasHealthyClass
+          ? "اختيار المحصول يقلل خلط أنواع الأوراق. القراءة الأولى على جهازك، والصورة مش بتترفع غير لو طلبت قراءة السحابة بنفسك. النتيجة ترجيح مش تأكيد نهائي."
           : "الموديل الحالي ما عندوش فئة للورقة السليمة من " + cropLabel + ". لو رجّح محصولًا مختلفًا، هنوقف النتيجة بدل ما ننسبها له. استخدم الإرشاد اليدوي عند الحاجة.";
+  }
+
+  // المحصول مدعوم بقراءة الصورة؟ القائمة مقسومة مجموعتين وكل مجموعة معلّمة بـ data-supported.
+  function cropSupported() {
+    if (!photoCropSel || !photoCropSel.value) return false;
+    var opt = photoCropSel.options[photoCropSel.selectedIndex];
+    var group = opt && opt.parentNode;
+    if (group && group.dataset && group.dataset.supported !== undefined) return group.dataset.supported === "1";
+    return Boolean(modelCropIds[photoCropSel.value]);
+  }
+
+  function hideReadConfirm() { if (readConfirm) readConfirm.hidden = true; }
+
+  function abortVision() {
+    if (visionCtrl) { try { visionCtrl.abort(); } catch (e) {} visionCtrl = null; }
+  }
+
+  // الصورة المختارة بتفضل على الجهاز لحد ما المستخدم يدوس زرار القراءة بنفسه:
+  // اختيار صورة أو تغيير المحصول عمره ما يرفع ولا يعيد رفع لوحده (ده كان بيحرق سقف الاستخدام).
+  function preparePendingPhoto(startLabel) {
+    if (!selectedPhoto) { hideReadConfirm(); return; }
+    if (!photoCropSel || !photoCropSel.value) {
+      hideReadConfirm();
+      if (result) result.hidden = true;
+      aiShow(false);
+      setStatus("الصورة جاهزة ولسه على جهازك. اختار المحصول عشان تظهر لك خطوة بدء القراءة.", false);
+      return;
+    }
+    if (!cropSupported()) {
+      hideReadConfirm();
+      aiShow(false);
+      if (cropSel && cropSel.value !== photoCropSel.value) {
+        cropSel.value = photoCropSel.value;
+        cropSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      openManual();
+      setStatus("المحصول ده مش مدعوم بقراءة الصورة، فالصورة ما اترفعتش. الإرشاد اليدوي مفتوح بنفس المحصول تحت.", false);
+      return;
+    }
+    if (readConfirm) readConfirm.hidden = false;
+    if (readConfirmMsg) readConfirmMsg.textContent = "راجع الصورة فوق. القراءة الأولى على جهازك والصورة مش هتترفع. لو القراءة المحلية مش واثقة، هنعرض عليك زرار قراءة السحابة وانت تقرر.";
+    if (readStartBtn) { readStartBtn.hidden = false; readStartBtn.textContent = startLabel || "ابدأ القراءة على جهازي"; }
+    if (readQuality) { readQuality.innerHTML = ""; readQuality.hidden = true; }
+    setStatus("الصورة جاهزة. راجعها ودوس «ابدأ القراءة على جهازي» لما تكون جاهز.", false);
+    // فحص جودة رخيص على الجهاز قبل الرفع: تحذير بس، مش حجب — المستخدم يقدر يكمّل رغم كده.
+    var photo = selectedPhoto;
+    loadImage().then(function (img) {
+      if (photo !== selectedPhoto) return;
+      lastImg = img;
+      var issues = qualityIssues(photoQuality(img));
+      var lines = issues.hard.concat(issues.warn);
+      if (!lines.length || !readQuality) return;
+      lines.forEach(function (t) { readQuality.appendChild(el("li", null, t)); });
+      readQuality.hidden = false;
+      if (readStartBtn) readStartBtn.textContent = "كمّل رغم كده — ابدأ القراءة على جهازي";
+      if (readConfirmMsg) readConfirmMsg.textContent = "فحص سريع على جهازك لقى ملاحظات على جودة الصورة. صوّر تاني لو تقدر، أو كمّل بيها — لسه ما اترفعتش.";
+    }).catch(function (err) {
+      if (photo !== selectedPhoto || !readQuality) return;
+      var line = err && err.code === "resolution"
+        ? "الصورة صغيرة أو تفاصيلها قليلة، والعلامة ممكن ما تبانش. قرّب من الورقة وصوّر تاني لو تقدر."
+        : err && err.code === "dimensions"
+          ? "أبعاد الصورة كبيرة جدًا. قصّ الورقة المطلوبة أو صغّر الصورة قبل القراءة."
+          : "مش قادر أفحص الصورة دي على الجهاز. جرّب صورة واضحة بصيغة JPG أو PNG.";
+      readQuality.appendChild(el("li", null, line));
+      readQuality.hidden = false;
+      if (readStartBtn) readStartBtn.textContent = "كمّل رغم كده — ابدأ القراءة على جهازي";
+    });
   }
 
   function getModelLabel(label) {
@@ -1516,8 +1588,6 @@
   }
 
   function warmUp(cropId) {
-    // 2026-12-21: مفيش موديل محلي في المسار، فمفيش تحميل مسبق ولا تحميل عند اختيار المحصول.
-    if (GOOGLE_ONLY) return;
     if (!netAllowsWarm()) return;
     if (!warmShown && modelBytesPromise && !modelBytesDone && !session) {
       warmShown = true;
@@ -1532,8 +1602,7 @@
   }
 
   function watchPhotoSection() {
-    // 2026-12-21: مفيش موديل محلي في المسار، فمفيش تحميل مسبق — كنا بننزّل ~33 ميجا على الفاضي.
-    if (GOOGLE_ONLY) return;
+    // تحميل مسبق ساكت بس على شبكة سريعة (4G) ومن غير توفير بيانات — راجع netIsFast/netAllowsWarm.
     var card = document.querySelector(".dx-card");
     if (!card || !("IntersectionObserver" in window) || !netIsFast()) return;
     // ما نزاحمش تحميل الصفحة نفسها: نستنى حدث load الأول.
@@ -1671,7 +1740,8 @@
     guardSet(null);
     aiProgress(null, "");
     Promise.all([loadGate(), loadTreatmentGuide()]).then(function () {
-      handlePrediction(r.predictions, { saved: r });
+      if (r.vision) { shareSet(r); renderVision(r.vision, r.cropLabel, { saved: true }); }
+      else handlePrediction(r.predictions, { saved: r });
       setStatus("دي قراءة محفوظة من " + new Date(r.date).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }) +
         ". الصورة الأصلية مش محفوظة؛ لو عايز قراءة جديدة صوّر الورقة تاني.", false);
       if (aiBox && aiBox.scrollIntoView) aiBox.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2129,24 +2199,16 @@
       setStatus("اختار المحصول اللي في الصورة الأول عشان الموديل ما يخلطش بين الأنواع.", false);
       return;
     }
-    if (GOOGLE_ONLY) {
-      // مسار واحد لكل المحاصيل: مفيش قراءة محلية بتدّي اسم مرض، الصورة بتروح لموديل الرؤية على جوجل.
-      if (result) result.hidden = true;
-      aiShow(true);
-      aiBadgeSet("بنقرا الصورة بموديل رؤية", "warn");
-      aiProgress(null, "");
-      aiTopClear();
-      guardSet(null);
-      qualitySet([]);
-      heatClear();
-      aiRejectLines([
-        "قراءة الصورة بقت على موديل رؤية واحد (جوجل) لكل المحاصيل، ومفيش قراءة على الجهاز.",
-        "لو ما رجعش نتيجة واضحة، الإرشاد اليدوي تحت جاهز."
-      ]);
-      if (cropSel && cropSel.value !== photoCropSel.value) cropSel.value = photoCropSel.value;
-      setStatus("بنقرا الصورة بموديل الرؤية.", false);
+    hideReadConfirm();
+    if (!cropSupported()) {
+      // محصول مش مدعوم بالصورة: إرشاد يدوي بس، والصورة عمرها ما بتترفع.
+      aiShow(false);
+      if (cropSel && cropSel.value !== photoCropSel.value) {
+        cropSel.value = photoCropSel.value;
+        cropSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
       openManual();
-      visionFallback("google_only");
+      setStatus("المحصول ده مش مدعوم بقراءة الصورة، فالصورة ما اترفعتش. الإرشاد اليدوي مفتوح بنفس المحصول تحت.", false);
       return;
     }
     var token = runToken;
@@ -2177,6 +2239,9 @@
         }
         qualitySet(issues.warn.concat(overrideGuard ? issues.hard : []));
         var cropId = photoCropSel.value;
+        // كاش محلي لنفس الصورة والمحصول في نفس الجلسة: مفيش إعادة تشغيل موديل على نفس الصورة.
+        // (المفتاح بصمة الصورة المصغّرة؛ النتيجة بس اللي بتتحفظ في الذاكرة.)
+        var localKeyPromise = visionBlob(img).then(function (b) { return blobKey(b, "local|" + cropId); }).catch(function () { return null; });
         // الرز والقمح بيتقروا بالموديل المتخصص بس، فبيفضل لهم الفحص اللوني القديم (مفيش صور رز أو قمح نقيس عليها فحص الموديل).
         if (cropId === "rice" || cropId === "wheat") {
           var check = plantCheck(img);
@@ -2187,8 +2252,17 @@
           }
         }
         var general = cropId !== "rice" && cropId !== "wheat";
-        aiProgress(1, general ? "بنقرا الصورة بالموديل…" : "بنحلل الصورة بموديل المحصول المختار…");
-        return Promise.all([loadGate(), loadTreatmentGuide(), general ? readPlantDoc(img) : null])
+        aiProgress(1, "بنقرا الصورة على جهازك الأول…");
+        return localKeyPromise.then(function (localKey) {
+          if (localKey && localCacheMem[localKey]) {
+            return Promise.all([loadGate(), loadTreatmentGuide()]).then(function () {
+              if (token !== runToken) return null;
+              aiProgress(null, "دي نفس الصورة والمحصول من قراءة من شوية، فجبنا النتيجة المحلية من غير إعادة تشغيل الموديل.");
+              handlePrediction(localCacheMem[localKey]);
+              return null;
+            });
+          }
+          return Promise.all([loadGate(), loadTreatmentGuide(), general ? readPlantDoc(img) : null])
           .then(function (res) {
             if (token !== runToken) return null;
             var full = res[2];
@@ -2232,7 +2306,11 @@
             if (!out || token !== runToken) return;
             if (out.notLeaf) escalateNotLeaf(out.notLeaf.detail);
             else if (out.healthUncertain) handleUncertainCornHealth(out.healthUncertain);
-            else handlePrediction(out.predictions);
+            else {
+              localKeyPromise.then(function (k) { if (k) localCacheMem[k] = out.predictions; });
+              handlePrediction(out.predictions);
+            }
+          });
           });
       })
       .catch(function (err) {
@@ -2260,9 +2338,10 @@
         // بدل ما نقفل الصفحة. نفس المسار اللي بيتستخدم للمحاصيل اللي مالهاش فئات محلية كفاية.
         if (visionUrl() && visionBox) {
           aiBadgeSet("القراءة المحلية مش متاحة", "warn");
-          aiError("بنبعت الصورة لموديل رؤية على السيرفر يقراها. الصورة بتتصغّر على جهازك الأول وبتترفع مرة واحدة.");
-          setStatus("بنقرا الصورة بموديل الرؤية.", false);
-          visionFallback("local_model_unavailable");
+          aiError("مش قادر أحمّل موديل القراءة على جهازك دلوقتي (شبكة أو ذاكرة). الصورة لسه على جهازك وما اترفعتش.");
+          setStatus("القراءة المحلية مش متاحة. تقدر تجرب قراءة السحابة أو الإرشاد اليدوي.", true);
+          openManual();
+          cloudOffer("local_model_unavailable", { title: "تحب قراءة السحابة بدل المحلية؟" });
           return;
         }
         aiBadgeSet("القراءة مش متاحة", "bad");
@@ -2332,7 +2411,7 @@
       ]);
       setStatus("نوع المحصول في الصورة غير مؤكد. لم يظهر تشخيص أو علاج.", true);
       openManual();
-      visionFallback("crop_mismatch");
+      if (!(opts && opts.saved)) cloudOffer("crop_mismatch", { title: "تحب موديل السحابة يحدد المحصول؟" });
       return;
     }
 
@@ -2351,6 +2430,17 @@
       thumbBlob(lastImg).then(function (b) { rec.thumb = b; historySave(rec, photo); });
     }
 
+    // محصول فئاته المحلية قليلة (<5) ومش متخصص: الموديل بيجبر الورقة على أقرب فئة،
+    // فمفيش قرار محلي واثق مهما كانت الدرجة — بنعرض الاحتمالات كترجيح أولي وبنعرض السحابة بزرار.
+    var fewLocalClasses = !SPECIALIST_CROPS[expectedCropId] && localClassCount(expectedCropId) < LOCAL_MIN_CLASSES;
+    if (fewLocalClasses && !(opts && opts.saved)) {
+      aiBadgeSet("قراءة محلية أولية — " + pctText, "warn", scoreParts);
+      aiProgress(null, "الموديل المحلي عنده فئات قليلة للمحصول ده، فقراءته ترجيح أولي مش قرار. الصورة ما اترفعتش.");
+      lowScoreGuidance(top, entry, pctText, list);
+      cloudOffer("few_local_classes", { title: "تحب قراءة السحابة للمحصول ده؟" });
+      return;
+    }
+
     if (top.score < top.min) {
       // الحاجز ثابت: مفيش تشخيص ولا علاج تحت حد العرض. بس المستخدم لازم يطلع
       // بخطوات مفيدة وخطوات جمع معلومات، مش بشاشة واقفة.
@@ -2365,7 +2455,7 @@
         setStatus("قراءة الموديل المتخصص لمحصول " + entry.crop + " — درجة " + pctText + ". مفيش قراءة خارجية.", false);
         return;
       }
-      visionFallback("low_confidence");
+      if (!(opts && opts.saved)) cloudOffer("low_confidence");
       return;
     }
 
@@ -2376,12 +2466,13 @@
     // «سليمة» مش نتيجة بتتقبل من الموديل المحلي لوحده: بنسأل موديل الرؤية الخارجي
     // يأكدها، وحد القبول ليها (HEALTHY_MIN) أعلى من باقي الفئات.
     if (healthy) {
-      aiProgress(null, "النموذج يرجّح ورقة سليمة من " + entry.crop + ". بنتأكد من القراءة بموديل رؤية خارجي قبل ما نقول إن الورقة سليمة.");
-      if (visionOn()) {
-        visionFallback(top.score < HEALTHY_MIN ? "healthy_low" : "healthy_check");
-        return;
-      }
+      // «سليمة» عمرها ما بتتأكد محليًا لوحدها: بنعرضها غير مؤكدة، والتأكيد من السحابة بزرار صريح بس.
       healthyUnconfirmed(top, entry, pctText, list);
+      if (visionOn() && !(opts && opts.saved)) {
+        cloudOffer(top.score < HEALTHY_MIN ? "healthy_low" : "healthy_check",
+          { title: "تحب تأكيد السحابة إن الورقة سليمة؟",
+            note: "الموديل المحلي رجّح إن الورقة سليمة، بس ده مش تأكيد. لو دوست الزرار، الصورة هتتصغّر وتترفع مرة واحدة لموديل رؤية على السيرفر (جوجل) للتأكد، ومفيش نسخة بتتحفظ عندنا." });
+      }
       return;
     }
 
@@ -2413,6 +2504,7 @@
           });
           if (result) result.appendChild(knownBlock(known));
           setStatus("قراءة الصورة ظهرت: مرض معروف مالوش مبيد مسجّل في مصر.", false);
+          if (!(opts && opts.saved)) cloudOffer("outside_reference", { secondOpinion: true, title: "تحب رأي تاني من السحابة؟" });
           return;
         }
         aiBadgeSet("القراءة مش في مرجع العلاج", "warn");
@@ -2442,7 +2534,7 @@
         });
         setStatus("قراءة الصورة ظهرت، لكن الحالة مش في مرجع العلاج، فمفيش علاج معروض. الإرشاد اليدوي تحت شغال.", true);
         openManual();
-        visionFallback("outside_reference");
+        if (!(opts && opts.saved)) cloudOffer("outside_reference");
         if (window.console && console.warn) console.warn("gate refused", top.label, gate.reason, pctText);
         return;
       }
@@ -2511,9 +2603,103 @@
       noneNote: healthy ? "" : "الكتالوج الحالي لا يتضمن منتجًا مثبتًا لعلاج هذا التشخيص؛ استشر مهندسًا زراعيًا قبل أي تسميد علاجي أو رش.",
       notes: notes
     });
+    // قراءة محلية واثقة ومطابقة للمرجع: مفيش نداء سحابة. رأي تاني اختياري بزرار صريح بس.
+    if (!(opts && opts.saved)) {
+      cloudOffer("second_opinion", { secondOpinion: true, title: "تحب رأي تاني من السحابة؟",
+        note: "دي قراءة على جهازك والصورة ما اترفعتش. رأي السحابة اختياري وبيستهلك من سقف الاستخدام، فمش هيحصل غير لو دوست الزرار. الصورة هتتصغّر وتترفع مرة واحدة لموديل رؤية على السيرفر (جوجل)، ومفيش نسخة بتتحفظ عندنا." });
+    }
   }
 
-  // ---------- قراءة احتياطية بموديل رؤية خارجي (Cloudflare Worker + Workers AI) ----------
+
+  // ---------- كاش النتائج (حماية السقف + الخصوصية) ----------
+  // نفس الصورة المصغّرة + نفس المحصول + نفس الإجابات = نفس النتيجة من الكاش، من غير رفع تاني.
+  // بنحفظ بصمة (hash) ونتيجة JSON بس — الصورة نفسها عمرها ما بتتحفظ.
+  var cloudCacheMem = {};
+  var localCacheMem = {};
+  var VISION_CACHE_PREFIX = "agromoon:vision-cache:v1:";
+  var VISION_CACHE_MAX = 20;
+
+  function hashBytes(bytes, extra) {
+    var finish = function (hex) { return hex + "|" + (extra || ""); };
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+        return finish(Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join(""));
+      }).catch(function () { return finish(hashFallback(bytes)); });
+    }
+    return Promise.resolve(finish(hashFallback(bytes)));
+  }
+  function hashFallback(bytes) {
+    var h1 = 0x811c9dc5, h2 = bytes.length;
+    for (var i = 0; i < bytes.length; i += 7) { h1 = Math.imul(h1 ^ bytes[i], 0x01000193); h2 = Math.imul(h2 ^ bytes[i], 31); }
+    return (h1 >>> 0).toString(16) + "-" + (h2 >>> 0).toString(16) + "-" + bytes.length;
+  }
+  function blobKey(blob, extra) {
+    return blob.arrayBuffer().then(function (buf) { return hashBytes(new Uint8Array(buf), extra); });
+  }
+  function cloudCacheGet(key) {
+    if (cloudCacheMem[key]) return cloudCacheMem[key];
+    try {
+      var raw = localStorage.getItem(VISION_CACHE_PREFIX + key);
+      if (!raw) return null;
+      var hit = JSON.parse(raw);
+      cloudCacheMem[key] = hit;
+      return hit;
+    } catch (e) { return null; }
+  }
+  function cloudCachePut(key, body) {
+    cloudCacheMem[key] = body;
+    try {
+      localStorage.setItem(VISION_CACHE_PREFIX + key, JSON.stringify(body));
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(VISION_CACHE_PREFIX) === 0) keys.push(k);
+      }
+      // مفيش ترتيب زمني مضمون في localStorage، فبنقصّ الزيادة وخلاص — الكاش مش سجل.
+      while (keys.length > VISION_CACHE_MAX) localStorage.removeItem(keys.shift());
+    } catch (e) { /* الكاش اختياري: امتلاء التخزين مش خطأ للمستخدم */ }
+  }
+
+  // بروتوكول تصوير واضح، خصوصًا تحت الثقة العالية: 4 من 16 فشل ميداني كانوا صور ضهر ورقة أو ساق.
+  function photoProtocolBox() {
+    var box = el("section", "dx-block dx-photo-protocol");
+    box.appendChild(el("h3", null, "عشان القراءة تبقى أدق، صوّر كده"));
+    var ol = el("ol", "dx-steps");
+    [
+      "وش الورقة المصابة من فوق، قريب وفي نور النهار، والبقعة باينة في أغلب الصورة.",
+      "ضهر نفس الورقة، لأن الزغب والبثور والحشرات بتبان تحت أكتر.",
+      "النبات كله من بعيد شوية، عشان يبان الانتشار على باقي الورق.",
+      "قرب من البقعة نفسها لو صغيرة، من غير فلاش ومن غير إيد أو خلفية مزحومة."
+    ].forEach(function (t) { ol.appendChild(el("li", null, t)); });
+    box.appendChild(ol);
+    return box;
+  }
+
+  // عرض صريح لقراءة السحابة: مفيش رفع تلقائي أبدًا. الزرار هو الموافقة، والنص بيقول الصورة هتروح فين.
+  function cloudOffer(reason, opts) {
+    opts = opts || {};
+    if (!visionBox || !selectedPhoto || !cropSupported() || !visionOn()) return;
+    visionBox.innerHTML = "";
+    visionBox.className = "dx-result dx-vision";
+    visionBox.dataset.kind = "vision-offer";
+    visionBox.hidden = false;
+    var head = el("div", "dx-result-head");
+    head.appendChild(el("span", "eyebrow", opts.secondOpinion ? "رأي تاني — اختياري" : "الخطوة الجاية — اختياري"));
+    head.appendChild(el("h2", null, opts.title || "تحب قراءة تانية من السحابة؟"));
+    visionBox.appendChild(head);
+    visionBox.appendChild(el("p", "dx-ai-msg", opts.note ||
+      "القراءة المحلية على جهازك مش واثقة كفاية. لو دوست الزرار، الصورة هتتصغّر على جهازك وتترفع مرة واحدة لموديل رؤية على السيرفر (جوجل)، ومفيش نسخة بتتحفظ عندنا. لو ما دوستش، الصورة بتفضل على جهازك والإرشاد اليدوي تحت شغال."));
+    visionBox.appendChild(photoProtocolBox());
+    var btn = el("button", "btn btn-primary btn-sm dx-cloud-offer-btn",
+      opts.secondOpinion ? "رأي تاني من السحابة" : "جرّب قراءة السحابة");
+    btn.type = "button";
+    btn.addEventListener("click", function () { visionFallback(reason, 0, opts); });
+    visionBox.appendChild(btn);
+  }
+
+  // ---------- قراءة احتياطية بموديل رؤية خارجي (Cloudflare Worker + Google Gemini) ----------
   // المفتاح مش هنا: هو secret في الـWorker. الصفحة بتبعت صورة مصغّرة (JPEG) + المحصول وبتستقبل JSON ثابت.
   function visionUrl() {
     if (window.AGROMOON_VISION_URL) return String(window.AGROMOON_VISION_URL);
@@ -2528,7 +2714,7 @@
 
   function visionNote() {
     return visionOn()
-      ? " الصورة بتترفع لموديل رؤية خارجي على السيرفر بس لما القراءة المحلية متبقاش واثقة، أو المحصول مش مدعوم، أو القراءة تقول إن الورقة سليمة."
+      ? " الصورة مش بتترفع غير لو دوست بنفسك زرار قراءة السحابة أو رأي تاني من السحابة."
       : "";
   }
 
@@ -2575,7 +2761,7 @@
     visionBox.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function visionError(reason) {
+  function visionError(reason, retryAfterSec) {
     if (!visionBox) return;
     var note = reason === "timeout"
       ? "موديل الرؤية اتأخر في الرد."
@@ -2584,9 +2770,17 @@
         : reason === "network"
           ? "مش قادر أوصل لموديل الرؤية دلوقتي."
           : "موديل الرؤية مش متاح دلوقتي.";
-    visionFrame("القراءة التانية مش متاحة", note + " القراءة المحلية اللي فوق زي ما هي، والإرشاد اليدوي شغال.");
-    aiBadgeSet("القراءة التانية مش متاحة", "warn");
-    setStatus(note + " القراءة المحلية اللي فوق زي ما هي.", true);
+    var next = "القراءة المحلية اللي ظهرت فوق زي ما هي، واستخدم الإرشاد اليدوي تحت دلوقتي";
+    if (retryAfterSec && retryAfterSec > 0) {
+      next += "، أو جرّب الصورة تاني بعد حوالي " +
+        (retryAfterSec >= 90 ? Math.round(retryAfterSec / 60) + " دقيقة" : Math.round(retryAfterSec) + " ثانية") + ".";
+    } else {
+      next += "، أو جرّب الصورة تاني بعد شوية.";
+    }
+    visionFrame("قراءة الصورة مش متاحة دلوقتي", note + " " + next);
+    aiBadgeSet("قراءة الصورة مش متاحة", "warn");
+    setStatus(note + " الإرشاد اليدوي تحت جاهز.", true);
+    openManual();
   }
 
   function visionImage() {
@@ -2604,7 +2798,7 @@
   // بنعيد مرة واحدة قبل ما نرجع لكارت «قراءة غير مؤكدة». أي رد واضح (سليمة أو مش سليمة) مبيتعملوش إعادة.
   function healthyReason(reason) { return reason === "healthy_check" || reason === "healthy_low"; }
 
-  function visionFallback(reason, attempt) {
+  function visionFallback(reason, attempt, opts) {
     var url = visionUrl();
     if (!url || !visionBox) return;
     attempt = attempt || 0;
@@ -2631,7 +2825,22 @@
     function stopWait() { clearInterval(waitTimer); }
 
     var ctrl = window.AbortController ? new AbortController() : null;
+    visionCtrl = ctrl;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, waitMs);
+    // إلغاء صريح: الانتظار ممكن يوصل ٦٠ ثانية + محاولة تانية، والمستخدم لازم يقدر يوقف.
+    var cancelBtn = el("button", "btn btn-ghost btn-sm dx-vision-cancel", "إلغاء القراءة");
+    cancelBtn.type = "button";
+    cancelBtn.addEventListener("click", function () {
+      runToken += 1; // أي رد يوصل بعد كده بيترمي، ومفيش إعادة محاولة
+      clearTimeout(timer);
+      stopWait();
+      abortVision();
+      visionFrame("اتلغت القراءة", "لغيت قراءة الصورة، فمفيش نتيجة هتظهر من المحاولة دي. تقدر تبدأ قراءة جديدة من زرار «ابدأ القراءة» أو تستخدم الإرشاد اليدوي تحت.");
+      aiBadgeSet("اتلغت القراءة", "warn");
+      setStatus("اتلغت قراءة الصورة.", false);
+      preparePendingPhoto();
+    });
+    visionBox.appendChild(cancelBtn);
     var fd = new FormData();
     fd.append("crop", asked);
     if (reason === "healthy_check" || reason === "healthy_low") fd.append("check", "healthy");
@@ -2645,20 +2854,47 @@
     var qw = document.getElementById("dx-q-weather");
     if (qw && qw.value && qw.dataset.auto === "1") fd.append("weather_auto", "1");
 
+    if (opts && opts.secondOpinion) fd.append("second_opinion", "1");
+    // سياق المحلي للسحابة: فرضية تتأكد أو تترفض بالعلامات، مش حقيقة مسلّمة.
+    if (lastLocalTop && lastLocalTop.ar) {
+      fd.append("local_top", String(lastLocalTop.ar).split("/").pop().trim());
+      fd.append("local_score", String(Math.round((lastLocalTop.score || 0) * 100)));
+    }
+    fd.append("reason", reason || "");
+
     // إعادة واحدة بس لكل سبب (مهلة، شبكة، رد مش صالح)، وبعدها بنقول النتيجة بصراحة.
     // الحصة (quota) مستثناة: إعادة المحاولة مش هتغيّرها.
     function retryOnce() {
-      setTimeout(function () { if (token === runToken) visionFallback(reason, 1); }, 900);
+      setTimeout(function () { if (token === runToken) visionFallback(reason, 1, opts); }, 900);
     }
 
+    var cacheKey = null;
     visionImage().then(visionBlob).then(function (blob) {
-      fd.append("image", blob, "leaf.jpg");
-      return fetch(url, { method: "POST", body: fd, signal: ctrl ? ctrl.signal : undefined });
+      var answersKey = ["part", "onset", "weather"].map(function (k) {
+        var q = document.getElementById("dx-q-" + k); return q ? q.value : "";
+      }).join(",");
+      return blobKey(blob, "cloud|" + (photoCropSel ? photoCropSel.value : "") + "|" + reason + "|" + answersKey)
+        .then(function (key) {
+          cacheKey = key;
+          var hit = cloudCacheGet(key);
+          if (hit) {
+            clearTimeout(timer); stopWait();
+            if (visionCtrl === ctrl) visionCtrl = null;
+            if (token !== runToken) return null;
+            renderVision(Object.assign({}, hit, { cached: true }), asked);
+            return null;
+          }
+          fd.append("image", blob, "leaf.jpg");
+          return fetch(url, { method: "POST", body: fd, signal: ctrl ? ctrl.signal : undefined });
+        });
     }).then(function (r) {
+      if (!r) return null;
       return r.json().then(function (j) { return { status: r.status, ok: r.ok, body: j }; }, function () { return { status: r.status, ok: false, body: null }; });
     }).then(function (res) {
+      if (!res) return;
       clearTimeout(timer);
       stopWait();
+      if (visionCtrl === ctrl) visionCtrl = null;
       if (token !== runToken) return;
       var code = res.body && res.body.error;
       if (!res.ok || code) {
@@ -2671,10 +2907,12 @@
         }
         var quota = code === "quota_exceeded" || code === "daily_cap_reached" || code === "rate_limited";
         if (!quota && !attempt) { retryOnce(); return; }
-        visionError(quota ? "quota" : "server");
+        var retryAfter = res.body && Number(res.body.retry_after || res.body.retryAfter || res.body.retry_after_seconds);
+        visionError(quota ? "quota" : "server", retryAfter > 0 ? retryAfter : null);
         return;
       }
       var body = res.body || {};
+      if (cacheKey && body && !body.error) cloudCachePut(cacheKey, body);
       var finalAnswer = body.decided_by === "second_pass";
       var unusable = !body.type || body.type === "unknown" || body.needs_another_photo;
       if (unusable && !attempt && !finalAnswer) { retryOnce(); return; }
@@ -2682,6 +2920,7 @@
     }).catch(function (err) {
       clearTimeout(timer);
       stopWait();
+      if (visionCtrl === ctrl) visionCtrl = null;
       if (token !== runToken) return;
       if (window.console && console.warn) console.warn("vision fallback error", err);
       if (!attempt) { retryOnce(); return; }
@@ -2702,15 +2941,21 @@
     return p.slice(0, 14);
   }
   // محاصيل/أزواج بيتطبق عليها الإجماع (المتلخبطة بس)
-  function consensusCrop(cropId) { return cropId === "corn" || cropId === "grape" || cropId === "apple"; }
+  function localTrustworthy(cropId) {
+    if (!lastLocalTop || !lastLocalTop.ar) return false;
+    if (lastLocalTop.score < (lastLocalTop.min || ANSWER_MIN)) return false;
+    return Boolean(SPECIALIST_CROPS[cropId] || localClassCount(cropId) >= LOCAL_MIN_CLASSES);
+  }
+  // اتفاق/اختلاف المحلي والسحابة لكل المحاصيل (كان للذرة والعنب والتفاح بس):
+  // الاتفاق بيرفع الثقة المعروضة من غير ما يفتح علاج؛ الاختلاف بينزّل النتيجة لغير مؤكد وبيقفل العلاج.
   function consensusCheck(askedCropId, v) {
-    // asked ممكن ييجي اسم المحصول بالعربي، فبناخد معرف المحصول المختار من القائمة نفسها.
     var cropId = (photoCropSel && photoCropSel.value) || askedCropId;
-    if (!consensusCrop(cropId) || !lastLocalTop || !lastLocalTop.ar) return null;
+    if (!localTrustworthy(cropId) || !v || v.type === "unknown" || v.needs_another_photo) return null;
     var localName = String(lastLocalTop.ar).split("/").pop().trim();
     var ka = nameKey(localName), kb = nameKey(v.problem);
-    if (!ka || !kb || ka === kb) return null;
-    return { local: localName, localScore: lastLocalTop.score, external: v.problem };
+    if (!ka || !kb) return null;
+    if (ka === kb) return { agree: true, local: localName, localScore: lastLocalTop.score, external: v.problem };
+    return { agree: false, local: localName, localScore: lastLocalTop.score, external: v.problem };
   }
 
   // مفيش قراءة من أي موديل: «مش واضح» + الإرشاد اليدوي، من غير اسم مرض ومن غير انتظار.
@@ -2748,7 +2993,7 @@
       }
       ol.appendChild(li);
     }
-    step("صوّر ورقة واحدة مصابة عن قرب في نور طبيعي ومن غير فلاش، وخلي العلامة تملأ الصورة.");
+    step("صوّر وش الورقة المصابة من فوق قريب في نور النهار، وضهر نفس الورقة، والنبات كله، وقرب من البقعة نفسها — من غير فلاش.");
     var open = ["part", "onset", "weather"].filter(function (k) {
       var q = document.getElementById("dx-q-" + k);
       return q && !q.value;
@@ -2760,7 +3005,7 @@
     return box;
   }
 
-  function renderVision(v, asked) {
+  function renderVision(v, asked, renderOpts) {
     // الموديل الاحتياطي (Cloudflare) أضعف من إنه يسمّي مرض: في اختبار ٢١ ديسمبر قال «عفن رمادي»
     // و«عفن أسود» على ورقة فراولة مصابة بالتبقع الأرجواني. فبنعرض «مش واضح» بدل اسم، والخطوات الآمنة بس.
     var weakFallback = Boolean(v && (v.weak_fallback || v.provider === "none" || v.provider === "cloudflare"));
@@ -2775,14 +3020,17 @@
         weak_fallback: true
       });
     }
-    var conflict = consensusCheck(asked, v);
+    var consensus = (renderOpts && renderOpts.saved) ? null : consensusCheck(asked, v);
+    var conflict = consensus && !consensus.agree ? consensus : null;
+    var agreement = consensus && consensus.agree ? consensus : null;
     if (conflict) {
       v = Object.assign({}, v, {
         problem: "مش واضح — الموديلين مختلفين",
         type: "unknown",
         confidence: Math.min(Number(v.confidence) || 0, 0.35),
         needs_another_photo: true,
-        alternatives: [],
+        alternatives: [conflict.local, conflict.external],
+        alternatives_conf: [conflict.localScore, Math.min(Number(v.confidence) || 0, 0.35)],
         conflict: conflict
       });
     }
@@ -2851,6 +3099,18 @@
       cf.appendChild(document.createTextNode("قراءة الجهاز قالت «" + v.conflict.local + "» وقراءة السيرفر قالت «" + v.conflict.external + "»، فمفيش اسم مؤكد. صوّر الورقة أقرب في نور طبيعي أو اسأل مهندس زراعي."));
       visionBox.appendChild(cf);
     }
+    if (agreement) {
+      var ag = el("p", "dx-agro-line");
+      ag.appendChild(el("strong", null, "الموديلين متفقين: "));
+      ag.appendChild(document.createTextNode("قراءة الجهاز وقراءة السحابة رجّحوا نفس الاسم («" + agreement.external + "»)، وده بيرفع الثقة في الترجيح. العلاج لسه مربوط ببوابات المرجع والثقة العالية زي ما هو، مش بالاتفاق لوحده."));
+      visionBox.appendChild(ag);
+    }
+    if (v.cached) {
+      var cn = el("p", "dx-agro-line");
+      cn.appendChild(el("strong", null, "نتيجة محفوظة على جهازك: "));
+      cn.appendChild(document.createTextNode("دي نفس الصورة والمحصول من قراءة سحابة سابقة، فجبناها من كاش الجهاز من غير رفع ولا استهلاك سقف."));
+      visionBox.appendChild(cn);
+    }
     if (v.used_answers && v.used_answers.length) {
       var uaNames = { weather: "الجو", part: "الجزء المصاب", onset: "إمتى بدأت المشكلة" };
       var ua = el("p", "dx-agro-line");
@@ -2913,7 +3173,8 @@
     }
 
     if (known) visionBox.appendChild(knownBlock(known, true));
-    if (!shown) visionBox.appendChild(nextSteps());
+    if (!shown) { visionBox.appendChild(nextSteps()); visionBox.appendChild(photoProtocolBox()); }
+    else if (lvl !== "high") visionBox.appendChild(photoProtocolBox());
     var steps = treatOk ? (v.safe_steps || []).filter(Boolean) : [];
     if (steps.length) {
       var stepBox = el("section", "dx-block");
@@ -2929,6 +3190,20 @@
     setStatus(weakFallback
       ? "مفيش قراءة واضحة من موديلات جوجل دلوقتي. الإرشاد اليدوي تحت جاهز."
       : "قراءة موديل الرؤية جاهزة تحت.", weakFallback);
+    // سجل على الجهاز لقراءة السحابة كمان (كان المحلي بس): مصغّرة + نتيجة، والصورة الأصلية مش بتتحفظ.
+    if (!(renderOpts && renderOpts.saved) && selectedPhoto && lastImg) {
+      var cropOpt2 = photoCropSel && photoCropSel.options[photoCropSel.selectedIndex];
+      var rec2 = {
+        date: Date.now(), cropId: photoCropSel ? photoCropSel.value : "",
+        cropLabel: cropOpt2 ? cropOpt2.textContent : (asked || ""),
+        labelAr: (asked || cropShown) + " / " + (shown ? v.problem : "غير مؤكد") + " (سحابة)",
+        label: v.problem, score: conf, min: VISION_MIN_CONF,
+        predictions: [], vision: v
+      };
+      shareSet(rec2);
+      var photo2 = selectedPhoto;
+      thumbBlob(lastImg).then(function (b) { rec2.thumb = b; historySave(rec2, photo2); });
+    }
     visionBox.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -2954,13 +3229,8 @@
       if (fileMeta) {
         fileMeta.textContent = f.name + " · " + (f.size < 1024 ? "أقل من ١ كيلوبايت" : Math.round(f.size / 1024) + " كيلوبايت");
       }
-      if (!photoCropSel || !photoCropSel.value) {
-        if (result) result.hidden = true;
-        aiShow(false);
-        setStatus("الصورة جاهزة. اختار المحصول عشان نبدأ القراءة.", false);
-        return;
-      }
-      analyse(f);
+      // مفيش تحليل تلقائي: معاينة وفحص جودة على الجهاز الأول، والرفع بزرار صريح بس.
+      preparePendingPhoto();
   }
   if (fileInput) fileInput.addEventListener("change", function () { onPicked(fileInput); });
   if (cameraInput) cameraInput.addEventListener("change", function () { onPicked(cameraInput); });
@@ -2971,6 +3241,15 @@
     if (!window.confirm("تمسح كل التشخيصات المحفوظة على الجهاز ده؟")) return;
     historyTx("readwrite", function (st) { st.clear(); }).then(function () { historyRender([]); });
   });
+
+  if (readStartBtn) {
+    readStartBtn.addEventListener("click", function () {
+      if (selectedPhoto) analyse(selectedPhoto);
+    });
+  }
+  if (readChangeBtn && fileInput) {
+    readChangeBtn.addEventListener("click", function () { fileInput.click(); });
+  }
 
   if (guardContinueBtn && fileInput) {
     guardContinueBtn.addEventListener("click", function () {
@@ -2989,8 +3268,13 @@
         cropSel.dispatchEvent(new Event("change", { bubbles: true }));
       }
       if (selectedPhoto) {
+        // تغيير المحصول عمره ما يرفع الصورة تاني لوحده: بنوقف أي قراءة جارية
+        // ونعرض زرار صريح للقراءة للمحصول الجديد (أو إرشاد يدوي لو مش مدعوم).
         runToken += 1;
-        analyse(selectedPhoto);
+        abortVision();
+        visionClear();
+        aiShow(false);
+        preparePendingPhoto("اقرأ الصورة للمحصول ده");
       } else if (photoCropSel.value) {
         setStatus("المحصول اتحدد. اختار صورته عشان تبدأ القراءة.", false);
       }
@@ -3131,20 +3415,30 @@
     var city = document.getElementById("city-select");
     var govs = window.AGRO_GOVERNORATES || [];
     if (!q || q.dataset.auto === "0") return;
-    var g = govs[Number(city && city.value) >= 0 ? Number(city.value) : 0];
-    if (!g) return;
-    fetch("https://api.open-meteo.com/v1/forecast?latitude=" + g.lat + "&longitude=" + g.lon +
-      "&daily=relative_humidity_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum&past_days=3&forecast_days=1&timezone=Africa%2FCairo")
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (data) {
-        if (q.dataset.auto === "0") return;
-        var w = weatherClass(data && data.daily || {});
-        if (!w) return;
-        q.value = w;
-        q.dataset.auto = "1";
-        if (note) { note.textContent = "اتملى تلقائيًا من طقس " + g.gov + " آخر ٣ أيام — غيّره لو مش مظبوط عندك."; note.hidden = false; }
-      })
-      .catch(function () { /* من غير إنترنت يفضل «مش عارف» */ });
+    function applyPlace(lat, lon, label) {
+      fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+        "&daily=relative_humidity_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum&past_days=3&forecast_days=1&timezone=Africa%2FCairo")
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) {
+          if (q.dataset.auto === "0") return;
+          var w = weatherClass(data && data.daily || {});
+          if (!w) return;
+          q.value = w;
+          q.dataset.auto = "1";
+          if (note) { note.textContent = "اتملى تلقائيًا من طقس " + label + " آخر ٣ أيام — غيّره لو مش مظبوط عندك."; note.hidden = false; }
+        })
+        .catch(function () { /* من غير إنترنت يفضل «مش عارف» */ });
+    }
+    var idx = Number(city && city.value);
+    if (idx >= 0 && govs[idx]) {
+      applyPlace(govs[idx].lat, govs[idx].lon, govs[idx].gov);
+    } else if (window.AgroMoonPlace) {
+      // المكان التلقائي (قيمة -1 في قائمة الطقس) هو نفس مكان مربع الطقس،
+      // فبنستخدمه هو بدل افتراض القاهرة وكتابة اسم مدينة مختلفة عن اللي ظاهر.
+      window.AgroMoonPlace.resolve(function (place) {
+        if (place && typeof place.lat === "number") applyPlace(place.lat, place.lon, place.name);
+      });
+    }
   }
   var qWeather = document.getElementById("dx-q-weather");
   if (qWeather) {
