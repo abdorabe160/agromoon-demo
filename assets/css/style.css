@@ -308,7 +308,7 @@ label.btn-primary,.field label.btn-primary,.site-footer a.btn-primary{color:#041
 .city-select{
   font-family:inherit;font-size:.84rem;font-weight:500;color:#fff;
   background:rgba(65,185,61,.12);border:1px solid rgba(65,185,61,.28);border-radius:999px;
-  padding:7px 12px;cursor:pointer;max-width:160px;
+  padding:7px 12px;cursor:pointer;max-width:min(240px,62vw);text-overflow:ellipsis;
 }
 .city-select:focus{outline:2px solid var(--lime);outline-offset:1px}
 .weather-main{display:flex;align-items:center;gap:16px}
@@ -1065,7 +1065,7 @@ td small{display:block;color:var(--ink-3);font-weight:400;font-size:.74rem}
   .weather-advice{margin-top:11px;font-size:.77rem;padding:10px 11px;line-height:1.65;gap:7px}
   .weather-note{font-size:.6rem;margin-top:8px;line-height:1.6}
   .weather-time{font-size:.62rem}
-  .city-select{min-height:40px;padding:6px 10px;font-size:.78rem;max-width:126px}
+  .city-select{min-height:40px;padding:6px 10px;font-size:.78rem;max-width:min(200px,58vw)}
 
   /* --- رأس الصفحات الداخلية --- */
   .page-head{padding:22px 0 18px}
