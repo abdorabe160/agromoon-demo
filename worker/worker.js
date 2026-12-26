@@ -23,15 +23,22 @@ const ALLOWED_ORIGINS = [
 const MAX_BYTES = 6 * 1024 * 1024; // 6 ميجا بعد التصغير في المتصفح
 // 2026-12-21: 3.1-flash-lite بقى بيرجع 503 UNAVAILABLE في 10 من 10 محاولات (سعة عند جوجل، مش حصة)،
 // و3.5-flash-lite على نفس المفتاح بيرد عادي. الافتراضي اتحوّل عشان كده.
-const MODEL_DEFAULT = "gemini-3.8-flash";
-// 2026-12-26 (هجين): السحابة بقت للحالات المشكوك فيها بس، فبنبدأ بالموديل الأقوى
-// gemini-3.8-flash (موثّق في صفحة موديلات Google الرسمية، وبحث الريبو specs/002 اقترحه
-// أول تجربة على الـfree tier) وبعدين ننزل لـlite. لو رجّع 404/حصة/503، الـcascade بينزل
-// تلقائيًا للموديل اللي بعده، فمفيش انقطاع. لسه ما اتقاسش على المفتاح ده — أول تشغيل بعد
-// النشر لازم يتراقب (tried في الرد بيقول مين رد فعلًا). GEMINI_MODELS في env بتغيّر الترتيب.
-const MODELS_DEFAULT = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const MODEL_DEFAULT = "gemini-4-carbon";
+// 2026-12-26 (أذكى موديل أولًا، طلب المستخدم): السحابة للحالات المشكوك فيها بس، فبنبدأ
+// بأقوى موديل متاح: gemini-4-carbon (الأقوى، مدفوع فقط — مفيش free tier) ثم neon ثم
+// hydrogen، وبعدين gemini-3.8-flash (ليه free tier) ثم lite. لو المفتاح مجاني، موديلات
+// Gemini 4 هترجع 403/PERMISSION_DENIED والـcascade بينزل تلقائيًا لـ3.8-flash من غير أي
+// فشل باين للمستخدم، والموديل المرفوض بيتمنع ساعة في نفس الـisolate (billingBlockedUntil)
+// عشان ما نضيّعش نداء كل طلب. تفعيل billing على مفتاح Gemini هو اللي بيفتح carbon فعليًا.
+// GEMINI_MODELS في env بتغيّر الترتيب، وtried في الرد بيقول مين رد فعلًا.
+const MODELS_DEFAULT = ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen",
+  "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 // آخر موديل رد بنجاح في نفس الـisolate: بنبدأ بيه المرة الجاية عشان ما نمشيش القائمة كلها كل صورة.
 let lastGoodModel = null;
+// موديلات رجّعت رفض billing/صلاحية (403) أو عدم توافق إعدادات (400 على Gemini 4):
+// بنتخطاها لمدة ساعة في نفس الـisolate بدل ما نجربها ونفشل في كل طلب.
+const billingBlockedUntil = new Map();
+const BILLING_BLOCK_MS = 60 * 60 * 1000;
 // 2026-12-26: رفع السقف الداخلي بعد ما المحلي بقى أولًا والكاش بيمنع التكرار.
 // الحصة الحقيقية عند Google free tier؛ السقف ده حماية من إساءة/حلقة غلط بس.
 // سقف يومي لكل IP عشان زائر واحد ما يخلّصش حصة الكل.
@@ -445,7 +452,12 @@ async function geminiOnce(req) {
     }],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: /-lite$/.test(req.model || "") ? 900 : 1400,
+      // Gemini 4: تفكير أعمق (HIGH) وسقف إخراج أوسع عشان توكنز التفكير ما تقطعش الـJSON.
+      // باقي الموديلات من غير thinkingConfig خالص عشان صيغة الطلب ما تتكسرش عليها.
+      maxOutputTokens: /^gemini-4-/.test(req.model || "") ? 4096
+        : /-lite$/.test(req.model || "") ? 900 : 1400,
+      ...(/^gemini-4-/.test(req.model || "")
+        ? { thinkingConfig: { thinkingLevel: "HIGH" } } : {}),
       responseMimeType: "application/json",
       responseSchema: req.schema
     },
@@ -477,6 +489,10 @@ async function geminiOnce(req) {
   }
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
+    // 403/PERMISSION_DENIED على موديل مدفوع بمفتاح مجاني = ننزل للموديل اللي بعده، مش فشل نهائي.
+    if (res.status === 403 || /PERMISSION_DENIED|billing|paid tier|free tier/i.test(detail)) {
+      return { error: "gemini_billing", detail: clip(detail, 200) };
+    }
     return { error: "gemini_http_" + res.status, detail: clip(detail, 200) };
   }
   const data = await res.json().catch(() => null);
@@ -493,13 +509,19 @@ async function geminiOnce(req) {
 // 503 (زحمة على الموديل) وtimeout وأخطاء الشبكة مؤقتة عادةً: بنعيد محاولة واحدة قبل ما ننزل
 // على الموديل الاحتياطي. المحاولة التانية بمهلة أقصر عشان أقصى انتظار كلي يفضل معقول.
 // أخطاء بتستاهل نجرب موديل تاني: زحمة (503)، حصة/معدل (429)، موديل مش موجود (404)،
-// وقت/شبكة، أو رد مش مفهوم. خطأ في الطلب نفسه (400/401/403) مش هيتحل بموديل تاني.
-const GEMINI_RETRYABLE = /^gemini_(quota|http_404|http_429|http_5\d\d|timeout|unreachable|empty|bad_json)$/;
+// رفض billing/صلاحية (403 — موديل مدفوع على مفتاح مجاني)، وقت/شبكة، أو رد مش مفهوم.
+// خطأ في الطلب نفسه (400/401) مش هيتحل بموديل تاني — ما عدا 400 على Gemini 4 (احتمال
+// عدم توافق إعدادات التفكير) وده بيتم التعامل معاه لوحده في callGemini.
+const GEMINI_RETRYABLE = /^gemini_(quota|billing|http_403|http_404|http_429|http_5\d\d|timeout|unreachable|empty|bad_json)$/;
 
 function modelList(env) {
   const raw = String(env.GEMINI_MODELS || "").trim();
   let list = raw ? raw.split(",").map(function (m) { return m.trim(); }).filter(Boolean) : MODELS_DEFAULT.slice();
   if (env.GEMINI_MODEL) list = [env.GEMINI_MODEL].concat(list.filter(function (m) { return m !== env.GEMINI_MODEL; }));
+  // تخطي الموديلات المرفوضة billing مؤقتًا؛ لو كلها مرفوضة بنرجع القائمة زي ما هي (المحاولة أرحم من لا شيء).
+  const now = Date.now();
+  const usable = list.filter(function (m) { return !(billingBlockedUntil.get(m) > now); });
+  if (usable.length) list = usable;
   // 2026-12-23: الموديل الأساسي يفضل الأول دايمًا. lastGoodModel بيرتّب الاحتياطي بس،
   // عشان ما يخليش الـisolate يبدأ بالموديل الأقدم لمجرد إنه نجح مرة.
   const primary = list[0];
@@ -533,10 +555,14 @@ async function callGemini(env, ask, req, list, deadline) {
     for (let a = 0; a < attempts; a++) {
       const remaining = deadline - Date.now();
       if (remaining < 4000) break;
-      const timeoutMs = Math.min(a === 0 ? baseTimeout : retryTimeout, remaining);
+      // Gemini 4 بتفكير HIGH أبطأ: مهلة أوسع شوية، ولسه جوه ميزانية الطلب الكلية.
+      const isG4 = /^gemini-4-/.test(model);
+      const timeoutMs = Math.min(a === 0 ? (isG4 ? Math.max(baseTimeout, 22000) : baseTimeout)
+        : (isG4 ? Math.max(retryTimeout, 15000) : retryTimeout), remaining);
       const out = await ask(Object.assign({}, req, { timeoutMs: timeoutMs, model: model }));
       if (!out.error) {
         lastGoodModel = model;
+        billingBlockedUntil.delete(model);
         out.model = model;
         out.attempts = a + 1;
         out.tried = tried.concat([model]);
@@ -547,6 +573,14 @@ async function callGemini(env, ask, req, list, deadline) {
       tried.push(model + ":" + out.error + (a ? "#" + (a + 1) : ""));
       // 2026-12-23: الأساسي رجّع زحمة (503/مهلة)؟ نصفّر التفضيل عشان الطلب الجاي يبدأ بيه من جديد.
       if (i === 0 && /^gemini_(http_5\d\d|timeout|unreachable)$/.test(out.error)) lastGoodModel = null;
+      // رفض billing/صلاحية: الموديل ده مش متاح للمفتاح ده دلوقتي — امنعه ساعة وانزل للي بعده.
+      // نفس المعاملة لـ400 على Gemini 4 بس (احتمال إعدادات تفكير مش متوافقة مع الموديل).
+      if (out.error === "gemini_billing" || out.error === "gemini_http_403" ||
+          (out.error === "gemini_http_400" && /^gemini-4-/.test(model))) {
+        billingBlockedUntil.set(model, Date.now() + BILLING_BLOCK_MS);
+        if (lastGoodModel === model) lastGoodModel = null;
+        break;
+      }
       if (!GEMINI_RETRYABLE.test(out.error)) { out.tried = tried; return out; }
       // الحصة (429) مش هتتحل بإعادة على نفس الموديل: ننزل على اللي بعده على طول.
       if (out.error === "gemini_quota" || out.error === "gemini_http_404") break;
