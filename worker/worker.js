@@ -23,15 +23,21 @@ const ALLOWED_ORIGINS = [
 const MAX_BYTES = 6 * 1024 * 1024; // 6 ميجا بعد التصغير في المتصفح
 // 2026-12-21: 3.1-flash-lite بقى بيرجع 503 UNAVAILABLE في 10 من 10 محاولات (سعة عند جوجل، مش حصة)،
 // و3.5-flash-lite على نفس المفتاح بيرد عادي. الافتراضي اتحوّل عشان كده.
-const MODEL_DEFAULT = "gemini-3.5-flash-lite";
-// قائمة الموديلات بالترتيب، الأفضل الأول. أي اسم هنا لازم يكون اتشاف بيرد 200 على المفتاح ده.
-// 3.5-flash-lite: رد 200. 3.1-flash-lite: رد 200 النهاردة قبل ما يقع في 503. أسماء تانية زي
-// gemini-3.1-flash و gemini-2.5-flash-lite رجّعت 404، فمش موجودة هنا.
-const MODELS_DEFAULT = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const MODEL_DEFAULT = "gemini-3.8-flash";
+// 2026-12-26 (هجين): السحابة بقت للحالات المشكوك فيها بس، فبنبدأ بالموديل الأقوى
+// gemini-3.8-flash (موثّق في صفحة موديلات Google الرسمية، وبحث الريبو specs/002 اقترحه
+// أول تجربة على الـfree tier) وبعدين ننزل لـlite. لو رجّع 404/حصة/503، الـcascade بينزل
+// تلقائيًا للموديل اللي بعده، فمفيش انقطاع. لسه ما اتقاسش على المفتاح ده — أول تشغيل بعد
+// النشر لازم يتراقب (tried في الرد بيقول مين رد فعلًا). GEMINI_MODELS في env بتغيّر الترتيب.
+const MODELS_DEFAULT = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 // آخر موديل رد بنجاح في نفس الـisolate: بنبدأ بيه المرة الجاية عشان ما نمشيش القائمة كلها كل صورة.
 let lastGoodModel = null;
-const DAILY_CAP = 200; // سقف أمان يومي (يتعدل من env للتجربة)
-const PER_IP_HOURLY = 20; // يتعدل من env للتجربة
+// 2026-12-26: رفع السقف الداخلي بعد ما المحلي بقى أولًا والكاش بيمنع التكرار.
+// الحصة الحقيقية عند Google free tier؛ السقف ده حماية من إساءة/حلقة غلط بس.
+// سقف يومي لكل IP عشان زائر واحد ما يخلّصش حصة الكل.
+const DAILY_CAP = 2000;
+const PER_IP_HOURLY = 60;
+const PER_IP_DAILY = 120;
 
 const SCHEMA = {
   type: "object",
@@ -94,6 +100,12 @@ const PROMPT = `أنت مساعد تشخيص زراعي لمزارع مصري. �
 - safe_steps: من ٢ لـ٥ خطوات آمنة عملية. ممنوع أي اسم مبيد أو جرعة أو مادة كيميائية؛ قل «راجع مهندس زراعي أو ملصق العبوة».
 - crop: المحصول اللي شايفه فعلًا في الصورة.
 
+## تفريق بالأدلة (قبل ما تثبّت الاسم)
+• اكتب في visual_signs العلامات اللي شايفها فعلًا بس، مش علامات متوقعة من اسم المرض.
+• قارن أقرب اسمين: إيه العلامة الواحدة اللي بتفرّق بينهم؟ لو العلامة دي مش باينة في الصورة (مثلًا محتاجة ضهر الورقة والصورة وش بس)، نزّل confidence تحت 0.6 واذكر في safe_steps إن صورة ضهر الورقة مطلوبة.
+• ما تعتمدش على المحصول أو الجو لوحدهم في التسمية؛ دول بيرجّحوا بين أسماء علاماتها باينة أصلًا.
+• لو العلامات تنفع لأكتر من اسم بنفس القوة: «مش واضح» مع alternatives مرتبة، مش اسم واحد بثقة عالية.
+%LOCAL%
 ## قواعد تفريق مهمة
 - للعنب: انتفاخات على السطح العلوي وتحت الورقة زغب أبيض أو لبني كثيف = أكاروس الحلم (pest). بقع صفراء باهتة على العلوي مع زغب رمادي أو أبيض على السفلي = البياض الزغبي (fungal). الاتنين مش سليمة.
 - احمرار أو اصفرار بين العروق من غير بقع ولا نقط سودا ≠ عفن أسود؛ ده فيروس التفاف أو نقص بوتاسيوم أو شيخوخة — واذكر إن التأكيد محتاج فحص أو مهندس.
@@ -158,6 +170,8 @@ function candsBlock(lists) {
 }
 
 function promptFor(crop, lists, check) {
+  const loc = lists && lists.local;
+  const local = loc && loc.top ? "\n## فرضية الموديل المحلي على جهاز المزارع (تتأكد أو تترفض بالعلامات، مش حقيقة)\n- رجّح: " + loc.top + (loc.score ? " (احتمال " + loc.score + "٪)" : "") + "\n- بص على الصورة بنفسك: لو العلامات المميزة للاسم ده مش باينة، اختلف معاه وقول الاسم اللي علاماته باينة أو «مش واضح». الاتفاق من غير علامات باينة ممنوع.\n" : "";
   const cands = candsBlock(lists);
   const ans = (lists && lists.answers) || {};
   const keys = Object.keys(ANSWER_TEXT).filter((k) => ans[k]);
@@ -171,6 +185,7 @@ function promptFor(crop, lists, check) {
     .replace("%CANDS%", cands)
     .replace("%FOCUS%", focus)
     .replace("%ANSWERS%", answers)
+    .replace("%LOCAL%", local)
     .replace("%CHECK%", check ? CHECK_HEALTHY : "");
 }
 
@@ -430,7 +445,7 @@ async function geminiOnce(req) {
     }],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 900,
+      maxOutputTokens: /-lite$/.test(req.model || "") ? 900 : 1400,
       responseMimeType: "application/json",
       responseSchema: req.schema
     },
@@ -450,7 +465,16 @@ async function geminiOnce(req) {
     const name = String((e && e.name) || "");
     return { error: (name === "TimeoutError" || name === "AbortError") ? "gemini_timeout" : "gemini_unreachable" };
   }
-  if (res.status === 429) return { error: "gemini_quota" };
+  if (res.status === 429) {
+    // وقت إعادة المحاولة من Google لو موجود: Retry-After أو retryDelay في جسم الخطأ.
+    let retryAfter = Number(res.headers && res.headers.get && res.headers.get("Retry-After")) || 0;
+    if (!retryAfter) {
+      const detail = await res.text().catch(() => "");
+      const m = detail.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/) || detail.match(/retry in ([\d.]+)s/i);
+      if (m) retryAfter = Math.ceil(Number(m[1]));
+    }
+    return { error: "gemini_quota", retry_after: retryAfter || undefined };
+  }
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     return { error: "gemini_http_" + res.status, detail: clip(detail, 200) };
@@ -578,14 +602,18 @@ export default {
     // سقف يومي بسيط داخل الـisolate (مش بديل عن سقف الحساب في Google، بس حماية من حلقة غلط في الصفحة)
     const today = new Date().toISOString().slice(0, 10);
     if (today !== dayKey) { dayKey = today; dayCount = 0; ipHits.clear(); }
-    if (dayCount >= (Number(env.DAILY_CAP) || DAILY_CAP)) return json({ error: "daily_cap_reached" }, 429, origin);
+    const nowMs = Date.now();
+    const secsToUtcMidnight = Math.max(1, Math.ceil((Date.UTC(new Date(nowMs).getUTCFullYear(), new Date(nowMs).getUTCMonth(), new Date(nowMs).getUTCDate() + 1) - nowMs) / 1000));
+    if (dayCount >= (Number(env.DAILY_CAP) || DAILY_CAP)) return json({ error: "daily_cap_reached", retry_after: secsToUtcMidnight }, 429, origin);
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-    const hour = Math.floor(Date.now() / 3600000);
+    const hour = Math.floor(nowMs / 3600000);
+    const secsToNextHour = Math.max(1, Math.ceil(((hour + 1) * 3600000 - nowMs) / 1000));
     const rec = ipHits.get(ip);
-    if (rec && rec.hour === hour && rec.n >= (Number(env.PER_IP_HOURLY) || PER_IP_HOURLY)) return json({ error: "rate_limited" }, 429, origin);
-    if (!rec || rec.hour !== hour) ipHits.set(ip, { hour: hour, n: 1 });
-    else rec.n += 1;
+    if (rec && rec.hour === hour && rec.n >= (Number(env.PER_IP_HOURLY) || PER_IP_HOURLY)) return json({ error: "rate_limited", retry_after: secsToNextHour }, 429, origin);
+    if (rec && (rec.dayN || 0) >= (Number(env.PER_IP_DAILY) || PER_IP_DAILY)) return json({ error: "rate_limited", retry_after: secsToUtcMidnight }, 429, origin);
+    if (!rec || rec.hour !== hour) ipHits.set(ip, { hour: hour, n: 1, dayN: (rec ? (rec.dayN || 0) : 0) + 1 });
+    else { rec.n += 1; rec.dayN = (rec.dayN || 0) + 1; }
 
     let form;
     try {
@@ -597,6 +625,9 @@ export default {
     const crop = clip(form.get("crop") || "", 40);
     const lists = cropLists(clip(form.get("crop_id") || "", 40), crop);
     lists.answers = readAnswers(form);
+    const localTop = clip(form.get("local_top") || "", 80);
+    if (localTop) lists.local = { top: localTop, score: Math.min(100, Math.max(0, Number(form.get("local_score")) || 0)) };
+    const secondOpinion = String(form.get("second_opinion") || "") === "1";
     if (String(env.CANDIDATE_SIGNS || "") === "1") lists.signs = SIGNS[lists.id] || {};
     const check = String(form.get("check") || "") === "healthy";
     if (!file || typeof file === "string") return json({ error: "missing_image" }, 400, origin);
@@ -621,9 +652,10 @@ export default {
     let out = null;
     let geminiFail = "";
     let geminiTried = null;
+    let geminiRetryAfter = 0;
     if (key) {
       const r = await callGemini(env, ask, Object.assign({}, req, { prompt: promptFor(crop, lists, check), schema: SCHEMA }), modelList(env), deadline);
-      if (r.error) { geminiFail = r.error; geminiTried = r.tried || null; }
+      if (r.error) { geminiFail = r.error; geminiTried = r.tried || null; geminiRetryAfter = r.retry_after || 0; }
       else {
         out = enforceEvidence(normalise(r.data, crop));
         out.guide_match = guideMatch(out.problem, lists.book);
@@ -633,7 +665,7 @@ export default {
 
     // 2) كل موديلات جوجل فشلت → مفيش احتياطي تاني. الصفحة بتعرض «مش واضح» + الإرشاد اليدوي على طول.
     if (!out) {
-      if (geminiFail === "gemini_quota") return json({ error: "quota_exceeded", tried: geminiTried }, 502, origin);
+      if (geminiFail === "gemini_quota") return json({ error: "quota_exceeded", tried: geminiTried, retry_after: geminiRetryAfter || undefined }, 502, origin);
       return json({ error: "all_models_failed", detail: geminiFail || null, tried: geminiTried }, 502, origin);
     }
 
@@ -643,7 +675,13 @@ export default {
     res.decided_by = "first_pass";
 
     // 3) الثقة عالية وفيه علاج هيتعرض: لازم قراءة تانية تتفق. النداء التاني محسوب من السقف اليومي.
-    if (res.level === "high" && res.index_ok) {
+    if (res.level === "high" && res.index_ok && secondOpinion) {
+      // رأي تاني على قراءة محلية واثقة: نداء واحد بس توفيرًا للحصة، ومن غير قراءة تانية
+      // مفيش علاج من السحابة لوحدها — المستوى بينزل لمتوسطة.
+      res = applyLevel(gated, out.confidence, "medium");
+      res.decided_by = "second_opinion_single_pass";
+      res.second_pass = { cap: "medium", reason: "second_opinion_single_pass" };
+    } else if (res.level === "high" && res.index_ok) {
       let second = { cap: "medium", reason: "daily_cap" };
       if (dayCount < (Number(env.DAILY_CAP) || DAILY_CAP)) {
         dayCount += 1;
