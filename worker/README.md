@@ -51,3 +51,5 @@ npx wrangler deploy
   2000 طلب/يوم للـisolate، 60/ساعة لكل IP، 120/يوم لكل IP. ملحوظة: `wrangler.toml`
   حاليًا بيفرض `PER_IP_HOURLY=500` و`DAILY_CAP=2000` كـvars، فالفعلي عند النشر بيه
   500/ساعة لكل IP (وسقف 120/يوم لكل IP من الكود لسه شغال). أخطاء السقف بترجع `retry_after`.
+
+Auto-deploy: Cloudflare Workers Builds deploys this Worker from main (root directory: worker).
