@@ -67,9 +67,12 @@
   var Q_RESIZE = 256;
   var Q_CROP = 224;
   var Q_BLUR_HARD = 4;     // الحدة أقل من كده = تفاصيل الورقة ضاعت (هزة قوية). اتقاست على نسخ JPEG زي صور الموبايل
-  var Q_BLUR_WARN = 15;
+  // حد التحذير أوسع من حد الحجب عمدًا: التحذير قبل القراءة لازم يلقط الصورة الواضح إنها ضعيفة
+  // (ضلمة ومهزوزة سجلت حدة ~12 في اختبار حي وما ظهرلهاش تحذير)، والمستخدم يقدر يكمّل رغم كده.
+  var Q_BLUR_WARN = 25;
   var Q_DARK_HARD = 10;    // متوسط الإضاءة من 255
-  var Q_DARK_WARN = 40;
+  var Q_DARK_WARN = 50;
+  var Q_DARK_FRAC_WARN = 0.35; // نسبة بكسلات شبه سودا: صورة ضلمة حتى لو متوسطها عدى حد التحذير
   var Q_CLIP_HARD = 0.95;  // نسبة البكسلات المحروقة من النور
   var Q_CLIP_WARN = 0.80;
 
@@ -147,6 +150,7 @@
   var data = null;
   var previewUrl = null;
   var selectedPhoto = null;
+  var pendingQualityWarn = false; // تحذير جودة ظهر قبل القراءة: ضغطة «كمّل رغم كده» واحدة تبدأ القراءة فعلًا
   var session = null;
   var modelPromise = null;
   var labelsInfo = null;
@@ -439,17 +443,31 @@
     darkWarn: "الإضاءة ضعيفة، وألوان البقع ممكن ما تبانش صح. صوّر في ضوء طبيعي لو تقدر.",
     clipHard: "الصورة محروقة من النور ومش باين فيها لون الورقة. ابعد عن الشمس المباشرة أو اعمل ضل بإيدك على الورقة.",
     clipWarn: "في نور زيادة في الصورة. خلي الورقة في ضل خفيف عشان البقع والألوان تبان.",
-    small: "الورقة صغيرة في الصورة. قرّب الموبايل لحد ما الورقة تملأ أغلب الصورة."
+    small: "الورقة صغيرة في الصورة. قرّب الموبايل لحد ما الورقة تملأ أغلب الصورة.",
+    smallHard: "الورقة باينة صغيرة أو بعيدة في الصورة، فتفاصيلها مش واضحة. قرّب الموبايل لحد ما الورقة تملأ أغلب الصورة، وصوّرها لوحدها.",
+    notClearLeaf: "مش باين في الصورة ورقة نبات واضحة. صوّر ورقة واحدة من قريب في ضوء طبيعي، وخليها تملأ أغلب الصورة.",
+    leafPart: "الورقة باينة في جزء صغير بس من الصورة. قرّب منها وخليها تملأ أغلب الصورة عشان العلامات تبان.",
+    flat: "تفاصيل الورقة مش باينة في الصورة. قرّب من الورقة وصوّر في ضوء طبيعي من غير فلاش قوي."
   };
 
-  function qualityIssues(q) {
+  // check اختياري (نتيجة plantCheck): بيفرّق سبب ضعف الحدة — ورقة صغيرة/بعيدة شكلها في الأرقام
+  // زي الهزة، بس الحل مختلف (تقريب مش تثبيت). وبيضيف تحذير «مش ورقة واضحة» قبل القراءة،
+  // وهو نفس إشارة فحص ما بعد القراءة (أخضر ورقي + نسيج) بدل ما تظهر المفاجأة بعدها.
+  function qualityIssues(q, check) {
     var hard = [], warn = [];
-    if (q.sharp < Q_BLUR_HARD) hard.push(Q_MSG.blurHard);
-    else if (q.sharp < Q_BLUR_WARN) warn.push(Q_MSG.blurWarn);
+    var green = check ? check.green : null;
+    var tinyLeaf = green !== null && green > 0.002 && green < 0.02;
+    if (q.sharp < Q_BLUR_HARD) hard.push(tinyLeaf ? Q_MSG.smallHard : Q_MSG.blurHard);
+    else if (q.sharp < Q_BLUR_WARN) warn.push(tinyLeaf ? Q_MSG.small : Q_MSG.blurWarn);
     if (q.mean < Q_DARK_HARD) hard.push(Q_MSG.darkHard);
-    else if (q.mean < Q_DARK_WARN) warn.push(Q_MSG.darkWarn);
+    else if (q.mean < Q_DARK_WARN || q.dark > Q_DARK_FRAC_WARN) warn.push(Q_MSG.darkWarn);
     if (q.clip > Q_CLIP_HARD) hard.push(Q_MSG.clipHard);
     else if (q.clip > Q_CLIP_WARN) warn.push(Q_MSG.clipWarn);
+    if (green !== null && green < GUARD_MIN_GREEN && !tinyLeaf) {
+      warn.push(green <= 0.002 ? Q_MSG.notClearLeaf : Q_MSG.leafPart);
+    } else if (check && green >= GUARD_MIN_GREEN && check.texture < GUARD_MIN_TEXTURE) {
+      warn.push(Q_MSG.flat);
+    }
     return { hard: hard, warn: warn };
   }
 
@@ -545,9 +563,11 @@
     }
   }
 
-  // درجة "مش ورقة نبات" من الموديل المتخصص (فئة Invalid). بتتحسب بس لما بصمة الصورة تكون بعيدة عن
-  // أوراق التدريب، عشان الموديل المتخصص (6.3 ميجا) ميتحمّلش على كل زائر عادي.
-  function specialistInvalid(img) {
+  // درجة "مش ورقة نبات" من الموديل المتخصص (فئة Invalid). لمحاصيله بس (ذرة/أرز/قمح):
+  // تحميل 6.3 ميجا عشان صورة طماطم تكلفة على الزائر من غير فايدة، وباقي المحاصيل
+  // بيكفيها تحذير البصمة + الامتناع عن التشخيص الواثق.
+  function specialistInvalid(img, cropId) {
+    if (!SPECIALIST_CROPS[cropId]) return Promise.resolve(null);
     modelWaits += 1;
     return loadSpecialistModel().then(function (sess) {
       modelWaits -= 1;
@@ -733,6 +753,7 @@
     if (fileInput) fileInput.value = "";
     if (cameraInput) cameraInput.value = "";
     selectedPhoto = null;
+    pendingQualityWarn = false;
     lastImg = null;
     shareSet(null);
     heatClear();
@@ -861,6 +882,7 @@
       setStatus("المحصول ده مش مدعوم بقراءة الصورة، فالصورة ما اترفعتش. الإرشاد اليدوي مفتوح بنفس المحصول تحت.", false);
       return;
     }
+    pendingQualityWarn = false;
     if (readConfirm) readConfirm.hidden = false;
     if (readConfirmMsg) readConfirmMsg.textContent = "راجع الصورة فوق. القراءة الأولى على جهازك والصورة مش هتترفع. لو القراءة المحلية مش واثقة، هنعرض عليك زرار قراءة السحابة وانت تقرر.";
     if (readStartBtn) { readStartBtn.hidden = false; readStartBtn.textContent = startLabel || "ابدأ القراءة على جهازي"; }
@@ -871,9 +893,10 @@
     loadImage().then(function (img) {
       if (photo !== selectedPhoto) return;
       lastImg = img;
-      var issues = qualityIssues(photoQuality(img));
+      var issues = qualityIssues(photoQuality(img), plantCheck(img));
       var lines = issues.hard.concat(issues.warn);
       if (!lines.length || !readQuality) return;
+      pendingQualityWarn = true;
       lines.forEach(function (t) { readQuality.appendChild(el("li", null, t)); });
       readQuality.hidden = false;
       if (readStartBtn) readStartBtn.textContent = "كمّل رغم كده — ابدأ القراءة على جهازي";
@@ -885,6 +908,7 @@
         : err && err.code === "dimensions"
           ? "أبعاد الصورة كبيرة جدًا. قصّ الورقة المطلوبة أو صغّر الصورة قبل القراءة."
           : "مش قادر أفحص الصورة دي على الجهاز. جرّب صورة واضحة بصيغة JPG أو PNG.";
+      pendingQualityWarn = true;
       readQuality.appendChild(el("li", null, line));
       readQuality.hidden = false;
       if (readStartBtn) readStartBtn.textContent = "كمّل رغم كده — ابدأ القراءة على جهازي";
@@ -1703,17 +1727,20 @@
       img.alt = "صورة مصغّرة لورقة " + r.cropLabel;
       img.width = 56; img.height = 56;
       var txt = el("div");
-      txt.appendChild(el("b", null, r.labelAr));
-      txt.appendChild(el("small", null, r.cropLabel + " · درجة الموديل " + Math.round(r.score * 100) + "%" + (r.score < r.min ? " (مش واثقة)" : "")));
+      // القراءة الممتنعة/غير الواثقة عنوانها «غير مؤكدة» مش اسم مرض، عشان السجل ما يتقريش كتشخيص.
+      var uncertain = Boolean(r.uncertain || r.score < r.min);
+      var title = uncertain ? "قراءة غير مؤكدة — " + r.cropLabel : r.labelAr;
+      txt.appendChild(el("b", null, title));
+      txt.appendChild(el("small", null, r.cropLabel + " · درجة الموديل " + Math.round(r.score * 100) + "%" + (uncertain ? " (مش واثقة)" : "")));
       txt.appendChild(el("small", null, new Date(r.date).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })));
       var act = el("div", "dx-history-actions");
       var open = el("button", "btn btn-ghost btn-sm", "افتح");
       open.type = "button";
-      open.setAttribute("aria-label", "افتح قراءة " + r.labelAr);
+      open.setAttribute("aria-label", "افتح قراءة " + title);
       open.addEventListener("click", function () { historyOpen(r); });
       var del = el("button", "btn btn-ghost btn-sm", "امسح");
       del.type = "button";
-      del.setAttribute("aria-label", "امسح قراءة " + r.labelAr);
+      del.setAttribute("aria-label", "امسح قراءة " + title);
       del.addEventListener("click", function () {
         historyTx("readwrite", function (st) { st["delete"](r.id); }).then(historyAll).then(historyRender);
       });
@@ -1753,7 +1780,9 @@
     var lines = [
       "أجرو مون — قراءة صورة ورقة",
       "المحصول: " + sh.cropLabel,
-      "النتيجة: " + sh.labelAr + (sh.score < sh.min ? " (القراءة مش واثقة، أقل من حد العرض)" : ""),
+      "النتيجة: " + ((sh.uncertain || sh.score < sh.min)
+        ? "قراءة غير مؤكدة — " + sh.cropLabel + " (أقرب احتمال: " + sh.labelAr + "، والقراءة مش واثقة)"
+        : sh.labelAr),
       "درجة الموديل: " + Math.round(sh.score * 100) + "%",
       "دي قراءة إرشادية من صورة، مش تشخيص نهائي ولا وصفة علاج أو رش. راجع مهندس زراعي قبل أي مبيد."
     ];
@@ -2232,7 +2261,7 @@
         if (token !== runToken) return null;
         lastImg = img;
         // 1) جودة الصورة: بتوقف بس لو الصورة مش صالحة بوضوح، وغير كده تحذير والقراءة تكمل.
-        var issues = qualityIssues(photoQuality(img));
+        var issues = qualityIssues(photoQuality(img), plantCheck(img));
         if (issues.hard.length && !overrideGuard) {
           rejectQuality(issues.hard);
           return null;
@@ -2280,8 +2309,8 @@
             if (smallLeaf(full.sim)) qualityAdd(Q_MSG.small);
             // حجب صريح: مش ورقة نبات، بس بإشارتين مستقلتين. البصمة لوحدها بتقفل ورق حقيقي كتير (11 ورقة من 236
             // في تقييم 18 ديسمبر)، فبنسأل فئة "Invalid" من الموديل المتخصص الأول، وبنقفل بس لو الاتنين متفقين.
-            var gateCheck = (score !== null && score < OOD_HARD && !overrideGuard)
-              ? specialistInvalid(img)
+            var gateCheck = (score !== null && score < OOD_HARD && !overrideGuard && SPECIALIST_CROPS[cropId])
+              ? specialistInvalid(img, cropId)
               : Promise.resolve(null);
             return gateCheck.then(function (invalid) {
               if (token !== runToken) return null;
@@ -2291,7 +2320,9 @@
               }
               if (!pass && !overrideGuard) {
                 // الفحص بقى تنبيه مش حجب: بنكمّل القراءة ونعلّم النتيجة إنها أقل موثوقية.
-                leafWarningText = "الصورة مش شبيهة بأوراق النبات اللي الموديل اتعلّم عليها" +
+                leafWarningText = (score !== null && score < OOD_HARD
+                  ? "الصورة ممكن ما تكونش ورقة واضحة أصلًا، ومش شبيهة بأوراق النبات اللي الموديل اتعلّم عليها"
+                  : "الصورة مش شبيهة بأوراق النبات اللي الموديل اتعلّم عليها") +
                   (score === null ? "" : " (درجة الشبه " + Math.round(score * 100) + " من 100 والحد الأدنى " + Math.round(OOD_WARN * 100) + ")") +
                   "، فاعتبر القراءة دي تخمينًا أوليًا مش تشخيصًا.";
                 if (score !== null) modelGuardSet(score, false, true, colour, true);
@@ -2423,6 +2454,9 @@
       var rec = {
         date: Date.now(), cropId: expectedCropId, cropLabel: cropOpt ? cropOpt.textContent : entry.crop,
         labelAr: top.ar, label: top.label, score: top.score, min: top.min,
+        // «سليمة» محليًا غير مؤكدة دايمًا، والفئات القليلة ترجيح أولي: السجل يعنونهم غير مؤكدة.
+        uncertain: Boolean(top.score < top.min || entry.healthy || leafWarn ||
+          (!SPECIALIST_CROPS[expectedCropId] && localClassCount(expectedCropId) < LOCAL_MIN_CLASSES)),
         predictions: list.map(function (r) { return { label: r.label, score: r.score, min: r.min }; })
       };
       shareSet(rec);
@@ -3198,6 +3232,7 @@
         cropLabel: cropOpt2 ? cropOpt2.textContent : (asked || ""),
         labelAr: (asked || cropShown) + " / " + (shown ? v.problem : "غير مؤكد") + " (سحابة)",
         label: v.problem, score: conf, min: VISION_MIN_CONF,
+        uncertain: Boolean(!shown || lvl !== "high"),
         predictions: [], vision: v
       };
       shareSet(rec2);
@@ -3244,7 +3279,10 @@
 
   if (readStartBtn) {
     readStartBtn.addEventListener("click", function () {
-      if (selectedPhoto) analyse(selectedPhoto);
+      // لو التحذير ظهر والزرار مكتوب عليه «كمّل رغم كده»، الضغطة دي هي الموافقة الصريحة:
+      // القراءة تبدأ على طول من غير ما ترجع برسالة جودة وتطلب ضغطة تانية.
+      var override = pendingQualityWarn || /^كمّل رغم كده/.test(readStartBtn.textContent || "");
+      if (selectedPhoto) analyse(selectedPhoto, override);
     });
   }
   if (readChangeBtn && fileInput) {
