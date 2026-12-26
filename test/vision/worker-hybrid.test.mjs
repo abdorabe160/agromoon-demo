@@ -32,9 +32,9 @@ test("second opinion: one call only, capped to medium, no treatment", async () =
   assert.equal(out.decided_by, "second_opinion_single_pass");
 });
 
-test("strongest verified model first, local hypothesis in prompt", async () => {
+test("smartest model first (gemini-4-carbon), local hypothesis in prompt", async () => {
   const { calls } = await run({ fields: { second_opinion: "1", local_top: LATE, local_score: "82" } });
-  assert.equal(calls[0].model, "gemini-3.8-flash");
+  assert.equal(calls[0].model, "gemini-4-carbon");
   assert.match(calls[0].prompt, /فرضية الموديل المحلي/);
   assert.match(calls[0].prompt, /العلامة الواحدة اللي بتفرّق/);
 });
@@ -63,4 +63,29 @@ test("google quota propagates retry_after", async () => {
   assert.equal(out.error, "quota_exceeded");
   assert.equal(out.retry_after, 123);
   assert.ok(calls.length >= 2, "cascade tried more than one model");
+});
+
+test("403 billing on paid Gemini 4 falls back to gemini-3.8-flash, no user failure", async () => {
+  const a = (req) => /^gemini-4-/.test(req.model) ? { error: "gemini_http_403" } : first();
+  const { status, out, calls } = await run({ a, fields: { second_opinion: "1" } });
+  assert.equal(status, 200);
+  assert.deepEqual(calls.map((c) => c.model),
+    ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.8-flash"]);
+  assert.equal(out.model, "gemini-3.8-flash");
+});
+
+test("billing-blocked models are skipped on the next request (memo)", async () => {
+  const w = (await import("../../worker/worker.js?h=" + ++loaded)).default;
+  const a = (req) => /^gemini-4-/.test(req.model) ? { error: "gemini_billing" } : first();
+  await run({ worker: w, a, fields: { second_opinion: "1" } });
+  const { status, calls } = await run({ worker: w, a, fields: { second_opinion: "1" } });
+  assert.equal(status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].model, "gemini-3.8-flash");
+});
+
+test("GEMINI_MODELS env override still wins over default cascade", async () => {
+  const { calls } = await run({ env: { GEMINI_MODELS: "gemini-3.5-flash-lite,gemini-4-carbon" },
+    fields: { second_opinion: "1" } });
+  assert.equal(calls[0].model, "gemini-3.5-flash-lite");
 });
