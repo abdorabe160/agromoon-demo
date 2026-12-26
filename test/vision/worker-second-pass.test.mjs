@@ -132,8 +132,8 @@ test("signs on: one short sign per name, same crop only, bounded", async () => {
 
 test("signs off: the prompt is today's prompt", async () => {
   const sha = (t) => createHash("sha256").update(t).digest("hex");
-  // cherry has no list and no focus block, so this is the bare template as deployed before this change
-  assert.equal(sha(await promptOf({ label: "كرز", id: "cherry" }, {})), "6e4d842becf4b1013cdd98bccbbc101f39066bdb09a3808d4919b7a946f74866");
+  // cherry has no list and no focus block; hash updated 2026-12-26 for the evidence-differential prompt block
+  assert.equal(sha(await promptOf({ label: "كرز", id: "cherry" }, {})), "db0aeab16ab7a4395901350294e89fdb7d6ca29dfc65283f8d34bbd40b26211a");
   for (const c of crops) {
     const off = await promptOf(c, {});
     assert.equal(await promptOf(c, { CANDIDATE_SIGNS: "0" }), off, c.id);

@@ -57,7 +57,9 @@ for (const [id, label] of [["wheat", "قمح"], ["cherry", "كرز"], ["corn", "
   // the only change since spec 001 is the alternatives_conf rule (spec 002 Phase C)
   const altLine = "- alternatives_conf: رقم ثقة لكل اسم في alternatives بنفس الترتيب، وكل رقم أقل من confidence.\n";
   assert.ok(p.includes(altLine), id);
-  assert.equal(p.replace(altLine, ""), read("test/vision/fixtures/prompt-001-" + id + ".txt"), id);
+  // 2026-12-26 hybrid: evidence-differential block is the other intentional change
+  const stripped = p.replace(altLine, "").replace(/\n## تفريق بالأدلة[\s\S]*?(?=\n## قواعد تفريق مهمة)/, "");
+  assert.equal(stripped, read("test/vision/fixtures/prompt-001-" + id + ".txt"), id);
 }
 ok("non-focus prompts unchanged since spec 001 (except the alternatives_conf rule)");
 
