@@ -926,6 +926,14 @@ def page_diagnose(products):
               <span id="dx-preview-name">الصورة على جهازك فقط — مش بتترفع لأي سيرفر</span>
               <button type="button" class="btn btn-ghost btn-sm" id="dx-photo-clear">امسح الصورة</button>
             </div>
+            <div class="dx-read-confirm" id="dx-read-confirm" hidden>
+              <p class="dx-read-confirm-msg" id="dx-read-confirm-msg" aria-live="polite"></p>
+              <ul class="dx-quality" id="dx-read-quality" aria-live="polite" hidden></ul>
+              <div class="dx-read-confirm-btns">
+                <button type="button" class="btn btn-primary btn-sm" id="dx-read-start">ابدأ القراءة</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="dx-read-change">غيّر الصورة</button>
+              </div>
+            </div>
           </div>
 
           <div class="dx-ai" id="dx-ai" hidden>
