@@ -13,7 +13,7 @@
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   // الموديل القديم (EfficientNet-B0) لسه في model/plantdoc/ للرجوع: غيّر الرابطين دول بس، والمعالجة وحد العرض بيتقروا من labels.json.
   var MODEL_URL = "model/plantdoc-dinov2s/plantdoc_dinov2s14_224_int8_pc.onnx?v=2";
-  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=3";
+  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=4";
   var SPECIALIST_MODEL_URL = "model/maize-health/corn-rice-wheat-vit-int8.onnx?v=1";
   var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
@@ -90,6 +90,7 @@
   // بين الحدين: الصورة قريبة من الورق بس مش واثقة — تعدي بتحذير بدل الحجب.
   var OOD_WARN = 0.60;
   var oodProtos = null;
+  var headProtos = null;
   var SMALL_LEAF_MAX_BOX = 0.4;
   // المحاصيل اللي الموديل عنده فئات ليها (بتتحدد من labels.json وقت التحميل).
   var modelCropIds = {};
@@ -520,6 +521,44 @@
     if (o.min_cos) OOD_MIN = o.min_cos;
     oodProtos = { P: P, n: o.n, dim: o.dim };
     return oodProtos;
+  }
+
+  // رأس تصنيف بديل (2026-12-28): بروتوتايب لكل فئة = متوسط بصمة صور التدريب في PlantDoc.
+  // اتقاس على اختبار PlantDoc: دقة أعلى خصوصًا بطاطس وطماطم من رأس ONNX الأصلي،
+  // وخصم بسيط لفئات «سليمة» عشان المريض ما يتقالش سليم بثقة. الأوزان في labels.json.
+  function headProbs(emb) {
+    if (!labelsInfo || !labelsInfo.head_override || !emb) return null;
+    var h = labelsInfo.head_override;
+    if (!headProtos) {
+      var bin = atob(h.b64);
+      var P = new Float32Array(h.n * h.dim);
+      for (var r = 0; r < h.n; r++) {
+        var ss = 0;
+        for (var c = 0; c < h.dim; c++) {
+          var v = bin.charCodeAt(r * h.dim + c);
+          v = v > 127 ? v - 256 : v;
+          P[r * h.dim + c] = v;
+          ss += v * v;
+        }
+        var inv = 1 / Math.sqrt(ss || 1);
+        for (var c2 = 0; c2 < h.dim; c2++) P[r * h.dim + c2] *= inv;
+      }
+      headProtos = P;
+    }
+    if (emb.length !== h.dim) return null;
+    var es = 0, i;
+    for (i = 0; i < emb.length; i++) es += emb[i] * emb[i];
+    var einf = 1 / Math.sqrt(es || 1);
+    var healthy = labelsInfo.healthy_classes || [];
+    var logits = [];
+    for (var k = 0; k < h.n; k++) {
+      var dot = 0;
+      for (i = 0; i < h.dim; i++) dot += emb[i] * einf * headProtos[k * h.dim + i];
+      var logit = dot * h.scale;
+      if (healthy.indexOf(labelsInfo.classes[k]) >= 0) logit += h.healthy_bias || 0;
+      logits.push(logit);
+    }
+    return softmaxValues(logits);
   }
 
   function oodScore(emb) {
@@ -2095,7 +2134,10 @@
         });
       });
       return chain.then(function () {
-        return { probs: acc.map(function (a) { return a / TTA_VIEWS.length; }), emb: emb, attn: attn, sim: sim };
+        var probs = acc.map(function (a) { return a / TTA_VIEWS.length; });
+        var hp = headProbs(emb);
+        if (hp && hp.length === probs.length) probs = hp;
+        return { probs: probs, emb: emb, attn: attn, sim: sim };
       });
     }, function (err) { modelWaits -= 1; throw err; });
   }
@@ -2108,8 +2150,9 @@
       })
       .sort(function (a, b) { return b[0] - a[0]; })
       .slice(0, TOP_N);
+    var cropMin = labelsInfo.answer_min_by_crop && labelsInfo.answer_min_by_crop[cropId];
     return idx.map(function (pair) {
-      return { label: labelsInfo.classes[pair[1]], score: pair[0], min: ANSWER_MIN };
+      return { label: labelsInfo.classes[pair[1]], score: pair[0], min: cropMin || ANSWER_MIN };
     });
   }
 
