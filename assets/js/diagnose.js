@@ -13,7 +13,7 @@
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   // الموديل القديم (EfficientNet-B0) لسه في model/plantdoc/ للرجوع: غيّر الرابطين دول بس، والمعالجة وحد العرض بيتقروا من labels.json.
   var MODEL_URL = "model/plantdoc-dinov2s/plantdoc_dinov2s14_224_int8_pc.onnx?v=2";
-  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=4";
+  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=5";
   var SPECIALIST_MODEL_URL = "model/maize-health/corn-rice-wheat-vit-int8.onnx?v=1";
   var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
@@ -91,6 +91,7 @@
   var OOD_WARN = 0.60;
   var oodProtos = null;
   var headProtos = null;
+  var headLinear = null;
   var SMALL_LEAF_MAX_BOX = 0.4;
   // المحاصيل اللي الموديل عنده فئات ليها (بتتحدد من labels.json وقت التحميل).
   var modelCropIds = {};
@@ -558,7 +559,36 @@
       if (healthy.indexOf(labelsInfo.classes[k]) >= 0) logit += h.healthy_bias || 0;
       logits.push(logit);
     }
-    return softmaxValues(logits);
+    var protoProbs = softmaxValues(logits);
+    // رأس خطي (logistic regression) مدرّب على PlantDoc + عينة PlantVillage؛
+    // فئات البطاطس تفضل على احتمالات البروتوتايب لأن تدريب المعمل ضرّ بطاطس الحقل.
+    if (!h.linear || !h.linear.b64) return protoProbs;
+    if (!headLinear) {
+      var lbin = atob(h.linear.b64);
+      var W = new Float32Array(h.n * h.dim);
+      for (var r2 = 0; r2 < h.n; r2++) {
+        for (var c3 = 0; c3 < h.dim; c3++) {
+          var v2 = lbin.charCodeAt(r2 * h.dim + c3);
+          if (v2 > 127) v2 -= 256;
+          W[r2 * h.dim + c3] = v2 * h.linear.row_scale[r2];
+        }
+      }
+      headLinear = W;
+    }
+    var llogits = [];
+    for (var k2 = 0; k2 < h.n; k2++) {
+      var d2 = 0;
+      for (i = 0; i < h.dim; i++) d2 += emb[i] * einf * headLinear[k2 * h.dim + i];
+      var ll = (d2 + h.linear.bias[k2]) * (h.linear.logit_scale || 1);
+      if (healthy.indexOf(labelsInfo.classes[k2]) >= 0) ll += h.healthy_bias || 0;
+      llogits.push(ll);
+    }
+    var linProbs = softmaxValues(llogits);
+    (h.linear.proto_override_classes || []).forEach(function (cls) {
+      var ix = labelsInfo.classes.indexOf(cls);
+      if (ix >= 0) linProbs[ix] = protoProbs[ix];
+    });
+    return linProbs;
   }
 
   function oodScore(emb) {
