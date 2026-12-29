@@ -28,11 +28,12 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
     const page = await (await browser.createBrowserContext()).newPage();
     page.models = []; page.errors = [];
     page.on("pageerror", (e) => page.errors.push(e.message));
+    await page.setBypassServiceWorker(true); // its requests would skip the interception below
     await page.setRequestInterception(true);
     page.on("request", (q) => {
       const u = q.url();
       if (/workers\.dev|onesignal/i.test(u)) return q.abort();
-      if (/\.onnx/.test(u)) page.models.push(u);
+      if (/model\/plantdoc-dinov2s\//.test(u)) page.models.push(u); // labels.json is requested the moment a warm-up starts
       if (notLeaf && /plantdoc-dinov2s\/labels\.json/.test(u)) {
         const L = JSON.parse(fs.readFileSync(path.join(ROOT, "model/plantdoc-dinov2s/labels.json"), "utf8"));
         const z = Buffer.alloc(L.ood.n * L.ood.dim);
@@ -49,7 +50,8 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const answer = async (page, start) => {
     await page.evaluate(() => { document.getElementById("dx-result").innerHTML = ""; });
     await start();
-    await page.waitForFunction(() => document.getElementById("dx-result").innerText.trim(), { timeout: 90000 });
+    // the score badge: the manual guidance uses the same card, without it
+    await page.waitForFunction(() => /درجة الموديل/.test(document.getElementById("dx-result").innerText), { timeout: 90000 });
     await sleep(500);
     return page.evaluate(() => ({ card: document.getElementById("dx-result").innerText, guard: document.getElementById("dx-guard").innerText,
       heat: !document.getElementById("dx-heat-toggle").hidden }));
@@ -79,6 +81,15 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
     check("continuing anyway keeps the warning", () => assert.match(forced.card, WARN));
     check("no page errors", () => assert.deepStrictEqual(page.errors, []));
   };
-  try { await Promise.all([noWaste(), warning()]); } finally { await browser.close(); server.close(); }
+  // Pepper has too few local classes for a decision: preliminary at first reading, and still preliminary when reopened from history.
+  const history = async () => {
+    const page = await open(true);
+    await page.select("#dx-photo-crop", "pepper");
+    await read(page);
+    await page.waitForSelector("#dx-history-list button");
+    const saved = await answer(page, () => page.evaluate(() => document.querySelector("#dx-history-list button").click()));
+    check("a preliminary reading stays preliminary when reopened from history", () => assert.match(saved.card, /الموديل مش واثق كفاية/));
+  };
+  try { await Promise.all([noWaste(), warning()]); await history(); } finally { await browser.close(); server.close(); }
   if (failed.length) process.exit(1);
 })().catch((e) => { console.error(e); process.exit(1); });

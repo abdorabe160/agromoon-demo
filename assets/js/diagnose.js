@@ -2535,11 +2535,11 @@
     // محصول فئاته المحلية قليلة (<5) ومش متخصص: الموديل بيجبر الورقة على أقرب فئة،
     // فمفيش قرار محلي واثق مهما كانت الدرجة — بنعرض الاحتمالات كترجيح أولي وبنعرض السحابة بزرار.
     var fewLocalClasses = !SPECIALIST_CROPS[expectedCropId] && localClassCount(expectedCropId) < LOCAL_MIN_CLASSES;
-    if (fewLocalClasses && !(opts && opts.saved)) {
+    if (fewLocalClasses) {
       aiBadgeSet("قراءة محلية أولية — " + pctText, "warn", scoreParts);
       aiProgress(null, "الموديل المحلي عنده فئات قليلة للمحصول ده، فقراءته ترجيح أولي مش قرار. الصورة ما اترفعتش.");
       lowScoreGuidance(top, entry, pctText, list);
-      cloudOffer("few_local_classes", { title: "تحب قراءة السحابة للمحصول ده؟" });
+      if (!(opts && opts.saved)) cloudOffer("few_local_classes", { title: "تحب قراءة السحابة للمحصول ده؟" });
       return;
     }
 
