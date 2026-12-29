@@ -1,10 +1,10 @@
 // Browser regression test for the on-device reading (no cloud call is ever let through).
-//   LEAF=/path/to/tomato-leaf.jpg node test/diagnose-local.test.js [siteRoot]
+//   LEAF=/path/to/tomato-leaf.jpg PEPPER=/path/to/pepper-leaf-spot.jpg node test/diagnose-local.test.js [siteRoot]
 // needs CHROME_PATH and `npm ci`; siteRoot defaults to this repo
 const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
 const puppeteer = require("puppeteer-core");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, ".."));
-const LEAF = process.env.LEAF;
+const { LEAF, PEPPER } = process.env;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg" };
 const server = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname));
@@ -15,7 +15,7 @@ const server = http.createServer((q, r) => {
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 (async () => {
-  assert(LEAF && fs.existsSync(LEAF), "set LEAF to a photo of a diseased tomato leaf");
+  for (const f of [LEAF, PEPPER]) assert(f && fs.existsSync(f), "set LEAF and PEPPER to photos of a diseased tomato leaf and a diseased pepper leaf");
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] });
@@ -50,14 +50,14 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const answer = async (page, start) => {
     await page.evaluate(() => { document.getElementById("dx-result").innerHTML = ""; });
     await start();
-    // the score badge: the manual guidance uses the same card, without it
-    await page.waitForFunction(() => /درجة الموديل/.test(document.getElementById("dx-result").innerText), { timeout: 90000 });
+    // score badge or named disease: the manual guidance uses the same card, without either
+    await page.waitForFunction(() => /درجة الموديل|أقرب احتمال/.test(document.getElementById("dx-result").innerText), { timeout: 90000 });
     await sleep(500);
     return page.evaluate(() => ({ card: document.getElementById("dx-result").innerText, guard: document.getElementById("dx-guard").innerText,
       heat: !document.getElementById("dx-heat-toggle").hidden }));
   };
-  const read = (page) => answer(page, async () => {
-    await (await page.$("#dx-photo")).uploadFile(LEAF);
+  const read = (page, photo) => answer(page, async () => {
+    await (await page.$("#dx-photo")).uploadFile(photo);
     await page.waitForFunction(() => !document.getElementById("dx-read-confirm").hidden);
     await page.evaluate(() => document.getElementById("dx-read-start").click());
   });
@@ -72,7 +72,7 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const warning = async () => {
     const page = await open(true);
     await page.select("#dx-photo-crop", "tomato");
-    const first = await read(page), again = await read(page);
+    const first = await read(page, LEAF), again = await read(page, LEAF);
     check("the not-a-known-leaf warning is on the answer card", () => assert.match(first.card, WARN));
     check("the same photo again keeps the warning, guard line and focus map", () => {
       assert.match(again.card, WARN); assert.strictEqual(again.guard, first.guard); assert.strictEqual(again.heat, first.heat);
@@ -85,10 +85,12 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const history = async () => {
     const page = await open(true);
     await page.select("#dx-photo-crop", "pepper");
-    await read(page);
+    await read(page, PEPPER);
     await page.waitForSelector("#dx-history-list button");
     const saved = await answer(page, () => page.evaluate(() => document.querySelector("#dx-history-list button").click()));
-    check("a preliminary reading stays preliminary when reopened from history", () => assert.match(saved.card, /الموديل مش واثق كفاية/));
+    check("a preliminary reading stays preliminary when reopened from history", () => {
+      assert.match(saved.card, /الموديل مش واثق كفاية/); assert.doesNotMatch(saved.card, /أقل من حد العرض/);
+    });
   };
   try { await Promise.all([noWaste(), warning()]); await history(); } finally { await browser.close(); server.close(); }
   if (failed.length) process.exit(1);

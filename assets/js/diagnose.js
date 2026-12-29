@@ -1279,7 +1279,7 @@
       title: "الموديل مش واثق كفاية — نكمل بالإرشاد اليدوي",
       badge: "درجة الموديل " + pctText,
       badgeTone: "warn",
-      disclaimer: "الدرجة دي أقل من حد العرض (" + Math.round(top.min * 100) + "%)، فمش هنعرض تشخيصًا ولا علاجًا. الصورة اتقرت على جهازك ومش بتترفع لأي سيرفر." + visionNote(),
+      disclaimer: (top.score < top.min ? "الدرجة دي أقل من حد العرض (" + Math.round(top.min * 100) + "%)" : "الموديل المحلي عنده فئات قليلة للمحصول ده، فقراءته ترجيح أولي مش قرار") + "، فمش هنعرض تشخيصًا ولا علاجًا. الصورة اتقرت على جهازك ومش بتترفع لأي سيرفر." + visionNote(),
       causeTitle: "اللي ظهر في القراءة",
       causes: (list && list.length ? list : [top]).map(function (item, i) {
         return {
