@@ -5,7 +5,7 @@
 - **Cucumber: added.** Three classes, shown as a preliminary reading only. No existing crop's answer changed on the 236 test photos.
 - **Corn, potato, tomato: not improved.** A new model was trained and tested. It did not beat the current one, so it was rejected and the current model file stays.
 - **diagnose.js: seven fixes**, covered by a browser test (8 of 8 checks pass).
-- **Ready to upload: yes**, for cucumber and the page fixes, once you approve. Nothing was pushed or deployed. `build.py` was not run.
+- **Upload approved** on 2026-12-29, for cucumber and the page fixes. `build.py` was not run.
 
 ## Before and after (frozen PlantDoc test, 236 photos, crop chosen by the visitor)
 
@@ -87,8 +87,8 @@ No timing was measured for the speed changes (3, 4 and 5).
 - Tests and tools: `test/diagnose-local.test.js`, `tools/build_book_gate.py`, `tools/round3/` (new; `fit.py` there is an earlier approach and is not used)
 - Docs: `README.md`, `model/plantdoc-dinov2s/README.md`, `ROUND3-REPORT.md`
 
-## Before uploading
+## Open points
 
-- `diagnose.html` still says the general model has 28 classes; it is now 31. The sentence has a recorded audio clip, so text and audio should be changed together.
+- `diagnose.html` now says 31 classes, but its recorded clip (`diagnose-35`) still says 28. The clip plays normally; it needs re-recording.
 - Nothing was tested on a real phone.
 - The non-plant check used 90 product photos that an earlier session read from `~/Desktop/themes`. Nothing in that folder was changed.
