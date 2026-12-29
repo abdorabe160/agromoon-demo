@@ -5,7 +5,7 @@
  "counts": {
   "crops": 62,
   "entries": 259,
-  "accepted_classes": 22,
+  "accepted_classes": 25,
   "refused_classes": 19
  },
  "crops": [
@@ -1923,6 +1923,29 @@
    "crop_page": 3,
    "entry_page": 6,
    "entry_type": "فطريات"
+  },
+  "Cucumber downy mildew": {
+   "crop_ar": "الخيار",
+   "entry_ar": "البياض الزغبى",
+   "healthy": false,
+   "crop_page": 124,
+   "entry_page": 136,
+   "entry_type": "فطريات"
+  },
+  "Cucumber gummy stem blight": {
+   "crop_ar": "الخيار",
+   "entry_ar": "لفحة الساق الصمغية",
+   "healthy": false,
+   "crop_page": 124,
+   "entry_page": 139,
+   "entry_type": "فطريات"
+  },
+  "Cucumber leaf": {
+   "crop_ar": "الخيار",
+   "entry_ar": null,
+   "healthy": true,
+   "crop_page": 124,
+   "entry_page": null
   }
  }
 }

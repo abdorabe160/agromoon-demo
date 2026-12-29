@@ -13,12 +13,12 @@
   var ORT_WASM = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/";
   // الموديل القديم (EfficientNet-B0) لسه في model/plantdoc/ للرجوع: غيّر الرابطين دول بس، والمعالجة وحد العرض بيتقروا من labels.json.
   var MODEL_URL = "model/plantdoc-dinov2s/plantdoc_dinov2s14_224_int8_pc.onnx?v=2";
-  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=5";
+  var LABELS_URL = "model/plantdoc-dinov2s/labels.json?v=6";
   var SPECIALIST_MODEL_URL = "model/maize-health/corn-rice-wheat-vit-int8.onnx?v=1";
   var SPECIALIST_LABELS_URL = "model/maize-health/labels.json?v=1";
   // بوابة المرجع: قائمة المحاصيل والأمراض المعتمدة من كتاب التوصيات. الملف بيتولّد من الكتاب
   // بـ tools/build_book_gate.py، فالتحديث بيحصل في البيانات مش في الكود.
-  var GATE_URL = "data/book-gate.json?v=20261219-03";
+  var GATE_URL = "data/book-gate.json?v=20261229-01";
   var TREAT_URL = "data/treatments.json?v=20261224-01";
   // أمراض معروفة مالهاش بند في الكتاب: اسم + أعراض + خطوات آمنة بس، من غير أي مبيد.
   var KNOWN_URL = "data/known-unregistered.json?v=20261224-01";
@@ -2172,7 +2172,7 @@
       return chain.then(function () {
         var probs = acc.map(function (a) { return a / TTA_VIEWS.length; });
         var hp = headProbs(emb);
-        if (hp && hp.length === probs.length) probs = hp;
+        if (hp) probs = hp; // الرأس ممكن يبقى فيه فئات أكتر من مخرج ONNX (الخيار)، والترتيب واحد
         var mean = function (m) { return m && m.map(function (v, i) { return hits[i] ? v / hits[i] : NaN; }); };
         return { probs: probs, emb: emb, attn: mean(attn), sim: mean(sim), cols: cols };
       });
@@ -3450,7 +3450,7 @@
   }
 
   setStatus("بيتم تحميل بيانات التشخيص…", false);
-  fetch("data/diagnose.json?v=20261225-01", { headers: { Accept: "application/json" } })
+  fetch("data/diagnose.json?v=20261229-01", { headers: { Accept: "application/json" } })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -3462,7 +3462,7 @@
       if (data.model && data.model.labels) {
         var map = { "تفاح": "apple", "كرز": "cherry", "ذرة": "corn", "خوخ": "peach", "فراولة": "strawberry",
           "توت العليق": "raspberry", "فول صويا": "soybean", "بلوبيري": "blueberry", "كوسة وقرع": "squash",
-          "طماطم": "tomato", "بطاطس": "potato", "فلفل": "pepper", "عنب": "grape", "موالح": "citrus" };
+          "طماطم": "tomato", "بطاطس": "potato", "فلفل": "pepper", "عنب": "grape", "موالح": "citrus", "خيار": "cucumber" };
         Object.keys(data.model.labels).forEach(function (k) {
           var e = data.model.labels[k];
           e.crop_id = map[e.crop] || "";

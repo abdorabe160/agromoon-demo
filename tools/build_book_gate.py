@@ -47,6 +47,9 @@ CLASS_MATCH = {
     "Tomato two spotted spider mites leaf": ("الطماطم", "العنكبوت الأحمر"),
     "grape leaf": ("العنب", "HEALTHY"),
     "grape leaf black rot": (None, None),
+    "Cucumber downy mildew": ("الخيار", "البياض الزغبى"),
+    "Cucumber gummy stem blight": ("الخيار", "لفحة الساق الصمغية"),
+    "Cucumber leaf": ("الخيار", "HEALTHY"),
     # Specialist ViT classes for maize, rice, and wheat.
     "Corn___Common_Rust": (None, None),
     "Corn___Gray_Leaf_Spot": (None, None),

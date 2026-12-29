@@ -115,6 +115,14 @@ crop-given top-1 0.809 for both, answered 115 -> 114 photos (52.3% -> 51.8%), ri
 borderline photo moved from 83% to 81%; in wasm nine photos moved by 1-5 points. Median page time over 40 val photos in
 one session: 1.04 s before, 1.02 s after.
 
+## Cucumber rows (2026-12-29)
+
+`labels.json` has 31 classes; the ONNX file still outputs 28 logits. The page takes its scores from the head in `labels.json`
+(`emb` x weights), where three cucumber rows were added: downy mildew, gummy stem blight, healthy leaf. The first 28 rows are unchanged.
+Data: Cucumber Disease Recognition Dataset (Sultana, Shorif, Akter, Uddin, 2022), doi:10.17632/y6d3z6f8z9.1, **CC BY 4.0**.
+76 held-out leaves: 97.6% (one dataset, so optimistic). Cucumber has under 5 classes, so the page shows it as a preliminary reading only.
+See `ROUND3-REPORT.md`; scripts are in `tools/round3/`.
+
 ## Limits
 
 - The test set is small (220 images) and comes from the same source as the training data (web field photos). It is not an

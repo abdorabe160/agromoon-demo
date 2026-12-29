@@ -1,10 +1,10 @@
 // Browser regression test for the on-device reading (no cloud call is ever let through).
-//   LEAF=/path/to/tomato-leaf.jpg PEPPER=/path/to/pepper-leaf-spot.jpg node test/diagnose-local.test.js [siteRoot]
+//   LEAF=/path/to/tomato-leaf.jpg PEPPER=/path/to/pepper-leaf-spot.jpg CUCUMBER=/path/to/cucumber-downy-mildew.jpg node test/diagnose-local.test.js [siteRoot]
 // needs CHROME_PATH and `npm ci`; siteRoot defaults to this repo
 const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
 const puppeteer = require("puppeteer-core");
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, ".."));
-const { LEAF, PEPPER } = process.env;
+const { LEAF, PEPPER, CUCUMBER } = process.env;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg" };
 const server = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname));
@@ -15,7 +15,7 @@ const server = http.createServer((q, r) => {
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 (async () => {
-  for (const f of [LEAF, PEPPER]) assert(f && fs.existsSync(f), "set LEAF and PEPPER to photos of a diseased tomato leaf and a diseased pepper leaf");
+  for (const f of [LEAF, PEPPER, CUCUMBER]) assert(f && fs.existsSync(f), "set LEAF, PEPPER and CUCUMBER to photos of a diseased tomato leaf, a diseased pepper leaf and a cucumber leaf with downy mildew");
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] });
@@ -92,6 +92,16 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
       assert.match(saved.card, /الموديل مش واثق كفاية/); assert.doesNotMatch(saved.card, /أقل من حد العرض/);
     });
   };
-  try { await Promise.all([noWaste(), warning()]); await history(); } finally { await browser.close(); server.close(); }
+  // Cucumber exists only in the labels.json head (31 rows), not in the 28 ONNX outputs.
+  const cucumber = async () => {
+    const page = await open(false);
+    await page.select("#dx-photo-crop", "cucumber");
+    const r = await read(page, CUCUMBER);
+    check("cucumber downy mildew is read on the device, as a preliminary reading", () => {
+      assert.match(r.card, /أقرب فئة:[^\n]*بياض زغبي/); assert.match(r.card, /الموديل مش واثق كفاية/); assert.doesNotMatch(r.card, WARN);
+    });
+    check("no page errors on the cucumber reading", () => assert.deepStrictEqual(page.errors, []));
+  };
+  try { await Promise.all([noWaste(), warning()]); await Promise.all([history(), cucumber()]); } finally { await browser.close(); server.close(); }
   if (failed.length) process.exit(1);
 })().catch((e) => { console.error(e); process.exit(1); });
