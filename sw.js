@@ -15,7 +15,9 @@ try {
   /* لو الملف مش متاح، فيه نص بديل تحت */
 }
 
-var CACHE = "agromoon-v121";
+var CACHE = "agromoon-v122";
+// الموديلات ومحرك التشغيل (حوالي 30 ميجا) في كاش لوحدها: تحديث الموقع ما يمسحهاش، والنسخة القديمة من ملف بتتمسح لما الجديدة تتحفظ.
+var HEAVY_CACHE = "agromoon-heavy";
 var SHELL = [
   "./",
   "./index.html",
@@ -31,7 +33,7 @@ var SHELL = [
   "./assets/css/style.css?v=20261218-01",
   "./assets/css/diagnosis.css?v=20261219-01",
   "./assets/js/site.js",
-  "./assets/js/diagnose.js?v=20261228-02",
+  "./assets/js/diagnose.js?v=20261229-01",
   "./data/diagnose.json?v=20261225-01",
   "./data/book-reference.json?v=20261219-02",
   "./data/treatment-guide.json?v=20261216-01",
@@ -81,7 +83,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        return k === CACHE ? null : caches.delete(k);
+        return k === CACHE || k === HEAVY_CACHE ? null : caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -101,7 +103,11 @@ function cacheFirst(req) {
     return fetch(req).then(function (res) {
       if (res && res.ok) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+        caches.open(HEAVY_CACHE).then(function (cache) {
+          return cache.put(req, copy).then(function () { return cache.keys(req, { ignoreSearch: true }); }).then(function (old) {
+            return Promise.all(old.map(function (r) { return r.url === req.url ? null : cache.delete(r); }));
+          });
+        }).catch(function () { /* المساحة خلصت: القراءة شغالة من الشبكة */ });
       }
       return res;
     });

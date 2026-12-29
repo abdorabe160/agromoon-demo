@@ -706,19 +706,19 @@
   }
 
   // الورقة صغيرة في الكادر: مربع الخلايا اللي شبه بصمة الصورة (sim) أقل من 40% من مربع القراءة.
-  function smallLeaf(sim) {
-    if (!sim || sim.length !== 256) return false;
-    var mn = Infinity, mx = -Infinity, i;
-    for (i = 0; i < 256; i++) { if (sim[i] < mn) mn = sim[i]; if (sim[i] > mx) mx = sim[i]; }
+  function smallLeaf(sim, cols) {
+    if (!sim) return false;
+    var mn = Infinity, mx = -Infinity, i, n = sim.length;
+    for (i = 0; i < n; i++) { if (sim[i] < mn) mn = sim[i]; if (sim[i] > mx) mx = sim[i]; }
     var cut = mn + 0.5 * (mx - mn);
-    var x0 = 16, y0 = 16, x1 = -1, y1 = -1;
-    for (i = 0; i < 256; i++) {
-      if (sim[i] < cut) continue;
-      var x = i % 16, y = Math.floor(i / 16);
+    var x0 = n, y0 = n, x1 = -1, y1 = -1;
+    for (i = 0; i < n; i++) {
+      if (!(sim[i] >= cut)) continue;
+      var x = i % cols, y = Math.floor(i / cols);
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
     if (x1 < 0) return false;
-    return (x1 - x0 + 1) * (y1 - y0 + 1) / 256 < SMALL_LEAF_MAX_BOX;
+    return (x1 - x0 + 1) * (y1 - y0 + 1) / n < SMALL_LEAF_MAX_BOX;
   }
 
   // ---------- الموديل بص فين ----------
@@ -731,8 +731,8 @@
     if (preview && previewUrl && preview.src !== previewUrl) preview.src = previewUrl;
   }
 
-  function heatPrepare(img, attn, token) {
-    if (!attn || attn.length !== 256 || !heatBtn) return;
+  function heatPrepare(img, attn, cols, token) {
+    if (!attn || !heatBtn) return;
     var w = img.naturalWidth, h = img.naturalHeight;
     var sc = Math.min(1, 900 / Math.max(w, h));
     var W = Math.round(w * sc), H = Math.round(h * sc);
@@ -740,20 +740,15 @@
     cv.width = W; cv.height = H;
     var cx = cv.getContext("2d");
     cx.drawImage(img, 0, 0, W, H);
-    // مربع القراءة: نفس قص drawToTensor بمقاس الصورة المعروضة
-    var side = Math.min(W, H) * CROP / RESIZE;
-    var left = (W - side) / 2, top = (H - side) / 2;
-    cx.fillStyle = "rgba(0,0,0,.45)";
-    cx.fillRect(0, 0, W, top); cx.fillRect(0, top + side, W, H - top - side);
-    cx.fillRect(0, top, left, side); cx.fillRect(left + side, top, W - left - side, side);
     // التطبيع بين الوسيط والمئين 97 عشان مربع واحد عالي جدًا ما يطفيش باقي الخريطة.
-    var sorted = Array.prototype.slice.call(attn).sort(function (a, b) { return a - b; });
-    var mn = sorted[128], mx = sorted[248], i;
+    var sorted = Array.prototype.filter.call(attn, function (v) { return v === v; }).sort(function (a, b) { return a - b; });
+    var mn = sorted[Math.floor(sorted.length * 0.5)], mx = sorted[Math.floor(sorted.length * 0.97)], i;
     var small = document.createElement("canvas");
-    small.width = 16; small.height = 16;
+    small.width = cols; small.height = attn.length / cols;
     var sx = small.getContext("2d");
-    var id = sx.createImageData(16, 16);
-    for (i = 0; i < 256; i++) {
+    var id = sx.createImageData(small.width, small.height);
+    for (i = 0; i < attn.length; i++) {
+      if (attn[i] !== attn[i]) { id.data[i * 4 + 3] = 115; continue; } // جزء ما دخلش أي نافذة: مظلل
       var v = mx > mn ? Math.max(0, Math.min(1, (attn[i] - mn) / (mx - mn))) : 0;
       id.data[i * 4] = 255;
       id.data[i * 4 + 1] = Math.round(230 - 170 * v);
@@ -762,10 +757,9 @@
     }
     sx.putImageData(id, 0, 0);
     cx.imageSmoothingEnabled = true;
-    cx.drawImage(small, left, top, side, side);
-    cx.strokeStyle = "rgba(255,255,255,.7)";
-    cx.lineWidth = Math.max(1, Math.round(W / 300));
-    cx.strokeRect(left, top, side, side);
+    // الشبكة مقربة لأعلى، فآخر خانة ممكن تعدي حافة الصورة بجزء بسيط: بنفرد الشبكة بمقاسها الحقيقي.
+    var step = Math.min(W, H) / RESIZE * CROP / 16;
+    cx.drawImage(small, 0, 0, small.width * step, small.height * step);
     cv.toBlob(function (blob) {
       if (!blob || token !== runToken) return;
       if (heatUrl) URL.revokeObjectURL(heatUrl);
@@ -1681,7 +1675,7 @@
   }
 
   function warmUp(cropId) {
-    if (!netAllowsWarm()) return;
+    if (!netAllowsWarm() || !modelCropIds[cropId]) return;
     if (!warmShown && modelBytesPromise && !modelBytesDone && !session) {
       warmShown = true;
       modelNote(null, "بنكمّل تحميل موديل القراءة على جهازك…");
@@ -2043,7 +2037,7 @@
   // في labels.json (المنتصف ومرآته). زيادة النوافذ لا تعتبر اختبارًا مستقلًا لدقة النموذج.
   var TTA_VIEWS = [[0, 0, 0], [0, 0, 1], [-1, -1, 0], [1, 1, 0], [1, -1, 0], [-1, 1, 0]];
 
-  function drawToTensor(img, view) {
+  function shrink(img) {
     var w = img.naturalWidth || img.width;
     var h = img.naturalHeight || img.height;
     var nw, nh;
@@ -2053,16 +2047,23 @@
     cv.width = nw; cv.height = nh;
     var cx = cv.getContext("2d");
     cx.drawImage(img, 0, 0, nw, nh);
-    var slackX = Math.max(0, Math.floor((nw - CROP) / 2));
-    var slackY = Math.max(0, Math.floor((nh - CROP) / 2));
-    var vx = view ? view[0] : 0, vy = view ? view[1] : 0, flip = view ? view[2] : 0;
-    var left = Math.max(0, Math.min(nw - CROP, slackX + vx * slackX));
-    var top = Math.max(0, Math.min(nh - CROP, slackY + vy * slackY));
+    return cv;
+  }
+
+  function viewCorner(cv, view) {
+    var slackX = Math.max(0, Math.floor((cv.width - CROP) / 2));
+    var slackY = Math.max(0, Math.floor((cv.height - CROP) / 2));
+    return [Math.max(0, Math.min(cv.width - CROP, slackX + view[0] * slackX)),
+      Math.max(0, Math.min(cv.height - CROP, slackY + view[1] * slackY))];
+  }
+
+  function drawToTensor(cv, view) {
+    var at = viewCorner(cv, view), flip = view[2];
     var cv2 = document.createElement("canvas");
     cv2.width = CROP; cv2.height = CROP;
     var cx2 = cv2.getContext("2d");
     if (flip) { cx2.translate(CROP, 0); cx2.scale(-1, 1); }
-    cx2.drawImage(cv, left, top, CROP, CROP, 0, 0, CROP, CROP);
+    cx2.drawImage(cv, at[0], at[1], CROP, CROP, 0, 0, CROP, CROP);
     if (flip) cx2.setTransform(1, 0, 0, 1, 0, 0);
     var d = cx2.getImageData(0, 0, CROP, CROP).data;
     var n = CROP * CROP;
@@ -2136,12 +2137,16 @@
     return loadModel().then(function (sess) {
       modelWaits -= 1;
       var names = sess.outputNames;
-      var acc = null, emb = null, attn = null, sim = null;
+      var acc = null, emb = null;
+      var cv = shrink(img), cell = CROP / 16;
+      // كل نافذة بتقرا جزء مختلف من الصورة، فخرايطها بتتجمع في مكانها الحقيقي على شبكة الصورة كلها.
+      var cols = Math.ceil(cv.width / cell), rows = Math.ceil(cv.height / cell);
+      var hits = new Float32Array(cols * rows), attn = null, sim = null;
       var chain = Promise.resolve();
       TTA_VIEWS.forEach(function (view) {
         chain = chain.then(function () {
           var feeds = {};
-          feeds[inputName] = drawToTensor(img, view);
+          feeds[inputName] = drawToTensor(cv, view);
           return sess.run(feeds).then(function (out) {
             var p = softmaxOf(out);
             acc = acc ? acc.map(function (a, i) { return a + p[i]; }) : p;
@@ -2151,15 +2156,16 @@
               if (!emb) emb = new Float32Array(e.length);
               for (var i = 0; i < e.length; i++) emb[i] += e[i];
             }
-            [["attn", 0], ["sim", 1]].forEach(function (pair) {
-              if (names.indexOf(pair[0]) < 0) return;
-              var m = out[pair[0]].data;
-              var dst = pair[1] ? (sim = sim || new Float32Array(256)) : (attn = attn || new Float32Array(256));
-              for (var j = 0; j < 256; j++) {
-                var src = flip ? (Math.floor(j / 16) * 16 + 15 - (j % 16)) : j;
-                dst[j] += m[src] / TTA_VIEWS.length;
-              }
-            });
+            if (names.indexOf("attn") < 0 || names.indexOf("sim") < 0) return;
+            attn = attn || new Float32Array(cols * rows);
+            sim = sim || new Float32Array(cols * rows);
+            var at = viewCorner(cv, view), gx = Math.round(at[0] / cell), gy = Math.round(at[1] / cell);
+            for (var j = 0; j < 256; j++) {
+              var g = Math.min(rows - 1, gy + Math.floor(j / 16)) * cols + Math.min(cols - 1, gx + (flip ? 15 - (j % 16) : j % 16));
+              attn[g] += out.attn.data[j];
+              sim[g] += out.sim.data[j];
+              hits[g] += 1;
+            }
           });
         });
       });
@@ -2167,7 +2173,8 @@
         var probs = acc.map(function (a) { return a / TTA_VIEWS.length; });
         var hp = headProbs(emb);
         if (hp && hp.length === probs.length) probs = hp;
-        return { probs: probs, emb: emb, attn: attn, sim: sim };
+        var mean = function (m) { return m && m.map(function (v, i) { return hits[i] ? v / hits[i] : NaN; }); };
+        return { probs: probs, emb: emb, attn: mean(attn), sim: mean(sim), cols: cols };
       });
     }, function (err) { modelWaits -= 1; throw err; });
   }
@@ -2341,9 +2348,6 @@
         }
         qualitySet(issues.warn.concat(overrideGuard ? issues.hard : []));
         var cropId = photoCropSel.value;
-        // كاش محلي لنفس الصورة والمحصول في نفس الجلسة: مفيش إعادة تشغيل موديل على نفس الصورة.
-        // (المفتاح بصمة الصورة المصغّرة؛ النتيجة بس اللي بتتحفظ في الذاكرة.)
-        var localKeyPromise = visionBlob(img).then(function (b) { return blobKey(b, "local|" + cropId); }).catch(function () { return null; });
         // الرز والقمح بيتقروا بالموديل المتخصص بس، فبيفضل لهم الفحص اللوني القديم (مفيش صور رز أو قمح نقيس عليها فحص الموديل).
         if (cropId === "rice" || cropId === "wheat") {
           var check = plantCheck(img);
@@ -2355,16 +2359,10 @@
         }
         var general = cropId !== "rice" && cropId !== "wheat";
         aiProgress(1, "بنقرا الصورة على جهازك الأول…");
+        // كاش في الذاكرة لمخرج الموديل نفسه (مش النتيجة النهائية): كل الفحوص والتحذيرات بتتعاد، وتغيير المحصول لنفس الصورة مش بيعيد القراءة.
+        var localKeyPromise = general ? visionBlob(img).then(function (b) { return blobKey(b, "local"); }).catch(function () { return null; }) : Promise.resolve(null);
         return localKeyPromise.then(function (localKey) {
-          if (localKey && localCacheMem[localKey]) {
-            return Promise.all([loadGate(), loadTreatmentGuide()]).then(function () {
-              if (token !== runToken) return null;
-              aiProgress(null, "دي نفس الصورة والمحصول من قراءة من شوية، فجبنا النتيجة المحلية من غير إعادة تشغيل الموديل.");
-              handlePrediction(localCacheMem[localKey]);
-              return null;
-            });
-          }
-          return Promise.all([loadGate(), loadTreatmentGuide(), general ? readPlantDoc(img) : null])
+          return Promise.all([loadGate(), loadTreatmentGuide(), general ? (localKey && localCacheMem[localKey]) || readPlantDoc(img) : null])
           .then(function (res) {
             if (token !== runToken) return null;
             var full = res[2];
@@ -2372,14 +2370,15 @@
               aiProgress(1, "بنحلل الصورة بموديل المحصول المختار…");
               return classifyForCrop(img, cropId, full);
             }
+            if (localKey) localCacheMem[localKey] = full;
             // 2) هل دي ورقة شبه اللي الموديل اتعلّم عليه؟ الذرة السليمة مش في صور التدريب، فللذرة يكفي إن الفحص اللوني يعدّي.
             var score = oodScore(full.emb);
             var colour = plantCheck(img);
             var pass = (score !== null && score >= OOD_WARN) || (score === null && Boolean(colour && colour.ok));
             if (score === null) guardSet(colour, !!overrideGuard);
             else modelGuardSet(score, pass, !!overrideGuard, colour);
-            heatPrepare(img, full.attn, token);
-            if (smallLeaf(full.sim)) qualityAdd(Q_MSG.small);
+            heatPrepare(img, full.attn, full.cols, token);
+            if (smallLeaf(full.sim, full.cols)) qualityAdd(Q_MSG.small);
             // حجب صريح: مش ورقة نبات، بس بإشارتين مستقلتين. البصمة لوحدها بتقفل ورق حقيقي كتير (11 ورقة من 236
             // في تقييم 18 ديسمبر)، فبنسأل فئة "Invalid" من الموديل المتخصص الأول، وبنقفل بس لو الاتنين متفقين.
             var gateCheck = (score !== null && score < OOD_HARD && !overrideGuard && SPECIALIST_CROPS[cropId])
@@ -2391,29 +2390,25 @@
                 rejectNotLeaf(colour, score, invalid);
                 return null;
               }
-              if (!pass && !overrideGuard) {
+              if (!pass) {
                 // الفحص بقى تنبيه مش حجب: بنكمّل القراءة ونعلّم النتيجة إنها أقل موثوقية.
                 leafWarningText = (score !== null && score < OOD_HARD
                   ? "الصورة ممكن ما تكونش ورقة واضحة أصلًا، ومش شبيهة بأوراق النبات اللي الموديل اتعلّم عليها"
                   : "الصورة مش شبيهة بأوراق النبات اللي الموديل اتعلّم عليها") +
                   (score === null ? "" : " (درجة الشبه " + Math.round(score * 100) + " من 100 والحد الأدنى " + Math.round(OOD_WARN * 100) + ")") +
                   "، فاعتبر القراءة دي تخمينًا أوليًا مش تشخيصًا.";
-                if (score !== null) modelGuardSet(score, false, true, colour, true);
-                else if (colour) guardSet(colour, true);
+                if (score === null) guardSet(colour, true);
+                else if (!overrideGuard) modelGuardSet(score, false, true, colour, true);
               }
               aiProgress(1, "بنحلل الصورة بموديل المحصول المختار…");
               return classifyForCrop(img, cropId, full);
             });
-            return classifyForCrop(img, cropId, full);
           })
           .then(function (out) {
             if (!out || token !== runToken) return;
             if (out.notLeaf) escalateNotLeaf(out.notLeaf.detail);
             else if (out.healthUncertain) handleUncertainCornHealth(out.healthUncertain);
-            else {
-              localKeyPromise.then(function (k) { if (k) localCacheMem[k] = out.predictions; });
-              handlePrediction(out.predictions);
-            }
+            else handlePrediction(out.predictions);
           });
           });
       })
