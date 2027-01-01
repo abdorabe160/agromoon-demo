@@ -1298,6 +1298,32 @@
     openManual();
   }
 
+  // فئات محلية قليلة لكن الدرجة فوق حد العرض: نعرض أقرب احتمال بوضوح كترجيح
+  // أولي، من غير علاج ومن غير ادعاء تأكيد، والسحابة تفضل اختيارية.
+  function fewClassesGuidance(top, entry, pctText, list) {
+    renderResult({
+      kind: "manual",
+      eyebrow: "قراءة محلية أولية",
+      title: "أقرب احتمال: " + top.ar,
+      badge: "درجة الموديل " + pctText,
+      badgeTone: "warn",
+      disclaimer: "ده ترجيح أولي مش تشخيص مؤكد، لأن الموديل المحلي عنده فئات قليلة للمحصول ده. مفيش علاج من غير تأكيد، وقراءة السحابة اختيارية لو عايز رأي تاني. الصورة اتقرت على جهازك ومش بتترفع لأي سيرفر." + visionNote(),
+      causeTitle: "اللي ظهر في القراءة",
+      causes: (list && list.length ? list : [top]).map(function (item, i) {
+        return {
+          title: (i === 0 ? "أقرب فئة: " : "احتمال تاني: ") + item.ar + " — " + Math.round(item.score * 100) + "%",
+          detail: i === 0 ? "الدرجة هي مخرج الموديل وليست نسبة دقة." : ""
+        };
+      }),
+      stepsTitle: "خطوات آمنة دلوقتي",
+      steps: manualSafeSteps(""),
+      products: [],
+      noneNote: "",
+      notes: ["قارن الأعراض اللي شايفها على الورقة بالترجيح ده، وكمّل الإرشاد اليدوي تحت لو الشكل مختلف."]
+    });
+    openManual();
+  }
+
   // مفيش موديل رؤية متاح: من غير تأكيد مش هنقول إن الورقة سليمة.
   function healthyUnconfirmed(top, entry, pctText, list) {
     renderResult({
@@ -2538,7 +2564,8 @@
     if (fewLocalClasses) {
       aiBadgeSet("قراءة محلية أولية — " + pctText, "warn", scoreParts);
       aiProgress(null, "الموديل المحلي عنده فئات قليلة للمحصول ده، فقراءته ترجيح أولي مش قرار. الصورة ما اترفعتش.");
-      lowScoreGuidance(top, entry, pctText, list);
+      if (top.score >= top.min) fewClassesGuidance(top, entry, pctText, list);
+      else lowScoreGuidance(top, entry, pctText, list);
       if (!(opts && opts.saved)) cloudOffer("few_local_classes", { title: "تحب قراءة السحابة للمحصول ده؟" });
       return;
     }
