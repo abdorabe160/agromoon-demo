@@ -15,7 +15,7 @@ try {
   /* لو الملف مش متاح، فيه نص بديل تحت */
 }
 
-var CACHE = "agromoon-v122";
+var CACHE = "agromoon-v123";
 // الموديلات ومحرك التشغيل (حوالي 30 ميجا) في كاش لوحدها: تحديث الموقع ما يمسحهاش، والنسخة القديمة من ملف بتتمسح لما الجديدة تتحفظ.
 var HEAVY_CACHE = "agromoon-heavy";
 var SHELL = [
@@ -33,7 +33,7 @@ var SHELL = [
   "./assets/css/style.css?v=20261218-01",
   "./assets/css/diagnosis.css?v=20261219-01",
   "./assets/js/site.js",
-  "./assets/js/diagnose.js?v=20261229-01",
+  "./assets/js/diagnose.js?v=20270101-01",
   "./data/diagnose.json?v=20261229-01",
   "./data/book-reference.json?v=20261219-02",
   "./data/treatment-guide.json?v=20261216-01",
